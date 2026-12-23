@@ -134,3 +134,26 @@
 .adm-support-heading small { display: block; color: var(--muted); font-size: 12px; }
 .adm-support-bots { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-support-result > .btn, .adm-support-result > .off { margin-top: auto; }
+
+/* Onglet « Bots » */
+.bot-admin { display: grid; gap: 16px; }
+.bot-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.dash-page .bot-ctl { margin: 0; display: grid; gap: 14px; }
+.dash-page .bot-ctl.on { border-color: var(--text); }
+.bot-ctl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.bot-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.bot-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9f9f9f; }
+.bot-state.running::before { background: #30a46c; }
+.bot-state.crashed::before, .bot-state.offline::before { background: #e5484d; }
+.bot-ctl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bot-ctl-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.bot-ctl-actions svg { width: 14px; height: 14px; }
+.bot-ctl-actions .btn:disabled { opacity: .4; cursor: default; }
+.bot-console-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.bot-filter { font-size: 13px; color: var(--muted); }
+.bot-console { height: 420px; overflow: auto; padding: 12px; border-radius: 10px; background: #0b0b0b; color: #d6d6d6; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.bot-console > div { display: flex; gap: 10px; }
+.bot-console time { flex: none; color: #767676; }
+.bot-console span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bot-console .err span { color: #ff8589; }
+.bot-console .empty { color: #767676; }
