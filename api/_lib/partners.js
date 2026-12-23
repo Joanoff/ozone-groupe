@@ -155,4 +155,4 @@ async function remove(id) {
   return p.name;
 }
 
-module.exports = { publicList, all, save, remove };
+module.exports = { publicList, all, save, remove, idInfo };
