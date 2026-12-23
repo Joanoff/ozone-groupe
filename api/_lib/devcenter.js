@@ -458,7 +458,7 @@ async function post(req, res, b) {
     await postTickets(ctx, b.config);
     // Le panneau déjà publié contient les identifiants de catégories : on le resynchronise pour qu'aucun bouton ne devienne orphelin.
     const row = await one(ctx.db, "SELECT panel_channel_id, panel_message_id FROM tickets_configs WHERE bot_id = ? AND guild_id = ?", [ctx.bot, ctx.gid]).catch(() => null);
-    if (row && row.panel_channel_id && row.panel_message_id) await publishPanel(ctx, String(row.panel_channel_id)).catch(() => {});
+    if (row && row.panel_channel_id && row.panel_message_id) await publishPanel(ctx, String(row.panel_channel_id), !!ctx.assist).catch(() => {});
   }
   else if ("prefix" in b) await postPrefix(ctx, b.prefix);
   else await postValues(ctx, b.module, b.values);
@@ -660,7 +660,7 @@ function panelPayload(cfg, names) {
   }
   return { content: null, embeds: [embedJson(cfg.embed, "Tickets", "> *Ouvrez un ticket grâce aux options ci-dessous.*")], components, allowed_mentions: { parse: [] } };
 }
-async function publishPanel(ctx, requested) {
+async function publishPanel(ctx, requested, editOnly) {
   const row = await one(ctx.db, `SELECT ${TK_COLS} FROM tickets_configs WHERE bot_id = ? AND guild_id = ?`, [ctx.bot, ctx.gid]);
   const cfg = ticketsFromRow(row);
   if (!cfg.categories.length) bad("Ajoute et enregistre au moins une catégorie avant d'envoyer le panneau.");
@@ -683,12 +683,13 @@ async function publishPanel(ctx, requested) {
   let messageId = cfg.panelMessageId, updated = false;
   if (messageId && target === cfg.panelChannelId) {
     try { await rest("PATCH", `/channels/${target}/messages/${messageId}`, payload); updated = true; }
-    catch (e) { if (e.status === 403) fail(e); if (e.status !== 404) { await rest("DELETE", `/channels/${target}/messages/${messageId}`).catch(() => {}); } messageId = null; }
+    catch (e) { if (editOnly) return null; if (e.status === 403) fail(e); if (e.status !== 404) { await rest("DELETE", `/channels/${target}/messages/${messageId}`).catch(() => {}); } messageId = null; }
   } else if (messageId && cfg.panelChannelId) {
     await rest("DELETE", `/channels/${cfg.panelChannelId}/messages/${messageId}`).catch(() => {});   // le panneau change de salon : on retire l'ancien
     messageId = null;
   }
   if (!updated) {
+    if (editOnly) return null;   // assistance : on ne publie jamais un nouveau message
     let sent;
     try { sent = await rest("POST", `/channels/${target}/messages`, payload); } catch (e) { fail(e); }
     messageId = sent.id;
