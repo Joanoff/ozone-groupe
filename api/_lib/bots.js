@@ -5,7 +5,7 @@ const crypto = require("crypto");
 const store = require("./admindb");
 const { HttpError } = require("./http");
 
-const BOTS = { player1: "Player 1", player2: "Player 2", protect: "Protect", manager: "Manager", devcenter: "Devcenter" };
+const BOTS = { player1: "Player 1", player2: "Player 2", protect: "Protect", devcenter: "Devcenter" };
 const ACTIONS = { start: "Démarrage", stop: "Arrêt", restart: "Rechargement" };
 const STATES = new Set(["running", "stopped", "crashed"]);
 const OFFLINE_AFTER = 90;   // secondes sans nouvelle : lanceur injoignable
