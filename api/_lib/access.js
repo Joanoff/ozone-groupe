@@ -17,9 +17,12 @@ async function assist(req, s, guildId) {
 // Réglages : « Gérer le serveur » requis. Renvoie { assist } (null = accès normal).
 async function manage(req, s, guildId) {
   const g = s.guilds.find((x) => x.id === String(guildId));
-  if (g && g.manage) return { assist: null };
+  // En mode assistance (en-tête envoyé par le dashboard), les limites s'appliquent même si l'admin gère ce serveur.
+  const assisting = req.headers["x-ozone-assist"] === "edit";
+  if (g && g.manage && !assisting) return { assist: null };
   const a = await assist(req, s, guildId);
   if (a) return { assist: a };
+  if (g && g.manage) return { assist: null };
   session.manageOf(s, guildId);   // lève l'erreur habituelle
 }
 
