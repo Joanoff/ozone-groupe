@@ -170,7 +170,7 @@
               h("div", { class: "adm-support-heading" },
                 h("span", { class: "adm-support-avatar", "aria-hidden": "true", text: (g.name || "?").charAt(0).toUpperCase() }),
                 h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: "ID " + g.id }))),
-              h("div", { class: "adm-support-bots" }, bots.map(function (bot) { return h("span", { class: "staff-tag", text: bot }); })),
+              h("div", { class: "adm-support-bots" }, ...bots.map(function (bot) { return h("span", { class: "staff-tag", text: bot }); })),
               g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
                 : h("span", { class: "staff-tag off", text: "Assistance refusée par le propriétaire" }));
           }));
