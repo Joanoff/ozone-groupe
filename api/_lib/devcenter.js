@@ -621,7 +621,7 @@ async function postTickets(ctx, input) {
   }
 }
 
-// --- Envoi / mise à jour du panneau dans Discord (même message que le bot : embed + boutons « tk_open:<id> » ou menu « tk_panel_select ») ---
+// --- Envoi / mise à jour du panneau dans Discord (container « Components V2 » + boutons « tk_open:<id> » ou menu « tk_panel_select ») ---
 const DISCORD = "https://discord.com/api/v10";
 async function rest(method, path, body) {
   const token = (process.env[TOKEN_ENV] || "").trim();
@@ -635,16 +635,20 @@ async function rest(method, path, body) {
   if (!res.ok) { const err = new Error((data && data.message) || `Discord ${res.status}`); err.status = res.status; throw err; }
   return data;
 }
-function embedJson(e, fallbackTitle, fallbackDesc) {
-  const out = {};
-  const title = e.title.trim(), desc = e.description.trim();
-  if (title) out.title = title.slice(0, 256); else if (!desc && fallbackTitle) out.title = fallbackTitle;
-  if (desc) out.description = desc.slice(0, 4096); else if (fallbackDesc) out.description = fallbackDesc;
-  if (e.color && isHex(e.color)) out.color = parseInt(e.color.slice(1), 16);
-  if (e.imageUrl) out.image = { url: e.imageUrl };
-  if (e.thumbnailUrl) out.thumbnail = { url: e.thumbnailUrl };
-  if (e.footer.trim()) out.footer = { text: e.footer.trim().slice(0, 200) };
-  return out;
+// Le panneau est un container (Components V2), jamais un embed classique.
+function panelContainer(e, components) {
+  const title = e.title.trim().slice(0, 256), desc = e.description.trim(), footer = e.footer.trim().slice(0, 200);
+  const head = title ? `## ${title}` : desc ? "" : "## Tickets";
+  // Discord limite à 4000 caractères l'ensemble des textes d'un message.
+  const room = 4000 - head.length - (footer ? footer.length + 3 : 0);
+  const texts = [head, (desc || "> *Ouvrez un ticket grâce aux options ci-dessous.*").slice(0, room)].filter(Boolean).map((content) => ({ type: 10, content }));
+  const parts = e.thumbnailUrl ? [{ type: 9, components: texts, accessory: { type: 11, media: { url: e.thumbnailUrl } } }] : texts;
+  if (e.imageUrl) parts.push({ type: 12, items: [{ media: { url: e.imageUrl } }] });
+  parts.push({ type: 14, divider: true }, ...components);
+  if (footer) parts.push({ type: 10, content: `-# ${footer}` });
+  const box = { type: 17, components: parts };
+  if (e.color && isHex(e.color)) box.accent_color = parseInt(e.color.slice(1), 16);
+  return box;
 }
 function panelPayload(cfg, names) {
   const label = (c, i) => (c.name || (c.categoryId && names[c.categoryId]) || `Catégorie ${i + 1}`).slice(0, 80);
@@ -658,7 +662,7 @@ function panelPayload(cfg, names) {
     components = [];
     for (let i = 0; i < buttons.length; i += 5) components.push({ type: 1, components: buttons.slice(i, i + 5) });
   }
-  return { content: null, embeds: [embedJson(cfg.embed, "Tickets", "> *Ouvrez un ticket grâce aux options ci-dessous.*")], components, allowed_mentions: { parse: [] } };
+  return { flags: 32768, components: [panelContainer(cfg.embed, components)], allowed_mentions: { parse: [] } };
 }
 async function publishPanel(ctx, requested, editOnly) {
   const row = await one(ctx.db, `SELECT ${TK_COLS} FROM tickets_configs WHERE bot_id = ? AND guild_id = ?`, [ctx.bot, ctx.gid]);
@@ -682,7 +686,7 @@ async function publishPanel(ctx, requested, editOnly) {
   };
   let messageId = cfg.panelMessageId, updated = false;
   if (messageId && target === cfg.panelChannelId) {
-    try { await rest("PATCH", `/channels/${target}/messages/${messageId}`, payload); updated = true; }
+    try { await rest("PATCH", `/channels/${target}/messages/${messageId}`, { ...payload, content: null, embeds: [] }); updated = true; }
     catch (e) { if (editOnly) return null; if (e.status === 403) fail(e); if (e.status !== 404) { await rest("DELETE", `/channels/${target}/messages/${messageId}`).catch(() => {}); } messageId = null; }
   } else if (messageId && cfg.panelChannelId) {
     await rest("DELETE", `/channels/${cfg.panelChannelId}/messages/${messageId}`).catch(() => {});   // le panneau change de salon : on retire l'ancien
