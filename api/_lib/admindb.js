@@ -19,11 +19,21 @@ const DDL = [
 
 const client = () => base.forEnv(URL_ENV, TOKEN_ENV);
 
-let ready = null;
+let ready = null, since = null;
+
+// Date « partenaire depuis » : colonne ajoutée aux bases existantes (anciennes fiches : date de dernière modification).
+async function addSince(c) {
+  const cols = await c.query("PRAGMA table_info(partners)");
+  if (cols.some((x) => x.name === "created_at")) return;
+  await c.execute("ALTER TABLE partners ADD COLUMN created_at INTEGER").catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
+  await c.execute("UPDATE partners SET created_at = updated_at WHERE created_at IS NULL");
+}
 async function db() {
   const c = client();
   if (!ready) ready = c.transaction(DDL.map((s) => [s, []])).catch((e) => { ready = null; throw e; });
   await ready;
+  if (!since) since = addSince(c).catch((e) => { since = null; throw e; });
+  await since;
   return c;
 }
 
