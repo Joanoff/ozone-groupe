@@ -19,6 +19,11 @@ const DDL = [
      title TEXT NOT NULL, message TEXT NOT NULL DEFAULT '', url TEXT, guild_id TEXT, actor_id TEXT, ref TEXT)`,
   "CREATE INDEX IF NOT EXISTS idx_notifications_guild ON notifications (guild_id, id)",
   `CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT PRIMARY KEY, last_id INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS bot_agents (bot TEXT PRIMARY KEY, state TEXT NOT NULL, exit_code INTEGER, seen_at INTEGER NOT NULL,
+     cmd TEXT, cmd_id INTEGER, watched_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS bot_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, bot TEXT NOT NULL, at INTEGER NOT NULL,
+     err INTEGER NOT NULL, line TEXT NOT NULL)`,
+  "CREATE INDEX IF NOT EXISTS idx_bot_logs ON bot_logs (bot, id)",
 ];
 
 const client = () => base.forEnv(URL_ENV, TOKEN_ENV);

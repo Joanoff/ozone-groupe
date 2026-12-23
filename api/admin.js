@@ -6,6 +6,7 @@ const store = require("./_lib/admindb");
 const partners = require("./_lib/partners");
 const discord = require("./_lib/discord");
 const notifications = require("./_lib/notifications");
+const bots = require("./_lib/bots");
 const { route, send, body, HttpError } = require("./_lib/http");
 
 const SNOW = /^\d{15,20}$/;
@@ -60,6 +61,11 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     const me = store.configured() ? await session.get(req) : null;
     return send(res, 200, me ? { items: await notifications.list(me) } : { guest: true });
   }
+  // Lanceur d'un bot : pas de session Discord, il s'identifie avec BOT_AGENT_SECRET.
+  if (b && b.action === "agent_sync") {
+    if (!store.configured()) throw new HttpError(503, "La base admin n'est pas configurée.");
+    return send(res, 200, await bots.sync(req, b));
+  }
   const s = await session.require(req);
   if (b && b.action === "notif_read") {
     if (!store.configured()) throw new HttpError(503, "La base admin n'est pas configurée.");
@@ -84,6 +90,10 @@ module.exports = route(["GET", "POST"], async (req, res) => {
 
   if (!b) {
     const view = q.get("view");
+    if (view === "bots") {
+      if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
+      return send(res, 200, await bots.status(q.get("bot"), Number(q.get("after"))));
+    }
     if (view === "search") {
       const term = String(q.get("q") || "").trim().toLowerCase();
       if (term.length < 2) return send(res, 200, { guilds: [] });
@@ -118,6 +128,12 @@ module.exports = route(["GET", "POST"], async (req, res) => {
       await admins.log(s, null, "Retrait d'un admin", { id: uid });
       await db.execute("DELETE FROM admins WHERE user_id = ?", [uid]);
     }
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "bot_command") {
+    if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
+    const done = await bots.command(b.bot, b.command);
+    await admins.log(s, null, `${done.label} d'un bot`, { bot: done.name });
     return send(res, 200, { ok: true });
   }
   if (b.action === "partner_save") {
