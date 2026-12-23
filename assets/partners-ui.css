@@ -1,0 +1,95 @@
+/* Présentation de la page /partenaires */
+.pt-wrap .pt-card {
+  --pt-tint: 151, 92, 238;
+  --pt-end: 65, 171, 210;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(var(--pt-tint), .25), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(var(--pt-end), .19), transparent 57%),
+    var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  min-height: 184px;
+  padding: 22px;
+  transition: transform .22s ease, border-color .22s ease;
+}
+.pt-wrap section:nth-child(3n + 2) .pt-card {
+  --pt-tint: 40, 181, 177;
+  --pt-end: 82, 116, 226;
+}
+.pt-wrap section:nth-child(3n) .pt-card {
+  --pt-tint: 93, 120, 236;
+  --pt-end: 161, 90, 214;
+}
+.pt-card .pt-head img, .pt-card .pt-ph { width: 56px; height: 56px; border-radius: 50%; }
+.pt-card .pt-label { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.pt-card .pt-card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pt-card .btn { padding-left: 0; padding-right: 0; background: transparent; border: 0; color: var(--text); }
+.pt-card:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) {
+  .pt-wrap .pt-card:hover { transform: translateY(-4px); border-color: rgba(var(--pt-tint), .65); }
+}
+.pt-modal[open] { animation: pt-dialog-in .3s cubic-bezier(.2,.8,.2,1) both; }
+.pt-modal[open]::backdrop { animation: pt-backdrop-in .25s ease both; }
+.pt-modal.pt-closing[open] { animation: pt-dialog-out .18s ease both; }
+.pt-modal.pt-closing::backdrop { animation: pt-backdrop-out .18s ease both; }
+.pt-banner {
+  background: radial-gradient(ellipse at 12% 0%, rgba(151,92,238,.5), transparent 64%),
+    radial-gradient(ellipse at 95% 100%, rgba(65,171,210,.4), transparent 65%), var(--card);
+}
+.pt-banner img { position: relative; }
+.pt-x { z-index: 1; }
+@keyframes pt-dialog-in {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pt-dialog-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(.97); }
+}
+@keyframes pt-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pt-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.pt-carousel-toggle { display: none; }
+@media (max-width: 700px) {
+  .pt-wrap { gap: 48px; }
+  .pt-wrap .pt-grid {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding: 6px 9vw 10px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    gap: 14px;
+  }
+  .pt-grid::-webkit-scrollbar { display: none; }
+  .pt-wrap .pt-card { flex: 0 0 82vw; width: 82vw; max-width: none; scroll-snap-align: center; }
+  .pt-carousel-toggle {
+    display: block;
+    margin: 6px auto 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 8px 12px;
+  }
+  .pt-modal .pt-body { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-wrap .pt-card { transition: none; }
+  .pt-modal[open], .pt-modal.pt-closing[open], .pt-modal[open]::backdrop,
+  .pt-modal.pt-closing::backdrop { animation: none; }
+  .pt-carousel-toggle { display: none; }
+}
+.pt-wrap .pt-card-copy { display: none; }
+@media (max-width: 700px) {
+  .pt-wrap .pt-card-copy { display: flex; }
+}
+.pt-wrap { gap: clamp(48px, 8vw, 88px); }
+.pt-section-intro { text-align: center; margin-bottom: 24px; }
+.pt-section-kicker { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10px; }
+.pt-section-intro h2 { margin: 0 0 8px; }
+.pt-section-description { color: var(--muted); margin: 0; }
