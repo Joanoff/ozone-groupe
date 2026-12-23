@@ -24,6 +24,7 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS bot_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, bot TEXT NOT NULL, at INTEGER NOT NULL,
      err INTEGER NOT NULL, line TEXT NOT NULL)`,
   "CREATE INDEX IF NOT EXISTS idx_bot_logs ON bot_logs (bot, id)",
+  `CREATE TABLE IF NOT EXISTS bot_stats (bot TEXT PRIMARY KEY, data TEXT NOT NULL)`,
 ];
 
 const client = () => base.forEnv(URL_ENV, TOKEN_ENV);

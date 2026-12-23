@@ -92,6 +92,7 @@
     });
     title.textContent = TITLES[tab];
     setNav(false);
+    if (window.OzoneBots) window.OzoneBots.route();
   }
 
   function build() {

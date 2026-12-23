@@ -35,6 +35,10 @@
   ],
   "rewrites": [
     {
+      "source": "/admin/bots/console/:bot",
+      "destination": "/admin"
+    },
+    {
       "source": "/admin/:tab(assistance|partenariats|annonces|bots|equipe|journal)",
       "destination": "/admin"
     },
