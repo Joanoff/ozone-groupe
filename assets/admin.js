@@ -173,7 +173,7 @@
     function field(label, el, wide) { return h("label", { class: wide ? "wide" : "" }, label, el); }
     var type = h("select", {});
     Object.keys(TYPES).forEach(function (k) { type.append(h("option", { value: k, text: TYPES[k] })); });
-    var discord = h("input", { inputmode: "numeric", placeholder: "Pour un bot ou une personne" });
+    var discord = h("input", { inputmode: "numeric", placeholder: "Bot, personne ou serveur" });
     var name = h("input", { maxlength: 60, placeholder: "Rempli automatiquement si possible" });
     var url = h("input", { type: "url", placeholder: "https://discord.gg/… ou un site" });
     var logo = h("input", { type: "url", placeholder: "Rempli automatiquement si possible" });
