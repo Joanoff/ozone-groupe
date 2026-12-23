@@ -48,7 +48,6 @@
     } else head.appendChild(el("span", "pt-ph", p.name.charAt(0)));
     head.appendChild(el("h3", "", p.name));
     c.appendChild(head);
-    if (p.description) c.appendChild(el("p", "", p.description));
     var more = el("button", "btn btn-ghost btn-sm", "Voir la fiche"); more.type = "button"; c.appendChild(more);
     c.onclick = function () { open(p, cta); };   // toute la carte est cliquable, le bouton sert au clavier
     return c;
