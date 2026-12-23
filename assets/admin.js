@@ -25,7 +25,7 @@
       });
     });
   }
-  function say(text, err) { msg.textContent = text; msg.className = "ad-msg" + (err ? " err" : ""); if (err) msg.scrollIntoView({ block: "nearest" }); }
+  function say(text, err) { msg.textContent = text; msg.className = "staff-msg" + (err ? " err" : ""); if (err) msg.scrollIntoView({ block: "nearest" }); }
   function fail(e) { if (e.status === 401) return location.replace("/login"); say(e.message, true); }
   function when(at) { return new Date(at * 1000).toLocaleString("fr-FR"); }
   function act(body, done) { say("Enregistrement…"); return api("/api/admin", body).then(function () { return load(done); }, fail); }
@@ -95,7 +95,7 @@
   function build() {
     var nav = h("nav", { class: "dash-nav", "aria-label": "Rubriques" });
     var main = h("div", { class: "dash-main" });
-    msg = h("p", { class: "ad-msg", role: "status", text: "Chargement…" });
+    msg = h("p", { class: "staff-msg", role: "status", text: "Chargement…" });
     main.append(msg);
     TABS.forEach(function (group) {
       var ul = h("ul", {});
@@ -106,7 +106,7 @@
           show();
         } }, icon(t[0]), h("span", { class: "lbl", text: t[1] }));
         ul.append(h("li", {}, buttons[t[0]]));
-        panels[t[0]] = h("div", { class: "ad-panel" });
+        panels[t[0]] = h("div", { class: "staff-panel" });
         main.append(panels[t[0]]);
       });
       nav.append(h("div", { class: "dash-group" }, h("div", { class: "dash-ghead" }, h("span", { text: group[0] })), ul));
@@ -116,8 +116,8 @@
       var c = shell.classList.toggle("collapsed");
       try { localStorage.setItem("ozone_side", c ? "1" : "0"); } catch (e) { /* ignoré */ }
     }
-    roleTag = h("span", { class: "ad-tag role", text: "Équipe" });
-    side = h("aside", { class: "dash-side", id: "adSide" },
+    roleTag = h("span", { class: "staff-tag role", text: "Équipe" });
+    side = h("aside", { class: "dash-side", id: "staffSide" },
       h("div", { class: "dash-brandrow" },
         h("a", { class: "dash-brand", href: "/", "aria-label": "Ozone Groupe" },
           h("span", { class: "mk" }, h("img", { src: "/assets/logo.svg", alt: "", width: 22, height: 22 })),
@@ -128,7 +128,7 @@
           action("back", "Retour au dashboard", function () { location.href = "/dashboard"; }),
           action("logout", "Se déconnecter", function () { api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem("ozone-seen"); } catch (e) { /* rien */ } location.href = "/login"; }, fail); })),
         h("div", { class: "dash-side-foot" }, userSlot = h("div", { class: "dash-user", hidden: true }))));
-    burger = h("button", { class: "dash-burger", type: "button", "aria-label": "Ouvrir le menu", "aria-controls": "adSide", "aria-expanded": "false", onclick: function () { setNav(true); } }, icon("menu"));
+    burger = h("button", { class: "dash-burger", type: "button", "aria-label": "Ouvrir le menu", "aria-controls": "staffSide", "aria-expanded": "false", onclick: function () { setNav(true); } }, icon("menu"));
     title = h("h2", { class: "dash-top-title" });
     var top = h("header", { class: "dash-top" }, burger,
       h("button", { class: "dash-toggle top", type: "button", "aria-label": "Réduire ou ouvrir le menu", onclick: collapse }, icon("panel")),
@@ -147,20 +147,20 @@
   /* Assistance : recherche d'un serveur où un de nos bots est présent */
   function searchCard() {
     var results = h("div"), timer, seq = 0;
-    var input = h("input", { type: "search", class: "ad-search", placeholder: "Nom ou ID du serveur…", "aria-label": "Chercher un serveur", oninput: function () {
+    var input = h("input", { type: "search", class: "staff-search", placeholder: "Nom ou ID du serveur…", "aria-label": "Chercher un serveur", oninput: function () {
       clearTimeout(timer);
       timer = setTimeout(function () {
         var n = ++seq, q = input.value.trim();
         if (q.length < 2) return results.replaceChildren();
         api("/api/admin?view=search&q=" + encodeURIComponent(q)).then(function (d) {
           if (n !== seq) return;
-          if (!d.guilds.length) return results.replaceChildren(h("p", { class: "ad-empty", text: "Aucun serveur trouvé." }));
+          if (!d.guilds.length) return results.replaceChildren(h("p", { class: "staff-empty", text: "Aucun serveur trouvé." }));
           results.replaceChildren.apply(results, d.guilds.map(function (g) {
             var bots = [[g.bot, "Player 1"], [g.p2, "Player 2"], [g.protect, "Protect"], [g.dc, "Devcenter"]].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
             return h("div", { class: "adm-row" },
               h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: g.id + " · " + bots.join(", ") })),
               g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
-                : h("span", { class: "ad-tag off", text: "Assistance refusée par le propriétaire" }));
+                : h("span", { class: "staff-tag off", text: "Assistance refusée par le propriétaire" }));
           }));
         }, fail);
       }, 300);
@@ -194,7 +194,7 @@
     } },
       h("div", { class: "adm-form" }, field("Catégorie", type), field("ID Discord (facultatif)", discord), field("Nom", name), field("Lien ou invitation", url),
         field("Logo (lien https)", logo), field("Ordre d'affichage", sort), field("Description", desc, true), h("label", { class: "wide" }, h("span", {}, visible, " Visible sur la page"))),
-      h("div", { class: "ad-actions" }, submit, cancel));
+      h("div", { class: "staff-actions" }, submit, cancel));
     function edit(p) {
       editing = p.id; type.value = p.type; discord.value = p.discord_id || ""; name.value = p.name; url.value = p.url || ""; logo.value = p.logo || "";
       title.textContent = "Modifier « " + p.name + " »"; cancel.hidden = false;
@@ -202,9 +202,9 @@
     }
     var rows = list.map(function (p) {
       return h("div", { class: "adm-row" },
-        p.logo ? h("img", { class: "ad-logo", src: p.logo, alt: "", referrerpolicy: "no-referrer" }) : h("span", { class: "ad-logo", text: p.name.charAt(0).toUpperCase() }),
+        p.logo ? h("img", { class: "staff-logo", src: p.logo, alt: "", referrerpolicy: "no-referrer" }) : h("span", { class: "staff-logo", text: p.name.charAt(0).toUpperCase() }),
         h("div", { class: "grow" }, h("strong", { text: p.name }), h("small", { text: TYPES[p.type] })),
-        p.visible ? null : h("span", { class: "ad-tag", text: "Masqué" }),
+        p.visible ? null : h("span", { class: "staff-tag", text: "Masqué" }),
         h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modifier", onclick: function () { edit(p); } }),
         h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
           if (confirm("Supprimer « " + p.name + " » ?")) act({ action: "partner_delete", id: p.id }, "Fiche supprimée");
@@ -212,9 +212,9 @@
     });
     var formCard = h("section", { class: "dash-card" }, title, form);
     var listCard = card("Fiches publiées", null);
-    if (!rows.length) listCard.append(h("p", { class: "ad-empty", text: "Aucune fiche pour le moment." }));
+    if (!rows.length) listCard.append(h("p", { class: "staff-empty", text: "Aucune fiche pour le moment." }));
     listCard.append.apply(listCard, rows);
-    listCard.append(h("p", { class: "ad-foot" }, h("a", { href: "/partenaires", text: "Voir la page publique" })));
+    listCard.append(h("p", { class: "staff-foot" }, h("a", { href: "/partenaires", text: "Voir la page publique" })));
     return [formCard, listCard];
   }
 
@@ -239,7 +239,7 @@
 
   function logCard(logs) {
     var box = card("Journal", "Les 100 dernières actions.");
-    if (!logs.length) box.append(h("p", { class: "ad-empty", text: "Rien pour le moment." }));
+    if (!logs.length) box.append(h("p", { class: "staff-empty", text: "Rien pour le moment." }));
     logs.forEach(function (l) {
       box.append(h("div", { class: "adm-row" },
         h("div", { class: "grow" }, h("strong", { text: l.action }), h("small", { text: (l.actor_name || l.actor_id) + " · " + when(l.at) + (l.guild_id ? " · serveur " + l.guild_id : "") })),
