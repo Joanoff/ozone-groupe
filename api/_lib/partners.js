@@ -16,29 +16,49 @@ async function publicList() {
   const db = await store.db();
   const rows = await db.query("SELECT type, name, description, url, logo, discord_id, created_at FROM partners WHERE visible = 1 ORDER BY sort, name COLLATE NOCASE");
   return Promise.all(rows.map(async ({ discord_id, ...p }) => {
-    const [server, user] = await Promise.all([serverInfo(p.url), userInfo(discord_id)]);
-    const out = { ...p, ...server };
-    if (user.banner) out.banner = user.banner;
-    // La photo de profil suit Discord, sauf si un autre logo a été saisi à la main.
-    if (user.logo && (!p.logo || p.logo.startsWith(`${CDN}/avatars/`))) out.logo = user.logo;
+    const [invite, found] = await Promise.all([serverInfo(p.url), idInfo(discord_id)]);
+    const out = { ...p, ...invite };
+    if (found.server) Object.assign(out, { server: true, members: found.members ?? out.members, online: found.online ?? out.online });
+    if (found.banner) out.banner = found.banner;
+    // La photo suit Discord, sauf si un autre logo a été saisi à la main.
+    if (found.logo && (!p.logo || p.logo.startsWith(`${CDN}/avatars/`) || p.logo.startsWith(`${CDN}/icons/`))) out.logo = found.logo;
     return out;
   }));
 }
 
-const users = new Map();   // ID Discord -> { at, data }
+// Serveur lu par son ID : possible si l'un de nos bots y est, ou s'il est visible dans la découverte Discord.
+async function guildById(id) {
+  for (const name of BOT_TOKENS) {
+    const token = (process.env[name] || "").trim();
+    if (!token) continue;
+    const opts = { headers: { Authorization: `Bot ${token}` } };
+    for (const path of [`/guilds/${id}?with_counts=true`, `/guilds/${id}/preview`]) {
+      try {
+        const g = await discord.call(path, opts);
+        const banner = image("banners", id, g.banner, 600) || image("splashes", id, g.splash || g.discovery_splash, 600);
+        return { server: true, name: g.name, logo: image("icons", id, g.icon, 128), banner, members: g.approximate_member_count, online: g.approximate_presence_count };
+      } catch { /* bot absent de ce serveur : on essaie la suite */ }
+    }
+  }
+  return null;
+}
 
-// Photo de profil et bannière d'un bot ou d'une personne (gardées 1 heure).
-async function userInfo(id) {
+const found = new Map();   // ID Discord -> { at, data }
+
+// Photo et bannière d'un bot, d'une personne ou d'un serveur (gardées 1 heure). {} si introuvable.
+async function idInfo(id) {
   const token = botToken();
   if (!token || !SNOW.test(id || "")) return {};
-  const hit = users.get(id);
+  const hit = found.get(id);
   if (hit && Date.now() - hit.at < 3600000) return hit.data;
+  let data;
   try {
     const u = await discord.call(`/users/${id}`, { headers: { Authorization: `Bot ${token}` } });
-    const data = { logo: image("avatars", id, u.avatar, 128), banner: image("banners", id, u.banner, 600) };
-    users.set(id, { at: Date.now(), data });
-    return data;
-  } catch { return hit ? hit.data : {}; }
+    data = { bot: !!u.bot, name: u.global_name || u.username, logo: image("avatars", id, u.avatar, 128), banner: image("banners", id, u.banner, 600) };
+  } catch { data = await guildById(id); }
+  if (!data) return hit ? hit.data : {};
+  found.set(id, { at: Date.now(), data });
+  return data;
 }
 
 const INVITE = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/;
@@ -82,20 +102,16 @@ function link(v, label) {
   return u.href;
 }
 
-// Complète nom, logo et lien à partir d'un ID Discord (bot ou personne) ou d'une invitation de serveur.
+// Complète nom, logo et lien à partir d'un ID Discord (bot, personne ou serveur) ou d'une invitation de serveur.
 async function lookup(type, discordId, url) {
   const token = botToken();
   const opts = token ? { headers: { Authorization: `Bot ${token}` } } : {};
   if (discordId) {
     if (!token) return {};
-    let u;
-    try { u = await discord.call(`/users/${discordId}`, opts); } catch { throw new HttpError(400, "ID Discord introuvable"); }
-    if (type === "bot" && !u.bot) throw new HttpError(400, "Cet ID n'est pas celui d'un bot");
-    return {
-      name: u.global_name || u.username,
-      logo: image("avatars", discordId, u.avatar, 128),
-      url: type === "bot" ? `https://discord.com/oauth2/authorize?client_id=${discordId}` : null,
-    };
+    const d = await idInfo(discordId);
+    if (!d.name) throw new HttpError(400, "ID Discord introuvable (pour un serveur, l'un de nos bots doit y être : sinon, mets son lien d'invitation)");
+    if (type === "bot" && !d.bot) throw new HttpError(400, "Cet ID n'est pas celui d'un bot");
+    return { name: d.name, logo: d.logo, url: type === "bot" ? `https://discord.com/oauth2/authorize?client_id=${discordId}` : null };
   }
   const m = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/.exec(url || "");
   if (!m) return {};
