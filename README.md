@@ -1,26 +1,16 @@
 # Ozone Groupe™
 
-<p align="center">
-  <img src="https://ozone-groupe.vercel.app/assets/logo.svg" alt="Ozone Groupe" width="88">
-</p>
+\<p align="center">
+&#x20; \<img src="[https://ozone-groupe.vercel.app/assets/logo.svg](https://ozone-groupe.vercel.app/assets/logo.svg)" alt="Ozone Groupe" width="88">
+\</p>
 
-<h3 align="center">Le minimalisme, en mieux.</h3>
+\<h3 align="center">Le minimalisme, en mieux.\</h3>
 
-<p align="center">
-  Un écosystème de bots Discord et d'outils web conçus pour rendre la gestion de votre serveur plus simple.
-</p>
+\<p align="center">   Un écosystème de bots Discord et d'outils web conçus pour rendre la gestion de votre serveur plus simple. \</p>
 
-<p align="center">
-  <a href="https://ozone-groupe.vercel.app/">Site officiel</a> ·
-  <a href="https://discord.gg/yZ7w5r4Csm">Discord</a> ·
-  <a href="https://github.com/Joanoff/ozone-groupe">GitHub</a>
-</p>
+\<p align="center">   \<a href="[https://github.com/Joanoff/ozone-groupe](https://github.com/Joanoff/ozone-groupe)">     \<img src="[https://api.octocounts.com/badge/Joanoff/ozone-groupe/branch/main](https://api.octocounts.com/badge/Joanoff/ozone-groupe/branch/main)" alt="OctoCounts">   \</a>   \<img src="[https://img.shields.io/badge/JavaScript-ES6%2B-yellow?logo=javascript&logoColor=white](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?logo=javascript\&logoColor=white)" alt="JavaScript">   \<img src="[https://img.shields.io/badge/HTML5-orange?logo=html5&logoColor=white](https://img.shields.io/badge/HTML5-orange?logo=html5\&logoColor=white)" alt="HTML5">   \<img src="[https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white](https://img.shields.io/badge/CSS3-1572B6?logo=css3\&logoColor=white)" alt="CSS3">   \<img src="[https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs\&logoColor=white)" alt="Node.js">   \<img src="[https://img.shields.io/badge/Hosted%20on-Vercel-black?logo=vercel](https://img.shields.io/badge/Hosted%20on-Vercel-black?logo=vercel)" alt="Vercel"> \</p>
 
-<p align="center">
-
-[![OctoCounts](https://api.octocounts.com/badge/Joanoff/ozone-groupe/branch/main)](https://octocounts.com/github/Joanoff/ozone-groupe/tree/main)
-
-</p>
+\<p align="center">   \<a href="[https://ozone-groupe.vercel.app/](https://ozone-groupe.vercel.app/)">Site officiel\</a> ·   \<a href="[https://discord.gg/yZ7w5r4Csm](https://discord.gg/yZ7w5r4Csm)">Discord\</a> ·   \<a href="[https://github.com/Joanoff/ozone-groupe](https://github.com/Joanoff/ozone-groupe)">GitHub\</a> \</p>
 
 ---
 
@@ -32,12 +22,12 @@ Ce dépôt contient le site web du groupe, son interface de gestion ainsi que le
 
 ## Les bots
 
-| Bot | Description |
-| --- | --- |
-| **Player 1** | Un bot de l'écosystème Ozone dédié à l'expérience musicale. |
-| **Player 2** | Un second bot orienté musique, complémentaire à Player 1. |
+| Bot           | Description                                                                  |
+| ------------- | ---------------------------------------------------------------------------- |
+| **Player 1**  | Un bot de l'écosystème Ozone dédié à l'expérience musicale.                  |
+| **Player 2**  | Un second bot orienté musique, complémentaire à Player 1.                    |
 | **Devcenter** | Des outils et fonctionnalités pensés pour les développeurs et la communauté. |
-| **Protect** | Un bot orienté protection et gestion de serveur. |
+| **Protect**   | Un bot orienté protection et gestion de serveur.                             |
 
 Retrouvez les informations et les liens d'ajout depuis le [site officiel](https://ozone-groupe.vercel.app/).
 
@@ -55,13 +45,13 @@ Le site Ozone Groupe propose notamment :
 
 ## Stack technique
 
-| Technologie | Utilisation |
-| --- | --- |
-| HTML | Structure des pages |
-| CSS | Styles, mise en page et responsive design |
-| JavaScript | Interactions et fonctionnalités côté client |
-| Node.js 18+ | Environnement d'exécution des fonctions |
-| Vercel | Hébergement du site et des fonctions API |
+| Technologie | Utilisation                                          |
+| ----------- | ---------------------------------------------------- |
+| JavaScript  | Logique applicative, interactions et fonctionnalités |
+| HTML5       | Structure des pages web                              |
+| CSS3        | Styles, mise en page et responsive design            |
+| Node.js     | Environnement d'exécution des fonctions serveur      |
+| Vercel      | Hébergement du site et des fonctions API             |
 
 Le projet est organisé autour de pages HTML, de ressources statiques dans `assets/` et de fonctions serverless dans `api/`.
 
@@ -69,7 +59,7 @@ Le projet est organisé autour de pages HTML, de ressources statiques dans `asse
 
 ### Prérequis
 
-- [Node.js 18 ou supérieur](https://nodejs.org/)
+- [Node.js](https://nodejs.org/)
 - npm
 - [Vercel CLI](https://vercel.com/docs/cli) pour lancer l'environnement complet
 
@@ -137,9 +127,9 @@ Consultez la [documentation Vercel](https://vercel.com/docs) pour plus d'informa
 
 Une question, une suggestion ou envie de suivre le projet ?
 
-- **Site web :** https://ozone-groupe.vercel.app/
-- **Serveur Discord :** https://discord.gg/yZ7w5r4Csm
-- **Dépôt GitHub :** https://github.com/Joanoff/ozone-groupe
+- **Site web :** [https://ozone-groupe.vercel.app/](https://ozone-groupe.vercel.app/)
+- **Serveur Discord :** [https://discord.gg/yZ7w5r4Csm](https://discord.gg/yZ7w5r4Csm)
+- **Dépôt GitHub :** [https://github.com/Joanoff/ozone-groupe](https://github.com/Joanoff/ozone-groupe)
 
 ## Contribution
 
@@ -152,7 +142,7 @@ Les retours et suggestions sont les bienvenus. Pour contribuer :
 
 ---
 
-<p align="center">
-  <strong>Ozone Groupe™</strong><br>
-  <sub>Le minimalisme, en mieux.</sub>
-</p>
+\<p align="center">
+&#x20; \<strong>Ozone Groupe™\</strong>\<br>
+&#x20; \<sub>Le minimalisme, en mieux.\</sub>
+\</p>
