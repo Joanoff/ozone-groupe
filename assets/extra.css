@@ -1,15 +1,17 @@
 /* Partenaires, panel admin et assistance. S'appuie sur les variables de style.css (clair et sombre). */
 .pt-wrap { display: grid; gap: 40px; margin: 8px 0 72px; }
-.pt-wrap h2 { margin: 0 0 14px; }
-.pt-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.pt-card { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.pt-wrap h2 { margin: 0 0 18px; text-align: center; }
+.pt-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.pt-card { width: 300px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .pt-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pt-head img, .pt-ph { width: 48px; height: 48px; flex: none; border-radius: 12px; object-fit: cover; }
 .pt-ph { display: grid; place-items: center; background: var(--line); font-weight: 700; text-transform: uppercase; }
 .pt-head h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .pt-card p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .pt-card .btn { margin-top: auto; }
-.pt-empty { color: var(--muted); }
+.pt-empty { color: var(--muted); text-align: center; }
+.pt-hero { text-align: center; }
+.pt-hero .zn-lead { margin-left: auto; margin-right: auto; }
 
 .assist-banner { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 16px; padding: 12px 16px; border: 2px solid #d97706; border-radius: 10px; background: rgba(217, 119, 6, .1); color: var(--text); }
 .assist-banner a { margin-left: auto; font-weight: 600; text-decoration: underline; }
@@ -80,7 +82,7 @@
 
 /* Fiche partenaire */
 .pt-card { cursor: pointer; }
-.pt-modal { width: min(640px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 26px; }
+.pt-modal { margin: auto; width: min(640px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 26px; }
 .pt-modal::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .pt-banner { position: relative; height: 180px; background: linear-gradient(160deg, var(--card), var(--line)); }
 .pt-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
