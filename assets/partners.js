@@ -65,73 +65,84 @@
     head.appendChild(identity);
     c.appendChild(head);
     if (p.description) c.appendChild(el("p", "pt-card-desc", p.description));
-    var more = el("button", "btn btn-ghost btn-sm", "Voir la fiche →"); more.type = "button"; c.appendChild(more);
-    c.onclick = function () { open(p, cta); };   // toute la carte est cliquable, le bouton sert au clavier
+    var more = el("button", "pt-open", "Voir la fiche");
+    more.type = "button";
+    more.setAttribute("aria-label", "Voir la fiche de " + p.name);
+    more.onclick = function () { open(p, cta); };
+    c.appendChild(more);
     return c;
   }
-  // Défilement automatique sur petit écran, avec pause pendant les interactions.
+  // Deux séries permettent une boucle continue sur mobile.
   function carousel(grid, section, list, cta) {
     if (list.length < 2) return;
     var mobile = window.matchMedia("(max-width: 700px)");
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var copy = card(list[0], cta);
-    copy.classList.add("pt-card-copy");
-    copy.setAttribute("aria-hidden", "true");
-    copy.inert = true;
-    grid.appendChild(copy);
+    var firstCopy;
+    list.forEach(function (p) {
+      var copy = card(p, cta);
+      copy.classList.add("pt-card-copy");
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelector("button").tabIndex = -1;
+      if (!firstCopy) firstCopy = copy;
+      grid.appendChild(copy);
+    });
     var toggle = el("button", "pt-carousel-toggle", "Mettre le défilement en pause");
     toggle.type = "button";
     section.appendChild(toggle);
-    var paused = false, visible = false, lastInteraction = 0, settle;
+    var paused = false, visible = !("IntersectionObserver" in window);
+    var touching = false, resumeAt = 0, position = 0, previous = 0;
+    function sync() { position = grid.scrollLeft; }
+    function interact() { sync(); resumeAt = performance.now() + 4000; }
     toggle.onclick = function () {
       paused = !paused;
       toggle.textContent = paused ? "Reprendre le défilement" : "Mettre le défilement en pause";
+      sync();
     };
-    function center(item, smooth) {
-      var left = grid.scrollLeft + item.getBoundingClientRect().left - grid.getBoundingClientRect().left
-        - (grid.clientWidth - item.offsetWidth) / 2;
-      grid.scrollTo({ left: left, behavior: smooth ? "smooth" : "instant" });
-    }
-    function nearest() {
-      var middle = grid.getBoundingClientRect().left + grid.clientWidth / 2;
-      var index = 0, distance = Infinity;
-      Array.prototype.forEach.call(grid.children, function (item, i) {
-        var rect = item.getBoundingClientRect();
-        var delta = Math.abs(rect.left + rect.width / 2 - middle);
-        if (delta < distance) { index = i; distance = delta; }
-      });
-      return index;
-    }
-    function interacted() { lastInteraction = Date.now(); }
-    grid.addEventListener("pointerdown", interacted, { passive: true });
-    grid.addEventListener("touchstart", interacted, { passive: true });
-    grid.addEventListener("wheel", interacted, { passive: true });
+    grid.addEventListener("touchstart", function () { touching = true; interact(); }, { passive: true });
+    function touchEnd() { touching = false; interact(); }
+    grid.addEventListener("touchend", touchEnd, { passive: true });
+    grid.addEventListener("touchcancel", touchEnd, { passive: true });
+    grid.addEventListener("pointerdown", interact, { passive: true });
+    grid.addEventListener("wheel", interact, { passive: true });
     grid.addEventListener("scroll", function () {
-      window.clearTimeout(settle);
-      settle = window.setTimeout(function () {
-        if (mobile.matches && nearest() === list.length) center(grid.children[0], false);
-      }, 160);
+      if (touching || performance.now() < resumeAt) {
+        sync();
+        resumeAt = performance.now() + 4000;
+      }
     }, { passive: true });
-    function updateMode() {
-      copy.style.display = mobile.matches ? "" : "none";
-      toggle.hidden = !mobile.matches || reduced.matches;
-      toggle.style.display = toggle.hidden ? "none" : "";
-      if (mobile.matches) center(grid.children[0], false);
-    }
     if ("IntersectionObserver" in window) {
-      var observer = new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { threshold: .35 });
-      observer.observe(grid);
-    } else visible = true;
+      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; },
+        { threshold: .15 }).observe(grid);
+    }
+    function updateMode() {
+      toggle.hidden = !mobile.matches || reduced.matches;
+      grid.scrollLeft = 0;
+      position = 0;
+      previous = 0;
+    }
     mobile.addEventListener("change", updateMode);
     reduced.addEventListener("change", updateMode);
     updateMode();
-    window.setInterval(function () {
-      if (!mobile.matches || reduced.matches || paused || !visible || document.hidden ||
-          grid.contains(document.activeElement) || Date.now() - lastInteraction < 6000 ||
-          document.querySelector(".pt-modal[open]")) return;
-      var next = nearest() + 1;
-      if (next <= list.length) center(grid.children[next], true);
-    }, 4200);
+    function frame(now) {
+      var elapsed = previous ? Math.min(now - previous, 50) : 0;
+      previous = now;
+      var keyboardFocus = grid.contains(document.activeElement) &&
+        document.activeElement.matches(":focus-visible");
+      if (mobile.matches && !reduced.matches && visible && !document.hidden &&
+          !paused && !touching && !keyboardFocus && now >= resumeAt &&
+          !document.querySelector(".pt-modal[open]")) {
+        var width = firstCopy.getBoundingClientRect().left - grid.firstElementChild.getBoundingClientRect().left;
+        if (width > 0) {
+          position += elapsed * .035;
+          if (position >= width) position %= width;
+          grid.scrollLeft = position;
+        }
+      } else {
+        sync();
+      }
+      window.requestAnimationFrame(frame);
+    }
+    window.requestAnimationFrame(frame);
   }
   fetch("/api/public-stats?view=partners").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     box.replaceChildren();
