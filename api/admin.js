@@ -5,6 +5,7 @@ const admins = require("./_lib/admins");
 const store = require("./_lib/admindb");
 const partners = require("./_lib/partners");
 const discord = require("./_lib/discord");
+const notifications = require("./_lib/notifications");
 const { route, send, body, HttpError } = require("./_lib/http");
 
 const SNOW = /^\d{15,20}$/;
@@ -26,10 +27,11 @@ async function botGuilds() {
 
 async function home(s, role) {
   const db = await store.db();
-  const [list, logs, fiches] = await Promise.all([
+  const [list, logs, fiches, annonces] = await Promise.all([
     db.query("SELECT user_id, username, added_at FROM admins ORDER BY added_at"),
     db.query("SELECT at, actor_name, actor_id, guild_id, action, detail FROM admin_logs ORDER BY id DESC LIMIT 100"),
     partners.all(),
+    notifications.announcements(),
   ]);
   const founders = admins.founders();
   const ids = [...new Set([...founders, ...list.map((a) => String(a.user_id))])];
@@ -37,7 +39,7 @@ async function home(s, role) {
     const info = await partners.idInfo(String(id)).catch(() => ({}));
     return [String(id), { name: info.name || null, logo: info.logo || null }];
   })));
-  return { role, admins: list, founders, profiles, logs, partners: fiches };
+  return { role, admins: list, founders, profiles, logs, partners: fiches, announcements: annonces };
 }
 
 async function assistInfo(s, id) {
@@ -49,9 +51,21 @@ async function assistInfo(s, id) {
 }
 
 module.exports = route(["GET", "POST"], async (req, res) => {
-  const s = await session.require(req);
   const q = new URL(req.url, "http://x").searchParams;
   const b = req.method === "POST" ? body(req) : null;
+
+  // Notifications : ouvertes à tout membre connecté. Visiteur : réponse vide (pas d'erreur 401 dans la console).
+  // (Passent par cette fonction à cause de la limite de 12 fonctions du plan Hobby Vercel.)
+  if (!b && q.get("view") === "notifs") {
+    const me = store.configured() ? await session.get(req) : null;
+    return send(res, 200, me ? { items: await notifications.list(me) } : { guest: true });
+  }
+  const s = await session.require(req);
+  if (b && b.action === "notif_read") {
+    if (!store.configured()) throw new HttpError(503, "La base admin n'est pas configurée.");
+    await notifications.markRead(s.userId, b.last);
+    return send(res, 200, { ok: true });
+  }
 
   // Réglage du serveur : ouvert aux gestionnaires (lecture) et au propriétaire (modification).
   if (!b && q.get("view") === "assist") return send(res, 200, await assistInfo(s, q.get("id")));
@@ -107,13 +121,29 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     return send(res, 200, { ok: true });
   }
   if (b.action === "partner_save") {
-    const name = await partners.save(b);
-    await admins.log(s, null, b.id != null ? "Partenaire modifié" : "Partenaire ajouté", { nom: name });
+    const p = await partners.save(b);
+    await admins.log(s, null, b.id != null ? "Partenaire modifié" : "Partenaire ajouté", { nom: p.name });
+    // La fiche est déjà enregistrée : un souci de notification ne doit pas faire croire à un échec.
+    try {
+      if (p.isNew) await notifications.partner(p);
+      else if (!p.visible) await notifications.removeRef(`partner:${p.id}`);
+    } catch (e) { console.error("[notif]", e.message); }
     return send(res, 200, { ok: true });
   }
   if (b.action === "partner_delete") {
     const name = await partners.remove(b.id);
     await admins.log(s, null, "Partenaire supprimé", { nom: name });
+    await notifications.removeRef(`partner:${Number(b.id)}`).catch((e) => console.error("[notif]", e.message));
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "announce") {
+    const title = await notifications.announce(b);
+    await admins.log(s, null, "Annonce publiée", { titre: title });
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "announce_delete") {
+    const title = await notifications.remove(b.id);
+    await admins.log(s, null, "Annonce supprimée", { titre: title });
     return send(res, 200, { ok: true });
   }
   throw new HttpError(400, "Action inconnue");
