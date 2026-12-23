@@ -31,7 +31,13 @@ async function home(s, role) {
     db.query("SELECT at, actor_name, actor_id, guild_id, action, detail FROM admin_logs ORDER BY id DESC LIMIT 100"),
     partners.all(),
   ]);
-  return { role, admins: list, founders: admins.founders(), logs, partners: fiches };
+  const founders = admins.founders();
+  const ids = [...new Set([...founders, ...list.map((a) => String(a.user_id))])];
+  const profiles = Object.fromEntries(await Promise.all(ids.map(async (id) => {
+    const info = await partners.idInfo(String(id)).catch(() => ({}));
+    return [String(id), { name: info.name || null, logo: info.logo || null }];
+  })));
+  return { role, admins: list, founders, profiles, logs, partners: fiches };
 }
 
 async function assistInfo(s, id) {
