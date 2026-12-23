@@ -106,14 +106,16 @@ function link(v, label) {
 async function lookup(type, discordId, url) {
   const token = botToken();
   const opts = token ? { headers: { Authorization: `Bot ${token}` } } : {};
-  if (discordId) {
-    if (!token) return {};
+  if (discordId && token) {
     const d = await idInfo(discordId);
-    if (!d.name) throw new HttpError(400, "ID Discord introuvable (pour un serveur, l'un de nos bots doit y être : sinon, mets son lien d'invitation)");
-    if (type === "bot" && !d.bot) throw new HttpError(400, "Cet ID n'est pas celui d'un bot");
-    return { name: d.name, logo: d.logo, url: type === "bot" ? `https://discord.com/oauth2/authorize?client_id=${discordId}` : null };
+    if (d.name) {
+      if (type === "bot" && !d.bot) throw new HttpError(400, "Cet ID n'est pas celui d'un bot");
+      return { name: d.name, logo: d.logo, url: type === "bot" ? `https://discord.com/oauth2/authorize?client_id=${discordId}` : null };
+    }
+    // ID introuvable : une invitation de serveur suffit, on se rabat dessus.
+    if (!INVITE.test(url || "")) throw new HttpError(400, "ID Discord introuvable (pour un serveur, l'un de nos bots doit y être : sinon, mets son lien d'invitation)");
   }
-  const m = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/.exec(url || "");
+  const m = INVITE.exec(url || "");
   if (!m) return {};
   try {
     const { guild: g } = await discord.call(`/invites/${m[1]}`, opts);
