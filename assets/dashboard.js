@@ -1,27 +1,23 @@
-/* Ozone Groupe ™ — Dashboard Player 1 */
 (function () {
   "use strict";
 
-  var PLAYER_ID = "1565321668660953139"; // application Discord de Player 1
-  var PLAYER2_ID = "1565374947805892608"; // application Discord de Player 2
-  var PROTECT_ID = "1565475547096817674"; // application Discord de Protect
-  // Bots musique pilotables. `flag` = champ de /api/me qui dit s'il est présent sur le serveur (false = absent, null = inconnu).
+  var PLAYER_ID = "1565321668660953139";
+  var PLAYER2_ID = "1565374947805892608";
+  var PROTECT_ID = "1565475547096817674";
   var BOTS = [{ id: PLAYER_ID, name: "Player 1", flag: "bot" }, { id: PLAYER2_ID, name: "Player 2", flag: "p2" }];
   function botName(id) { for (var i = 0; i < BOTS.length; i++) if (BOTS[i].id === id) return BOTS[i].name; return "Player 1"; }
   var INVITE = "https://discord.com/oauth2/authorize?client_id=" + PLAYER_ID;
   var INVITE_PROTECT = "https://discord.com/oauth2/authorize?client_id=" + PROTECT_ID;
-  var DCX = window.OzoneDevcenter || { groups: [], modules: [], aliases: {}, byTab: {} };   // chargé avant ce fichier (assets/devcenter.js)
-  var DEVCENTER_ID = "1584149702289661982"; // application Discord de Devcenter
+  var DCX = window.OzoneDevcenter || { groups: [], modules: [], aliases: {}, byTab: {} };
+  var DEVCENTER_ID = "1584149702289661982";
   var INVITE_DC = "https://discord.com/oauth2/authorize?client_id=" + DEVCENTER_ID;
-  // Bots qui ont leur propre section : nom + lien d'ajout. « absent » = le site sait que le bot n'est pas sur le serveur.
   var KINDS = { p1: { name: "Player 1", invite: INVITE }, pr: { name: "Protect", invite: INVITE_PROTECT }, dc: { name: "Devcenter", invite: INVITE_DC } };
   function absentFor(g, kind) { return kind === "p1" ? (g.bot === false && g.p2 !== true) : kind === "pr" ? g.protect === false : g.dc === false; }
-  // Mêmes couleurs que BAR_PRESETS dans cogs/musique.py
   var PRESETS = [
     ["Rose", 0xFF6B9D], ["Rouge", 0xEF4444], ["Orange", 0xF97316], ["Jaune", 0xFACC15], ["Vert", 0x22C55E],
     ["Cyan", 0x06B6D4], ["Bleu", 0x3B82F6], ["Violet", 0x8B5CF6], ["Blanc", 0xF1F5F9]
   ];
-  var DEF1 = 0xFF6B9D, DEF2 = 0x8B5CF6; // dégradé par défaut (rose → violet)
+  var DEF1 = 0xFF6B9D, DEF2 = 0x8B5CF6;
 
   var view = document.getElementById("view");
   var sub = document.getElementById("dashSub");
@@ -37,15 +33,12 @@
   }
 
 
-  /* ---------- Écran de chargement ---------- */
-  // Barre ≈ 2 s + 0,4 s de fondu ≈ 2,4 s au total (modifiable ici). Si le chargement est plus long, il attend ; jamais moins.
-  // Pas de loader du tout pour un visiteur non connecté (voir <head> de dashboard/index.html).
   var LOADER_MS = 2000;
   var SEEN_KEY = "ozone-seen";
   var boot = (function () {
     var el = document.getElementById("boot");
     if (!el) return { done: function () {}, skip: function () {} };
-    if (!document.documentElement.classList.contains("booting")) {   // visiteur jamais connecté : aucun écran de chargement
+    if (!document.documentElement.classList.contains("booting")) {
       el.remove();
       return { done: function () {}, skip: function () {} };
     }
@@ -59,7 +52,7 @@
       el.classList.add("out");
       setTimeout(function () { el.remove(); document.documentElement.classList.remove("booting"); }, 400);
     }
-    function skip() {   // pas connecté : on retire le loader tout de suite, sans attendre la fin de la barre
+    function skip() {
       if (closed) return;
       closed = true;
       el.remove(); document.documentElement.classList.remove("booting");
@@ -90,7 +83,6 @@
     return wrap;
   }
 
-  // Squelettes en forme du contenu à venir (remplacent les textes « Chargement… »)
   function sk(cls) { return h("div", { class: "sk " + cls }); }
   function skStats() {
     var w = h("div", { class: "sk-wrap sk-flat", "aria-hidden": "true" }), g = h("div", { class: "sk-stats" });
@@ -105,16 +97,13 @@
     var w = h("div", { class: "sk-wrap sk-flat", "aria-hidden": "true" });
     w.appendChild(sk("sk-pill")); w.appendChild(sk("sk-hero")); return w;
   }
-  // Remplace le contenu d'un conteneur ; si c'était un squelette, les nouveaux blocs apparaissent en fondu, l'un après l'autre.
   function swap(el, nodes) {
     var wasSk = !!el.querySelector(".sk");
     el.replaceChildren.apply(el, nodes);
     if (wasSk) { el.classList.add("loaded"); setTimeout(function () { el.classList.remove("loaded"); }, 1100); }
   }
 
-  /* ---------- Utilitaires ---------- */
 
-  // Construit un élément sans jamais passer par innerHTML (les noms/titres viennent des utilisateurs).
   function h(tag, attrs) {
     var el = document.createElement(tag);
     for (var k in (attrs || {})) {
@@ -150,7 +139,6 @@
     var opts = body === undefined ? {} : {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     };
-    // Mode assistance : le serveur refuse toute écriture sur le serveur d'un autre sans cet en-tête.
     if (body !== undefined && state.guild && state.guild.assist) opts.headers["X-Ozone-Assist"] = "edit";
     return fetch(path, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -160,7 +148,6 @@
     });
   }
 
-  // Même dégradé que le bot : une seule couleur = version éclaircie de 30 % → couleur.
   function mixWhite(c) {
     var ch = [(c >> 16) & 255, (c >> 8) & 255, c & 255].map(function (v) { return Math.round(v + (255 - v) * 0.3); });
     return (ch[0] << 16) | (ch[1] << 8) | ch[2];
@@ -174,14 +161,12 @@
     var p = function (x) { return String(x).padStart(2, "0"); };
     return hh ? hh + ":" + p(mm) + ":" + p(ss) : mm + ":" + p(ss);
   }
-  // Durée lisible : « 1 h 12 min », « 45 min »
   function longDur(sec) {
     if (!sec) return "";
     var m = Math.round(sec / 60), hh = Math.floor(m / 60), mm = m % 60;
     return hh ? hh + " h" + (mm ? " " + String(mm).padStart(2, "0") + " min" : "") : Math.max(1, m) + " min";
   }
   function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
-  // Pour les recherches : minuscules, sans accents
   function norm(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function sumDur(tracks) { return tracks.reduce(function (a, t) { return a + (t.duration || 0); }, 0); }
   function parseDuration(s) {
@@ -210,7 +195,6 @@
   }
 
 
-  // Envoie un ordre au bot. Si la réponse tarde (recherche en cours), on suit l'ordre jusqu'au résultat.
   function order(payload) {
     var gid = state.guild.id;
     payload.guild = gid;
@@ -232,7 +216,6 @@
       .then(function (r) { clearTimeout(hint); return r; }, function (e) { clearTimeout(hint); throw e; });
   }
 
-  // Lien Spotify : le dashboard récupère « Artiste - Titre » (api/_lib/spotify.js) puis lance chaque titre comme une recherche.
   var SPOTIFY_URL = /^https?:\/\/(open\.)?spotify\.com\//i;
   function spotifyPlay(url, build) {
     return api("/api/command?guild=" + state.guild.id + "&spotify=" + encodeURIComponent(url)).then(function (r) {
@@ -243,8 +226,8 @@
         var t = list[i++];
         if (list.length > 1) toast("Spotify : " + i + " / " + list.length + " — " + t.query);
         return order(build ? build(t.query) : { action: "play", arg: t.query }).then(function () { done++; return next(); }, function (e) {
-          if (e.status === 409 || e.status === 429 || e.status === 401 || done === 0 && i === list.length) throw e;   // bot absent / trop d'ordres : on s'arrête
-          return next();   // un titre introuvable ne bloque pas les suivants
+          if (e.status === 409 || e.status === 429 || e.status === 401 || done === 0 && i === list.length) throw e;
+          return next();
         });
       }
       return next();
@@ -256,7 +239,6 @@
     toast(e.message || "Erreur", true);
   }
 
-  /* ---------- Écran de connexion (page /login) ---------- */
 
   function renderLogin(errCode) {
     stopLive();
@@ -264,10 +246,7 @@
     location.replace("/login" + (errCode ? "?erreur=" + encodeURIComponent(errCode) : ""));
   }
 
-  /* ---------- Liste des serveurs ---------- */
 
-  /* ---------- Thème clair / sombre ---------- */
-  // Le choix est mémorisé dans le navigateur (clé ozone-theme) ; un petit script dans <head> l'applique avant l'affichage.
   var THEME_KEY = "ozone-theme";
   function currentTheme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
   function paintThemeBtn(b) {
@@ -280,9 +259,8 @@
     if (t === "dark") document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme");
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
-    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage bloqué : le choix vaut pour cette visite seulement */ }
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {   }
     [].forEach.call(document.querySelectorAll(".theme-btn"), paintThemeBtn);
-    // Les graphiques (SVG) gardent les couleurs du thème au moment où ils sont dessinés : on les redessine quand le thème change.
     if (changed && state.guild && state.data) renderGuild(true);
   }
   function themeBtn() {
@@ -298,7 +276,7 @@
       h("div", { class: "dash-bar-r" }, state.me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin" }, "Panel admin") : null, themeBtn(),
         h("button", {
           class: "btn btn-ghost btn-sm", type: "button", onclick: function (ev) {
-            busy(ev.currentTarget, function () { return api("/api/auth/logout", {}); }).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) { /* rien */ } renderLogin(); }, fail);
+            busy(ev.currentTarget, function () { return api("/api/auth/logout", {}); }).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } renderLogin(); }, fail);
           }
         }, "Se déconnecter"))
     );
@@ -312,7 +290,6 @@
     history.replaceState(null, "", "/dashboard");
     var gs = state.me.guilds;
 
-    // Carte d'un serveur pour un bot donné. « absent » (false) = grisé avec un lien d'ajout ; « inconnu » (null) = traité comme présent.
     function guildCard(g, kind) {
       var p1 = kind === "p1", name = KINDS[kind].name, invite = KINDS[kind].invite;
       var absent = absentFor(g, kind);
@@ -346,12 +323,10 @@
       body = h("div", { class: "dash-card" }, h("h2", { text: "Aucun serveur" }),
         h("p", { class: "hint", text: "Aucun de tes serveurs n'utilise Player 1, Protect ni Devcenter pour le moment." }));
     } else if (!gs.some(function (g) { return g.bot != null || g.protect != null || g.dc != null; })) {
-      // Le site ne peut pas savoir où sont les bots (aucun token configuré) : liste unique, comme avant.
       var flat = h("div", { class: "dash-guilds" });
       gs.forEach(function (g) { flat.appendChild(guildCard(g, "p1")); });
       body = flat;
     } else {
-      // Un serveur sans aucun des deux bots (gestionnaire seulement) apparaît grisé dans les deux sections, avec « l'ajouter ».
       var none = function (g) { return g.bot === false && g.p2 !== true && g.protect === false && g.dc === false && g.manage; };
       var withP1 = gs.filter(function (g) { return g.bot !== false || g.p2 === true || none(g); });
       var withProtect = gs.filter(function (g) { return g.manage && (g.protect !== false || none(g)); });
@@ -366,32 +341,26 @@
     view.replaceChildren(userBar(), body);
   }
 
-  /* ---------- Serveur sélectionné ---------- */
 
-  // Adresses : /dashboard/<onglet>/<id du serveur>  (l'ancien format /dashboard/<onglet>#<id> reste lu)
   var SLUG = { overview: "vue-ensemble", live: "direct", trending: "du-moment", playlists: "playlists", settings: "reglages", protect: "protection", assist: "assistance" };
-  // Onglets réservés aux gestionnaires du serveur.
   var MANAGE_ONLY = { overview: 1, settings: 1, protect: 1, assist: 1 };
-  // En mode assistance, pas de musique ni de playlists : uniquement la configuration.
   var NO_ASSIST = { live: 1, trending: 1, playlists: 1, assist: 1 };
-  DCX.modules.forEach(function (m) { SLUG[m.tab] = m.slug; MANAGE_ONLY[m.tab] = 1; });   // chaque module Devcenter est un onglet
+  DCX.modules.forEach(function (m) { SLUG[m.tab] = m.slug; MANAGE_ONLY[m.tab] = 1; });
   var TAB_OF = {};
   Object.keys(SLUG).forEach(function (k) { TAB_OF[SLUG[k]] = k; });
-  Object.keys(DCX.aliases).forEach(function (k) { TAB_OF[k] = DCX.aliases[k]; });   // anciennes adresses
+  Object.keys(DCX.aliases).forEach(function (k) { TAB_OF[k] = DCX.aliases[k]; });
   function allowed(g, tab) { return tab && SLUG[tab] && (g.manage || !MANAGE_ONLY[tab]) && !(g.assist && NO_ASSIST[tab]); }
   function pathFor(g, tab) { return "/dashboard/" + SLUG[tab] + "/" + g.id + (g.assist ? "?assist=1" : ""); }
 
-  // Quel bot faut-il pour un onglet ? Statistiques et musique : Player 1 ; Protection : Protect.
-  // Renvoie « p1 » / « pr » si ce bot est connu comme absent du serveur, sinon null (présent, ou inconnu).
   function lockedFor(g, tab) {
-    if (tab === "assist") return null;   // le réglage d'assistance ne dépend d'aucun bot
+    if (tab === "assist") return null;
     if (tab === "protect") return g.protect === false ? "pr" : null;
     if (/^dc/.test(tab)) return g.dc === false ? "dc" : null;
     return g.bot === false && g.p2 !== true ? "p1" : null;
   }
   function defaultTab(g) {
-    if (g.bot === false && g.p2 !== true && g.protect !== false && allowed(g, "protect")) return "protect";   // Player 1 absent : on ouvre Protect
-    if (g.bot === false && g.p2 !== true && g.dc !== false && allowed(g, "dc")) return "dc";                  // ni Player 1 ni Protect : Devcenter
+    if (g.bot === false && g.p2 !== true && g.protect !== false && allowed(g, "protect")) return "protect";
+    if (g.bot === false && g.p2 !== true && g.dc !== false && allowed(g, "dc")) return "dc";
     return g.manage ? "overview" : "live";
   }
 
@@ -407,7 +376,6 @@
     });
   }
 
-  // Le grand titre n'apparaît que sur les écrans de connexion / choix du serveur.
   function setHero(on) {
     var hero = document.querySelector(".dash-hero");
     if (hero) hero.hidden = !on;
@@ -415,7 +383,6 @@
     document.getElementById("app").classList.remove("in-login");
   }
 
-  /* ---------- Barre latérale (à gauche) ---------- */
 
   function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   function icon(d, cls) { var s = h("span", { class: cls || "ic", "aria-hidden": "true" }); s.innerHTML = svg(d); return s; }
@@ -439,7 +406,6 @@
     eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'
   };
   DCX.modules.forEach(function (m) { IC[m.tab] = m.ic; });
-  // Tout membre pilote la musique ; les statistiques et les réglages sont réservés aux gestionnaires.
   function navFor(manage) {
     return manage
       ? [["Statistiques", [["overview", "Vue d'ensemble"]]], ["Player 1", [["live", "En direct"], ["trending", "Du moment"], ["playlists", "Playlists"], ["settings", "Réglages"]]], ["Protect", [["protect", "Protection"]]]]
@@ -450,9 +416,8 @@
   DCX.modules.forEach(function (m) { TITLES[m.tab] = m.tab === "dc" ? "Devcenter" : "Devcenter · " + m.title; });
   var mobileQ = window.matchMedia("(max-width: 960px)");
   var collapsed = false;
-  try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) { /* stockage indisponible */ }
+  try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) {   }
 
-  // Menu mobile (tiroir) : ouvre / ferme, synchronise la classe sur le conteneur, la barre et le bouton hamburger.
   function setNav(open) {
     var sh = document.querySelector(".dash-shell");
     if (!sh) return;
@@ -473,7 +438,7 @@
 
   function sidebar() {
     var g = state.guild, u = state.me.user;
-    var items = [];   // [élément <li>, libellé] pour la recherche
+    var items = [];
 
     var search = h("input", { type: "search", id: "dashSearch", placeholder: "Rechercher…", autocomplete: "off", "aria-label": "Rechercher dans le menu" });
     var searchBox = h("label", { class: "dash-search", for: "dashSearch" }, icon(IC.search), search, h("kbd", { text: "Ctrl K" }));
@@ -490,7 +455,6 @@
       if (e.key === "Escape") { search.value = ""; search.dispatchEvent(new Event("input")); search.blur(); }
     });
 
-    // Menu en accordéon : une seule rubrique ouverte à la fois, celle de l'onglet affiché par défaut.
     var groups = [];
     function group(title, entries) {
       var open = navOpen ? navOpen === title : entries.some(function (e) { return e[0] === state.tab; });
@@ -500,7 +464,7 @@
       head.addEventListener("click", function () {
         var ex = head.getAttribute("aria-expanded") === "true";
         groups.forEach(function (g) { g.head.setAttribute("aria-expanded", "false"); g.list.hidden = true; });
-        navOpen = ex ? "" : title;   // « "" » : tout est replié et le restera
+        navOpen = ex ? "" : title;
         head.setAttribute("aria-expanded", String(!ex)); list.hidden = ex;
       });
       list.hidden = !open;
@@ -535,11 +499,10 @@
     sections.forEach(function (grp) {
       nav.appendChild(group(grp[0], grp[1].map(function (e) { return [e[0], e[1], tabBtn(e[0], e[1])]; })));
     });
-    // Compte : épinglé en bas du menu (hors de la zone qui défile) pour rester toujours visible
     var account = h("div", { class: "dash-account" },
       actionBtn("swap", "Changer de serveur", renderGuilds),
       actionBtn("logout", "Se déconnecter", function (ev) {
-        busy(ev.currentTarget, function () { return api("/api/auth/logout", {}); }).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) { /* rien */ } renderLogin(); }, fail);
+        busy(ev.currentTarget, function () { return api("/api/auth/logout", {}); }).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } renderLogin(); }, fail);
       }, true));
 
     var toggle = h("button", {
@@ -548,7 +511,7 @@
         if (mobileQ.matches) { setNav(false); return; }
         collapsed = !collapsed;
         shell().classList.toggle("collapsed", collapsed);
-        try { localStorage.setItem("ozone_side", collapsed ? "1" : "0"); } catch (e) { /* ignoré */ }
+        try { localStorage.setItem("ozone_side", collapsed ? "1" : "0"); } catch (e) {   }
       }
     }, icon(IC.panel));
 
@@ -578,7 +541,6 @@
 
   function shell() { return view.querySelector(".dash-shell"); }
 
-  // « 3 en ligne » / état du bot, mis à jour par l'onglet Vue d'ensemble
   function setOnline(text, ok) {
     var p = document.getElementById("dashOnline");
     if (!p) return;
@@ -589,9 +551,9 @@
 
   function renderGuild(keepScroll) {
     var y = window.scrollY;
-    var oldNav = document.querySelector(".dash-nav"), navTop = oldNav ? oldNav.scrollTop : 0;   // le menu garde sa position d'un onglet à l'autre
+    var oldNav = document.querySelector(".dash-nav"), navTop = oldNav ? oldNav.scrollTop : 0;
     stopLive();
-    if (DC) DC.forget();   // quitter un onglet Devcenter abandonne son brouillon (confirmé avant)
+    if (DC) DC.forget();
     setHero(false);
     var tab = state.tab;
     if (!state.guild.manage && MANAGE_ONLY[tab]) tab = state.tab = "live";
@@ -621,14 +583,13 @@
     var newNav = sh.querySelector(".dash-nav");
     if (newNav) {
       newNav.scrollTop = navTop;
-      var cur = newNav.querySelector('.dash-navbtn[aria-current="page"]');   // l'onglet actif reste visible
+      var cur = newNav.querySelector('.dash-navbtn[aria-current="page"]');
       if (cur) { var nb = newNav.getBoundingClientRect(), cb = cur.getBoundingClientRect(); if (cb.top < nb.top || cb.bottom > nb.bottom) cur.scrollIntoView({ block: "nearest" }); }
     }
     if (lock) setOnline(KINDS[lock].name + " absent", false);
     window.scrollTo({ top: keepScroll === true ? y : 0 });
   }
 
-  // Onglet verrouillé : le bot nécessaire n'est pas sur ce serveur.
   function lockCard(kind, tab) {
     var g = state.guild, bot = KINDS[kind].name, invite = KINDS[kind].invite;
     var why = {
@@ -659,7 +620,6 @@
       g.manage ? null : h("p", { class: "hint", text: "Demande à un gestionnaire du serveur de l'ajouter." }));
   }
 
-  // Raccourci Ctrl/Cmd + K : place le curseur dans la recherche du menu
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       var s = document.getElementById("dashSearch");
@@ -667,7 +627,6 @@
     }
   });
 
-  /* ---------- Assistance (refus par le propriétaire + historique) ---------- */
 
   function assistView() {
     var gid = state.guild.id, box = h("div", { class: "as" }, sk("sk-card"));
@@ -713,10 +672,8 @@
     return box;
   }
 
-  /* ---------- Vue d'ensemble ---------- */
 
   var NS = "http://www.w3.org/2000/svg";
-  // Palette des graphiques : noir/blanc/gris, évaluée à chaque rendu pour suivre le thème (clair / sombre)
   var COL = (function () {
     function dark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
     var L = { pink: "#0a0a0a", green: "#2b2b2b", violet: "#555555", cyan: "#808080", amber: "#a8a8a8" };
@@ -727,7 +684,6 @@
   })();
   var gradId = 0;
 
-  // Élément SVG (même principe que h() : jamais d'innerHTML avec des données).
   function s(tag, attrs) {
     var el = document.createElementNS(NS, tag);
     for (var k in (attrs || {})) if (attrs[k] != null) el.setAttribute(k, attrs[k]);
@@ -757,7 +713,6 @@
     return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 5 ? 5 : 10) * p;
   }
 
-  // Évolution en % (null s'il n'y a rien à comparer)
   function delta(cur, prev, label) {
     if (prev == null || (prev === 0 && cur === 0)) return h("span", { class: "dash-delta", text: label || "—" });
     if (prev === 0) return h("span", { class: "dash-delta up", text: "Nouveau" });
@@ -779,7 +734,6 @@
     return svgEl;
   }
 
-  // Graphique en courbe (aire) ou en barres. Un seul écouteur de survol par graphique.
   function chart(o) {
     var W = o.W || 640, H = o.H || 230, L = 44, R = 12, T = 12, B = 28, pw = W - L - R, ph = H - T - B;
     var n = o.labels.length, bars = o.type === "bar";
@@ -897,7 +851,6 @@
     return h("section", { class: "dash-card panel " + (cls || "") },
       h("div", { class: "panel-head" },
         h("div", { class: "ph-t" }, h("h3", { text: title }), hint && !(typeof hint === "object" && hint.nodeType) ? h("span", { class: "dash-muted", text: hint }) : null),
-        // hint = texte (sous le titre) OU élément DOM (ex. la légende, à droite)
         hint && typeof hint === "object" && hint.nodeType ? hint : null), body);
   }
   function legend(items) {
@@ -908,7 +861,6 @@
   IC.trendUp = '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>';
   IC.trendDown = '<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>';
   function stat(label, value, sub, trend, color, ic) {
-    // Le pourcentage d'évolution passe dans une pastille en haut à droite de la carte.
     var badge = null, d = sub && sub.querySelector ? sub.querySelector(".dash-delta") : null;
     if (d && /\d|Nouveau/.test(d.textContent)) {
       var dir = d.classList.contains("up") ? "up" : d.classList.contains("down") ? "down" : "";
@@ -921,7 +873,6 @@
       h("div", { class: "stat-foot" }, sub, trend ? spark(trend, color) : null));
   }
 
-  // Les icônes des cartes (tracé simple, même style que le menu)
   IC.users = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
   IC.pulse = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
   IC.msg = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
@@ -1061,15 +1012,12 @@
       });
     }
 
-    // Actualisation toutes les 60 s, uniquement si l'onglet du navigateur est visible.
-    // On ne garde que la dernière réponse : chaque actualisation remplace l'affichage précédent.
     stopLive();
     live.poll = setInterval(function () { if (document.visibilityState === "visible") load(false); }, 60000);
     load(false);
     return wrap;
   }
 
-  /* ---------- Réglages ---------- */
 
   IC.pencil = '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>';
   IC.eraser = '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>';
@@ -1079,18 +1027,15 @@
   IC.down = '<path d="m6 9 6 6 6-6"/>';
   IC.palette = '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.4-4.5-8-10-8Z"/>';
 
-  // Bouton rond (même style que les commandes de « En direct »)
   function rbtn(name, label, cls, fn, disabled) {
     return h("button", { class: "live-btn " + (cls || ""), type: "button", title: label, "aria-label": label, disabled: disabled, onclick: function (ev) { fn(ev.currentTarget); } },
       icon(IC[name], "ic" + (name === "play" || name === "stop" ? " fill" : "")));
   }
 
-  /* ---------- Protect (modération) ---------- */
 
   function ptRow(title, desc, ctrl) {
     return h("div", { class: "pt-row" }, h("div", { class: "pt-t" }, h("strong", { text: title }), h("span", { text: desc })), h("div", { class: "pt-c" }, ctrl));
   }
-  // Interrupteur : enregistre aussitôt, et revient en arrière si le serveur refuse.
   function ptSwitch(on, label, save) {
     var inp = h("input", { type: "checkbox", role: "switch", "aria-label": label });
     inp.checked = !!on;
@@ -1126,7 +1071,6 @@
         mods.appendChild(ptRow(m.label, m.desc, ctrl));
       });
 
-      // Listes blanches : rôles et salons que Protect ignore
       var wl = h("div", { class: "dash-card" }, h("h2", { text: "Listes blanches" }),
         h("p", { class: "hint", text: d.catalog ? "Clique sur un rôle ou un salon pour l'ajouter. Protect applique le changement en quelques secondes."
           : "La liste des rôles et salons arrive dès que Protect est en ligne sur ce serveur (redémarre le bot après la mise à jour). En attendant, colle l'identifiant (clic droit → Copier l'identifiant, mode développeur de Discord)." }));
@@ -1323,7 +1267,6 @@
     return h("div", { class: "live split" }, h("div", { class: "live-left" }, hero), h("div", { class: "live-right" }, volCard, saveCard));
   }
 
-  /* ---------- Playlists ---------- */
 
   function currentPlaylist() {
     var list = state.data.playlists;
@@ -1440,7 +1383,6 @@
             busy(btn, function () { return order({ action: "play", arg: t.url }); })
               .then(function (r) { toast(r.message || "Fait"); }, fail);
           }),
-          // Pendant une recherche, « monter / descendre » n'aurait pas de sens (la liste est incomplète)
           filtering ? null : mini("up", "Monter", function (btn) {
             busy(btn, function () { return api("/api/tracks", { guild: gid, playlist: p.id, action: "move", track: t.id, direction: "up" }); })
               .then(function () { return refresh(p.id); }, fail);
@@ -1460,7 +1402,7 @@
             start: function () { tracks.classList.add("sorting"); },
             drop: function (f, to) {
               tracks.classList.remove("sorting");
-              var moved = p.tracks.splice(f - 1, 1)[0]; p.tracks.splice(to - 1, 0, moved);   // affichage immédiat, puis relecture serveur
+              var moved = p.tracks.splice(f - 1, 1)[0]; p.tracks.splice(to - 1, 0, moved);
               api("/api/tracks", { guild: gid, playlist: p.id, action: "reorder", track: moved.id, to: to }).then(function () { return refresh(p.id); }, function (e) { fail(e); refresh(p.id); });
             },
             cancel: function () { tracks.classList.remove("sorting"); paintTracks(); }
@@ -1485,7 +1427,6 @@
     filterIn.addEventListener("input", paintTracks);
     paintTracks();
 
-    // Ajout par lien ou recherche : c'est le bot qui retrouve le titre, la durée et la miniature.
     var query = h("input", { type: "text", maxlength: lim.QUERY_MAX, placeholder: "Lien YouTube, Spotify ou mots-clés", "aria-label": "Lien ou recherche" });
     var addBtn = h("button", { class: "btn btn-primary btn-sm", type: "submit" }, "Ajouter");
     var addForm = h("form", {
@@ -1497,7 +1438,6 @@
       }
     }, icon(IC.search), query, addBtn);
 
-    // Ajout manuel (sans le bot) : titre + lien.
     var title = h("input", { type: "text", maxlength: lim.TITLE_MAX, placeholder: "Titre", "aria-label": "Titre" });
     var url = h("input", { type: "text", maxlength: lim.URL_MAX, placeholder: "https://…", "aria-label": "Lien", inputmode: "url" });
     var dur = h("input", { type: "text", placeholder: "3:45 (facultatif)", "aria-label": "Durée", maxlength: 8 });
@@ -1528,17 +1468,12 @@
   }
 
 
-  /* ---------- Du moment ---------- */
-  // Liste de musiques mises en avant. Tout le monde peut la voir et lancer un titre ;
-  // seuls les gestionnaires (g.manage) ajoutent, retirent ou envoient un titre vers une playlist
-  // (le serveur refuse de toute façon : voir api/_lib/trending.js).
 
   function trendingView() {
     var d = state.data, lim = d.limits, gid = state.guild.id, admin = !!state.guild.manage;
     var items = d.trending || [], pls = d.playlists;
     if (!pls.some(function (p) { return p.id === state.trendPid; })) state.trendPid = pls.length ? pls[0].id : null;
 
-    // Playlist cible du bouton « Ajouter à la playlist »
     var sel = null;
     if (pls.length) {
       sel = h("select", { "aria-label": "Playlist de destination", onchange: function () { state.trendPid = Number(sel.value); } });
@@ -1627,7 +1562,6 @@
     return h("div", { class: "live split" }, h("div", { class: "live-left" }, head), side);
   }
 
-  /* ---------- En direct ---------- */
 
   IC.play = '<polygon points="6 3 20 12 6 21 6 3"/>';
   IC.pause = '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>';
@@ -1646,7 +1580,6 @@
   IC.queue = '<path d="M21 15V6M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3M16 6H3M12 18H3"/>';
   IC.hash = '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>';
 
-  /* ---------- Icônes corrigées (jeu Lucide, tracés complets) ---------- */
   IC.trash = '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>';
   IC.pencil = '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>';
   IC.eraser = '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>';
@@ -1664,7 +1597,6 @@
     return "Colle un lien (YouTube, Spotify…) ou tape des mots-clés. Si " + botName(state.botId) + " ne joue rien, rejoins d'abord un salon vocal : il viendra t'y retrouver.";
   }
 
-  // Carte « Lancer une musique » (construite une seule fois : elle garde ce que la personne tape)
   function launchCard(onDone) {
     var q = h("input", { type: "text", maxlength: state.data.limits.QUERY_MAX, placeholder: "Lien YouTube, Spotify ou mots-clés", "aria-label": "Lien ou recherche" });
     var go = h("button", { class: "btn btn-primary btn-sm", type: "submit" }, "Lancer");
@@ -1700,12 +1632,10 @@
     return card;
   }
 
-  // Glisser-déposer au pointeur pour réordonner une liste <ul> (souris, stylet ; au doigt uniquement depuis la poignée .grip).
-  // La ligne suit le curseur, un emplacement en pointillé se creuse. opts : start(), drop(from, to) (positions 1…n), cancel().
   function dragSort(ev, li, list, from, opts) {
     if (ev.button > 0 || ev.target.closest("button, input, select")) return;
     var isGrip = !!ev.target.closest(".grip");
-    if (ev.pointerType === "touch" && !isGrip) return;      // au doigt, seule la poignée déplace (sinon on ne peut plus faire défiler)
+    if (ev.pointerType === "touch" && !isGrip) return;
     var sx = ev.clientX, sy = ev.clientY, active = false, ph = null, off = 0, rect = null, cx = 0, cy = 0;
     function items() { return [].filter.call(list.children, function (x) { return x !== li && x !== ph; }); }
     function begin() {
@@ -1716,7 +1646,6 @@
       li.classList.add("dragging");
       li.style.cssText = "position:fixed;left:" + rect.left + "px;top:" + rect.top + "px;width:" + rect.width + "px;z-index:1000;pointer-events:none;";
       document.body.classList.add("q-dragging");
-      // Si un parent crée son propre repère pour « fixed » (transform, filtre…), on mesure le décalage et on le compense.
       var r2 = li.getBoundingClientRect(); cx = r2.left - rect.left; cy = r2.top - rect.top;
       if (cx || cy) li.style.cssText += "left:" + (rect.left - cx) + "px;top:" + (rect.top - cy) + "px;";
     }
@@ -1727,13 +1656,13 @@
       var y = e.clientY, after = null;
       items().some(function (x) { var r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { after = x; return true; } return false; });
       if (after) { if (ph.nextSibling !== after) list.insertBefore(ph, after); } else if (list.lastChild !== ph) list.appendChild(ph);
-      if (e.clientY < 90) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 120) window.scrollBy(0, 14);   // défilement en bord d'écran
+      if (e.clientY < 90) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 120) window.scrollBy(0, 14);
     }
     function end(e) {
       document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", end); document.removeEventListener("pointercancel", end);
       if (!active) return;
       var to = [].filter.call(list.children, function (x) { return x !== li; }).indexOf(ph) + 1;
-      var stop = function (c) { c.preventDefault(); c.stopPropagation(); };   // un lien lâché après un glissement ne doit pas s'ouvrir
+      var stop = function (c) { c.preventDefault(); c.stopPropagation(); };
       document.addEventListener("click", stop, { capture: true, once: true }); setTimeout(function () { document.removeEventListener("click", stop, true); }, 50);
       li.style.cssText = ""; li.classList.remove("dragging"); document.body.classList.remove("q-dragging");
       list.insertBefore(li, ph); ph.remove();
@@ -1744,7 +1673,6 @@
     document.addEventListener("pointercancel", end);
   }
 
-  // Miniature YouTube déduite du lien quand le bot n'en fournit pas.
   function ytThumb(url) {
     var m = /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i.exec(url || "");
     return m ? "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg" : "";
@@ -1757,11 +1685,10 @@
     var left = h("div", { class: "live-left" });
     var qBox = h("div", { class: "live-qbox" });
     var dockBox = h("div", { class: "live-dock", hidden: true });
-    var dragging = false;   // pendant un glisser-déposer on ne reconstruit pas la file
+    var dragging = false;
     var sideTab = "queue", sidePicked = false, qCount = h("span", { class: "count", text: "0" });
-    var refs = {};          // éléments mis à jour chaque seconde (barre, temps)
+    var refs = {};
 
-    // Quels bots musique sont sur ce serveur ? (inconnu = présent). Si Player 2 est absent, rien ne change par rapport à avant.
     var here = BOTS.filter(function (b) { return state.guild[b.flag] !== false; });
     if (!here.length) here = [BOTS[0]];
     state.botId = here[0].id; live.chosen = false;
@@ -1769,7 +1696,6 @@
     function pick() {
       var ps = live.players || [];
       var cur = ps.filter(function (p) { return p.bot === state.botId; })[0];
-      // Tant que la personne n'a pas choisi, on affiche le bot qui joue (Player 2 prend le relais si Player 1 est occupé).
       if (!live.chosen && (!cur || !cur.active)) {
         var act = ps.filter(function (p) { return p.active && here.some(function (b) { return b.id === p.bot; }); })[0];
         if (act) { state.botId = act.bot; cur = act; }
@@ -1907,7 +1833,6 @@
     function paintQueue(st) {
       var list = h("ul", { class: "dash-tracks live-queue" });
       var n = st.queue.length, dragFrom = null;
-      // Déplace le titre en position `from` vers `to` (positions 1…n, comme pour « remove »).
       function move(from, to) {
         if (from === to || to < 1 || to > n) return;
         send({ action: "move", arg: { from: from, to: to } }, {});
@@ -1938,8 +1863,7 @@
             qbtn("down", "Descendre « " + q.title + " »", function (b) { send({ action: "move", arg: { from: pos, to: pos + 1 } }, b); }, pos === n),
             qbtn("close", "Retirer « " + q.title + " » de la file", function (b) { send({ action: "remove", arg: pos }, b); })));
 
-        // Glisser-déposer au pointeur (souris, stylet, doigt via la poignée) : la ligne suit le curseur, un emplacement se creuse dans la file.
-        li.addEventListener("dragstart", function (e) { e.preventDefault(); });   // pas de glisser natif (liens, images)
+        li.addEventListener("dragstart", function (e) { e.preventDefault(); });
         li.addEventListener("pointerdown", function (ev) { startDrag(ev, li, pos); });
         list.appendChild(li);
       });
@@ -1958,7 +1882,6 @@
 
     var lastSig = null;
     function signature(st) {
-      // L'état des deux bots compte (points du sélecteur), pas seulement celui qu'on affiche.
       var flags = (live.players || []).map(function (p) { return p.bot + ":" + (p.active ? 1 : 0); }).join(",");
       if (!st || !st.active) return "idle|" + state.botId + "|" + flags;
       var t = st.track || {};
@@ -1968,7 +1891,7 @@
     function paint() {
       var st = live.st, sig = signature(st);
       if (dragging) return;
-      if (sig === lastSig) return paintProgress();   // rien de nouveau : on ne touche pas au DOM
+      if (sig === lastSig) return paintProgress();
       lastSig = sig;
       refs = {};
       if (!st || !st.active) { setOnline("Au repos", true); return paintIdle(); }
@@ -1976,7 +1899,6 @@
       paintActive(st);
     }
 
-    // Nouvel état reçu (flux ou requête). On ne reconstruit pas l'affichage pendant que la personne règle le volume.
     function apply(data) {
       live.players = data.players || []; live.st = pick(); live.at = Date.now();
       var el = document.activeElement;
@@ -1987,8 +1909,6 @@
       api("/api/player?id=" + gid).then(apply, fail);
     }
 
-    // Mise à jour instantanée : le serveur pousse l'état dès qu'il change (SSE).
-    // Si le flux ne fonctionne pas (navigateur ancien, proxy qui bufferise…), on revient à une requête toutes les 4 s.
     function startPolling() {
       if (live.poll) return;
       live.poll = setInterval(function () { if (document.visibilityState === "visible") load(); }, 4000);
@@ -1999,10 +1919,9 @@
       live.es = es;
       es.onmessage = function (e) {
         got = true;
-        try { apply(JSON.parse(e.data)); } catch (_) { /* message illisible : le suivant le remplacera */ }
+        try { apply(JSON.parse(e.data)); } catch (_) {   }
       };
       es.onerror = function () {
-        // Le serveur referme la connexion toutes les ~50 s : le navigateur se reconnecte seul, ce n'est pas une panne.
         failed = got ? 1 : failed + 1; got = false;
         if (failed >= 3 || es.readyState === 2) { es.close(); if (live.es === es) live.es = null; startPolling(); }
       };
@@ -2010,7 +1929,6 @@
     function startStream() {
       if (!window.EventSource) return startPolling();
       openStream();
-      // Onglet masqué : on coupe le flux (économie de ressources), on le rouvre au retour.
       live.vis = function () {
         if (document.visibilityState === "visible") { load(); if (!live.poll) openStream(); }
         else if (live.es) { live.es.close(); live.es = null; }
@@ -2043,14 +1961,13 @@
     return wrap;
   }
 
-/* ---------- Devcenter : un onglet par module (voir assets/devcenter.js) ---------- */
 
   function dcGo(tab) {
     if (state.tab === tab) return;
     if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter cet onglet quand même ?")) return;
     state.tab = tab; history.pushState(null, "", pathFor(state.guild, tab)); renderGuild();
   }
-  var navOpen = null;   // rubrique ouverte du menu (null : celle de l'onglet courant)
+  var navOpen = null;
   var DC = DCX.create ? DCX.create({
     h: h, ptRow: ptRow, ptSwitch: ptSwitch, stat: stat, toast: toast, fail: fail, busy: busy, api: api, swap: swap, skPanels: skPanels,
     setOnline: setOnline, state: state, go: dcGo
@@ -2061,11 +1978,9 @@
   }
 
 
-  /* ---------- Démarrage ---------- */
 
   var params = new URLSearchParams(location.search);
 
-  // Choisit l'écran d'après l'adresse (au chargement, et avec les boutons précédent / suivant du navigateur)
   function route() {
     if (!state.me) return;
     var parts = location.pathname.replace(/\/+$/, "").split("/");
@@ -2073,14 +1988,13 @@
     if (state.me.admin && id && new URLSearchParams(location.search).get("assist") === "1") return routeAssist(tab, id);
     var g = state.me.guilds.filter(function (x) { return x.id === id && (x.bot !== false || x.protect === true || x.p2 === true || x.dc === true); })[0];
     if (!g) { state.want = tab || null; return renderGuilds(); }
-    if (state.guild && state.guild.id === g.id && state.data) {   // même serveur : on change juste d'onglet
+    if (state.guild && state.guild.id === g.id && state.data) {
       state.tab = allowed(g, tab) ? tab : state.tab;
       return renderGuild();
     }
     openGuild(g, tab, true);
   }
 
-  // Ouverture du serveur d'une autre personne depuis le panel admin.
   function routeAssist(tab, id) {
     if (state.guild && state.guild.assist && state.guild.id === id && state.data) {
       state.tab = allowed(state.guild, tab) ? tab : state.tab;
@@ -2094,14 +2008,14 @@
   }
 
   function showLogin() {
-    try { localStorage.removeItem(SEEN_KEY); } catch (x) { /* rien */ }
+    try { localStorage.removeItem(SEEN_KEY); } catch (x) {   }
     renderLogin(params.get("erreur"));
   }
 
   api("/api/me?soft=1").then(function (me) {
     if (me && me.guest) return showLogin();
     state.me = me;
-    try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) { /* stockage bloqué : pas de loader au prochain passage */ }
+    try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {   }
     route();
     window.addEventListener("popstate", route);
     boot.done();

@@ -1,5 +1,3 @@
-/* Panel admin, onglet « Bots » : /admin/bots (cartes) et /admin/bots/console/<bot> (actions + console).
-   Aucune donnée ne passe par innerHTML. */
 (function () {
   "use strict";
   var STATES = { running: "En ligne", stopped: "Arrêté", crashed: "Planté", offline: "Lanceur injoignable", none: "Pas encore installé" };
@@ -39,7 +37,6 @@
     return m ? m[1] : "";
   }
   function go(path) { history.pushState(null, "", path); render(); }
-  // Lien interne : navigation sans recharger la page (clic du milieu et Ctrl+clic restent possibles).
   function link(cls, path) {
     var a = h("a", cls);
     a.href = path;
@@ -134,7 +131,6 @@
     if (bottom) out.scrollTop = out.scrollHeight;
   }
 
-  // Construit la page correspondant à l'adresse, puis charge les données.
   function render() {
     if (!root) return;
     current = route();
@@ -159,7 +155,6 @@
 
   function refresh() {
     clearTimeout(timer);
-    // Aucune requête quand l'onglet n'est pas affiché.
     if (document.hidden || root.closest("[hidden]")) { timer = setTimeout(refresh, 1000); return; }
     if (busy) { timer = setTimeout(refresh, 300); return; }
     busy = true;
@@ -179,7 +174,6 @@
   }
 
   window.OzoneBots = {
-    // Appelé par admin.js à chaque changement d'onglet ou retour arrière.
     route: function () { if (root && current !== route()) render(); },
     mount: function (panel, role) {
       if (root && root.parentNode === panel) return;

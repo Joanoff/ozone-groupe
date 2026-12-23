@@ -1,13 +1,3 @@
-// Devcenter (gros bot multi-modules) : lecture et réglages depuis le dashboard.
-//
-// Particularités du bot (voir src/bot/db/schema.ts) :
-//  - sa base Turso est À PART de celle du site (les noms de tables se recoupent : « guilds » existe des deux côtés)
-//    → variables DEVCENTER_TURSO_DATABASE_URL / DEVCENTER_TURSO_AUTH_TOKEN ;
-//  - toutes les lignes sont scopées par bot_id, et les identifiants Discord y sont stockés en TEXTE (pas en entier) ;
-//  - le bot relit sa configuration au plus toutes les 5 s (cache de configStore) : un réglage s'applique donc en quelques secondes.
-//
-// Variables d'environnement : DEVCENTER_BOT_TOKEN (présence du bot, noms des membres, rôles et salons),
-// DEVCENTER_BOT_ID (bot_id dans la base ; par défaut l'application « PTB Devcenter »).
 const base = require("./turso");
 const session = require("./session");
 const access = require("./access");
@@ -26,7 +16,6 @@ function database() {
   }
 }
 
-// Gestionnaire du serveur (Administrateur ou Gérer le serveur) + Devcenter présent sur le serveur.
 async function authorize(req, id) {
   const s = await session.require(req);
   const { assist } = await access.manage(req, s, id);
@@ -34,7 +23,6 @@ async function authorize(req, id) {
   return { s, assist, gid: String(id), db: database(), bot: botId() };
 }
 
-// Une table absente (bot jamais lancé sur cette base) n'est pas une panne : on renvoie null.
 async function safe(db, sql, args) {
   try { return await db.query(sql, args); }
   catch (e) { if (/no such (table|column)/i.test(e.message)) return null; throw e; }
@@ -44,7 +32,6 @@ const count = async (db, sql, args) => { const r = await one(db, sql, args); ret
 const flags = (row, keys) => { if (!row) return null; const o = { ...row }; keys.forEach((k) => { o[k] = !!o[k]; }); return o; };
 const str = (v) => (v == null ? null : String(v));
 
-// Noms des membres (classement des niveaux) : lecture directe chez Discord, en parallèle. Sans token : on garde l'identifiant.
 async function memberNames(gid, ids) {
   const token = (process.env[TOKEN_ENV] || "").trim();
   const out = {};
@@ -59,7 +46,6 @@ async function memberNames(gid, ids) {
   return out;
 }
 
-// GET /api/settings?scope=devcenter&id=… : tout ce qu'affichent les onglets Devcenter, en une requête.
 async function get(req, res) {
   const id = new URL(req.url, "http://x").searchParams.get("id");
   const { gid, db, bot } = await authorize(req, id);
@@ -96,7 +82,6 @@ async function get(req, res) {
     discord.guildCatalog(id, TOKEN_ENV),
   ]);
 
-  // Réglages bruts de chaque module à formulaire (un onglet par module côté site) : uniquement les colonnes modifiables.
   const forms = {};
   await Promise.all(Object.keys(MODULES).map(async (key) => {
     const spec = MODULES[key];
@@ -139,16 +124,12 @@ async function get(req, res) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Écriture : uniquement des colonnes et des valeurs que le bot accepte lui-même (mêmes bornes que ses fonctions « clamp »).
-// ---------------------------------------------------------------------------
 const SNOW = (v) => v === null || (typeof v === "string" && /^\d{15,25}$/.test(v));
 const INT = (min, max) => (v) => Number.isInteger(v) && v >= min && v <= max;
 const BOOL = (v) => typeof v === "boolean";
 const TEXT = (max) => (v) => typeof v === "string" && v.trim().length >= 1 && v.length <= max;
 const LIMITS = { xp: [1, 100], cooldown: [5000, 86400000], notify: 256, captchaTimeout: [60000, 3600000], captchaAttempts: [1, 10], warnExpiry: [0, 365], prefix: 5 };
 
-// insert : le bot sait créer la ligne avec ses valeurs par défaut (colonnes NOT NULL sans valeur par défaut = pas d'insertion possible).
 const MODULES = {
   moderation: { table: "moderation_configs", insert: true, cols: { log_channel_id: SNOW, mute_role_id: SNOW, warn_expiry_days: INT(...LIMITS.warnExpiry) } },
   blacklist: { table: "blacklist_configs", insert: true, toggle: true, cols: { punishment: (v) => ["kick", "ban", "timeout", "none"].includes(v), log_channel: SNOW } },
@@ -185,7 +166,6 @@ async function postValues(ctx, key, values) {
     if (!cols[col](v)) throw new HttpError(400, `Valeur invalide pour « ${col} »`);
   }
   const { db, bot, gid } = ctx;
-  // XP minimum ≤ XP maximum, y compris quand un seul des deux change
   if (key === "levels" && ("xp_min" in values || "xp_max" in values)) {
     const cur = await one(db, "SELECT xp_min, xp_max FROM levels_configs WHERE bot_id = ? AND guild_id = ?", [bot, gid]);
     const lo = "xp_min" in values ? values.xp_min : cur ? cur.xp_min : 15;
@@ -215,7 +195,6 @@ async function postPrefix(ctx, prefix) {
     [ctx.bot, ctx.gid, prefix, now, now]);
 }
 
-// ----- Modules riches : chaque chemin autorisé est appliqué sur la ligne existante (les autres données JSON sont conservées). -----
 const STR = (max) => (v) => typeof v === "string" && v.length <= max;
 const IDS = (v) => Array.isArray(v) && v.length <= 25 && v.every((x) => x !== null && SNOW(x));
 const COLOR = (v) => v === "" || /^#[0-9a-fA-F]{6}$/.test(v);
@@ -290,12 +269,11 @@ async function postRich(ctx, b) {
   if (old) return db.execute(`UPDATE ${spec.table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE ${where}`, [...args, now, ...key]);
   if (spec.max) {
     if ((await count(db, `SELECT COUNT(*) AS n FROM ${spec.table} WHERE bot_id = ? AND guild_id = ?`, [bot, gid])) >= spec.max) bad(`${spec.max} messages maximum`);
-    cols.push("id"); args.push(require("crypto").randomBytes(12).toString("hex"));   // le bot n'accepte que 24 caractères hexadécimaux (isJobId)
+    cols.push("id"); args.push(require("crypto").randomBytes(12).toString("hex"));
   }
   return db.execute(`INSERT INTO ${spec.table} (bot_id, guild_id, ${cols.join(", ")}, created_at, updated_at) VALUES (?, ?, ${cols.map(() => "?").join(", ")}, ?, ?)`, [bot, gid, ...args, now, now]);
 }
 
-// ----- Envoi des panneaux (mêmes identifiants de boutons que le bot, qui gère ensuite les clics). -----
 async function sendOrEdit(channel, message, payload) {
   if (message) {
     try { return await rest("PATCH", `/channels/${channel}/messages/${message}`, payload); }
@@ -374,7 +352,7 @@ async function listAction(ctx, b) {
     const panel = await one(db, "SELECT channel_id, message_id FROM reactionrole_panels WHERE bot_id = ? AND guild_id = ? AND id = ?", [bot, gid, String(b.id)]);
     if (!panel) bad("Panneau introuvable");
     await db.execute("DELETE FROM reactionrole_panels WHERE bot_id = ? AND guild_id = ? AND id = ?", [bot, gid, String(b.id)]);
-    if (panel.channel_id && panel.message_id) await rest("DELETE", `/channels/${panel.channel_id}/messages/${panel.message_id}`).catch(() => null);   // le message Discord part avec le panneau
+    if (panel.channel_id && panel.message_id) await rest("DELETE", `/channels/${panel.channel_id}/messages/${panel.message_id}`).catch(() => null);
     return;
   }
   if (!b.role || !SNOW(b.role)) bad("Choisis un rôle");
@@ -400,7 +378,6 @@ async function extraAction(ctx, b) {
     await db.execute("UPDATE giveaways SET cancelled = 1, ended = 1, ended_at = ?, updated_at = ? WHERE bot_id = ? AND guild_id = ? AND id = ?", [now, now, bot, gid, String(b.id)]);
     return rest("PATCH", `/channels/${g.channel_id}/messages/${g.message_id}`, { flags: 32768, components: [{ type: 17, components: [{ type: 10, content: `## ${g.prize}\n**Giveaway annulé.**` }] }] }).catch(() => null);
   }
-  // Nouveau tirage : on rouvre le giveaway, déjà échu, et la vérification périodique du bot le termine.
   if (b.action === "gw_reroll") return db.execute("UPDATE giveaways SET ended = 0, ends_at = ?, updated_at = ? WHERE bot_id = ? AND guild_id = ? AND id = ? AND ended = 1 AND cancelled = 0", [now, now, bot, gid, String(b.id)]);
   if (b.action === "gw_start") {
     const prize = String(b.prize || "").trim(), minutes = b.minutes, winners = b.winners, channel = String(b.channel || "");
@@ -420,7 +397,7 @@ async function extraAction(ctx, b) {
   if (!/^\d{15,25}$/.test(user)) bad("Identifiant de membre invalide");
   if (b.action === "xp_set") {
     if (!INT(0, 500)(b.level)) bad("Niveau de 0 à 500");
-    let xp = 0;   // même formule que le bot : xpForLevel
+    let xp = 0;
     for (let n = 0; n < b.level; n++) xp += 5 * n * n + 50 * n + 100;
     return db.execute("INSERT INTO levels_users (bot_id, guild_id, user_id, xp, level, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(bot_id, guild_id, user_id) DO UPDATE SET xp = excluded.xp, level = excluded.level, updated_at = excluded.updated_at", [bot, gid, user, xp, b.level, now, now]);
   }
@@ -428,7 +405,6 @@ async function extraAction(ctx, b) {
   return db.execute('INSERT INTO invitations_users (bot_id, guild_id, user_id, bonus, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(bot_id, guild_id, user_id) DO UPDATE SET bonus = excluded.bonus, updated_at = excluded.updated_at', [bot, gid, user, b.bonus, now, now]);
 }
 
-// Mode assistance : uniquement de la configuration (rien qui publie sur Discord ou touche aux membres un par un).
 const ASSIST_ACTIONS = new Set([undefined, "rich_save", "bl_add", "bl_remove"]);
 async function logAssist(ctx, b) {
   if (!ASSIST_ACTIONS.has(b.action)) throw new HttpError(403, "Action indisponible en mode assistance : le propriétaire ou un gestionnaire du serveur doit la faire.");
@@ -444,7 +420,6 @@ async function logAssist(ctx, b) {
   await admins.log(ctx.assist, gid, `Devcenter · ${b.action === "bl_add" || b.action === "bl_remove" ? "liste noire" : b.module || "préfixe"}`, { demande, avant });
 }
 
-// POST /api/settings { scope: "devcenter", guild, module, values }  ou  { scope, guild, prefix }
 async function post(req, res, b) {
   const ctx = await authorize(req, b.guild);
   if (ctx.assist) await logAssist(ctx, b);
@@ -456,7 +431,6 @@ async function post(req, res, b) {
   else if (b.action === "rich_save") await postRich(ctx, b);
   else if (b.module === "tickets") {
     await postTickets(ctx, b.config);
-    // Le panneau déjà publié contient les identifiants de catégories : on le resynchronise pour qu'aucun bouton ne devienne orphelin.
     const row = await one(ctx.db, "SELECT panel_channel_id, panel_message_id FROM tickets_configs WHERE bot_id = ? AND guild_id = ?", [ctx.bot, ctx.gid]).catch(() => null);
     if (row && row.panel_channel_id && row.panel_message_id) await publishPanel(ctx, String(row.panel_channel_id), !!ctx.assist).catch(() => {});
   }
@@ -465,10 +439,6 @@ async function post(req, res, b) {
   send(res, 200, { ok: true });
 }
 
-// ---------------------------------------------------------------------------
-// Tickets : édition complète (catégories, embeds, rôles, avis) et envoi du panneau.
-// Mêmes règles que le bot (src/bot/utils/tickets/schema.ts) ; le bot re-normalise de toute façon à la lecture.
-// ---------------------------------------------------------------------------
 const TK = { categories: 25, pattern: 90, embedTitle: 256, embedDesc: 4000, footer: 256, staff: 10, blacklist: 10, buttons: ["rename", "addmember", "removemember"] };
 const TK_COLS = "type, claim_enabled, enabled_buttons, required_role_ids, blacklist_role_ids, logs_channel_id, embed, categories, panel_channel_id, panel_message_id, counter, review_enabled, review_channel_id, review_scale";
 const parseJson = (v, fb) => { if (v == null) return fb; if (typeof v !== "string") return v; try { return JSON.parse(v); } catch (e) { return fb; } };
@@ -482,7 +452,6 @@ const emojiOk = (v) => {
 };
 const emptyEmbed = () => ({ title: "", description: "", color: null, imageUrl: null, thumbnailUrl: null, footer: "" });
 
-// Lecture tolérante (ce que le bot ferait) : une valeur illisible devient la valeur par défaut.
 function readEmbed(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   return {
@@ -504,7 +473,7 @@ function readCategories(raw) {
     seen.add(id);
     const openEmbed = readEmbed(c.openEmbed);
     const legacy = typeof c.openText === "string" ? c.openText.trim().slice(0, 2000) : "";
-    if (!openEmbed.description && legacy) openEmbed.description = legacy.slice(0, TK.embedDesc);   // même repli que le bot
+    if (!openEmbed.description && legacy) openEmbed.description = legacy.slice(0, TK.embedDesc);
     out.push({
       id, name: typeof c.name === "string" ? c.name.trim().slice(0, 80) : "",
       categoryId: typeof c.categoryId === "string" ? c.categoryId : null,
@@ -515,7 +484,6 @@ function readCategories(raw) {
   }
   return out.slice(0, TK.categories);
 }
-// Ligne SQL (ou absence de ligne) → configuration camelCase ; sans ligne, les valeurs par défaut du bot (claim + 3 boutons activés).
 function ticketsFromRow(row) {
   if (!row) {
     return { configured: false, type: "button", claimEnabled: true, enabledButtons: [...TK.buttons], requiredRoleIds: [], blacklistRoleIds: [], logsChannelId: null,
@@ -538,7 +506,6 @@ function ticketsFromRow(row) {
   };
 }
 
-// Écriture : on REFUSE ce qui est invalide (au lieu de le corriger en silence) pour que l'éditeur affiche une erreur claire.
 function bad(msg) { throw new HttpError(400, msg); }
 function needBool(v, name) { if (typeof v !== "boolean") bad(`« ${name} » doit être vrai ou faux`); return v; }
 function needSnow(v, name) { if (v === null || v === undefined || v === "") return null; if (typeof v !== "string" || !/^\d{15,25}$/.test(v)) bad(`Identifiant invalide pour « ${name} »`); return v; }
@@ -606,7 +573,6 @@ function parseTicketsInput(c) {
 async function postTickets(ctx, input) {
   const c = parseTicketsInput(input), now = Date.now();
   try {
-    // Le compteur de tickets et l'emplacement du panneau appartiennent au bot : on n'y touche jamais.
     await ctx.db.execute(
       "INSERT INTO tickets_configs (bot_id, guild_id, type, claim_enabled, enabled_buttons, required_role_ids, blacklist_role_ids, logs_channel_id, embed, categories, counter, review_enabled, review_channel_id, review_scale, created_at, updated_at) " +
       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?) " +
@@ -621,7 +587,6 @@ async function postTickets(ctx, input) {
   }
 }
 
-// --- Envoi / mise à jour du panneau dans Discord (container « Components V2 » + boutons « tk_open:<id> » ou menu « tk_panel_select ») ---
 const DISCORD = "https://discord.com/api/v10";
 async function rest(method, path, body) {
   const token = (process.env[TOKEN_ENV] || "").trim();
@@ -635,11 +600,9 @@ async function rest(method, path, body) {
   if (!res.ok) { const err = new Error((data && data.message) || `Discord ${res.status}`); err.status = res.status; throw err; }
   return data;
 }
-// Le panneau est un container (Components V2), jamais un embed classique.
 function panelContainer(e, components) {
   const title = e.title.trim().slice(0, 256), desc = e.description.trim(), footer = e.footer.trim().slice(0, 200);
   const head = title ? `## ${title}` : desc ? "" : "## Tickets";
-  // Discord limite à 4000 caractères l'ensemble des textes d'un message.
   const room = 4000 - head.length - (footer ? footer.length + 3 : 0);
   const texts = [head, (desc || "> *Ouvrez un ticket grâce aux options ci-dessous.*").slice(0, room)].filter(Boolean).map((content) => ({ type: 10, content }));
   const parts = e.thumbnailUrl ? [{ type: 9, components: texts, accessory: { type: 11, media: { url: e.thumbnailUrl } } }] : texts;
@@ -689,11 +652,11 @@ async function publishPanel(ctx, requested, editOnly) {
     try { await rest("PATCH", `/channels/${target}/messages/${messageId}`, { ...payload, content: null, embeds: [] }); updated = true; }
     catch (e) { if (editOnly) return null; if (e.status === 403) fail(e); if (e.status !== 404) { await rest("DELETE", `/channels/${target}/messages/${messageId}`).catch(() => {}); } messageId = null; }
   } else if (messageId && cfg.panelChannelId) {
-    await rest("DELETE", `/channels/${cfg.panelChannelId}/messages/${messageId}`).catch(() => {});   // le panneau change de salon : on retire l'ancien
+    await rest("DELETE", `/channels/${cfg.panelChannelId}/messages/${messageId}`).catch(() => {});
     messageId = null;
   }
   if (!updated) {
-    if (editOnly) return null;   // assistance : on ne publie jamais un nouveau message
+    if (editOnly) return null;
     let sent;
     try { sent = await rest("POST", `/channels/${target}/messages`, payload); } catch (e) { fail(e); }
     messageId = sent.id;

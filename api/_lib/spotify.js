@@ -1,8 +1,3 @@
-// Liens Spotify → liste de recherches « Artiste - Titre » que le bot sait déjà lancer (il cherche l'audio lui-même).
-// Spotify ne fournit pas l'audio : on ne récupère que les noms des titres.
-//  • Sans clé : un titre seul (lecture des métadonnées publiques de la page).
-//  • Avec SPOTIFY_CLIENT_ID + SPOTIFY_CLIENT_SECRET (Vercel > Settings > Environment Variables) : API officielle.
-//  • Albums et playlists publiques sans clé : lecture de la page « embed » (non officiel, peut casser).
 const { HttpError } = require("./http");
 
 const MAX_TRACKS = 25;
@@ -19,7 +14,7 @@ function parse(url) {
 const clean = (v) => String(v || "").replace(/\s+/g, " ").trim();
 const item = (title, artist) => ({ title: clean(title), artist: clean(artist), query: clean(`${artist} - ${title}`).replace(/^- /, "") });
 
-let token = null;   // { value, exp }
+let token = null;
 async function accessToken() {
   const id = process.env.SPOTIFY_CLIENT_ID, secret = process.env.SPOTIFY_CLIENT_SECRET;
   if (!id || !secret) return null;
@@ -42,16 +37,14 @@ async function api(path, tok) {
   return r.json();
 }
 
-// Sans clé : « Titre » et « Artiste » depuis les balises og: de la page publique du titre.
 function fromHtml(html) {
   const meta = (p) => { const m = html.match(new RegExp('<meta[^>]+property="' + p + '"[^>]+content="([^"]*)"', "i")) || html.match(new RegExp('<meta[^>]+content="([^"]*)"[^>]+property="' + p + '"', "i")); return m ? m[1].replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"') : ""; };
   const title = meta("og:title");
-  const parts = meta("og:description").split(" · ").map(clean);   // « Artiste · Titre · Song · 2024 »
+  const parts = meta("og:description").split(" · ").map(clean);
   const artist = parts.length >= 2 ? parts[0] : "";
   return title ? item(title, artist) : null;
 }
 
-// Sans clé : page « embed » publique d'une playlist ou d'un album (JSON __NEXT_DATA__). Non officiel : peut cesser de fonctionner si Spotify la modifie.
 function findTrackList(node, depth = 0) {
   if (!node || typeof node !== "object" || depth > 12) return null;
   if (Array.isArray(node.trackList) && node.trackList.length) return node;

@@ -1,5 +1,3 @@
-// Remplit les compteurs publics et la section « En chiffres » de l'accueil.
-// Éléments : data-stat="total.servers" | "usage.tracks" …  Tout reste masqué (hidden) tant que la donnée manque : aucune fausse valeur.
 (function () {
   "use strict";
   var nf = new Intl.NumberFormat("fr-FR");
@@ -13,7 +11,6 @@
     return el;
   }
 
-  // Compte jusqu'à la valeur finale (sauf si l'utilisateur préfère moins d'animations).
   function countUp(el, to) {
     if (still || to < 20) { el.textContent = nf.format(to); return; }
     var t0 = null, dur = 1100;
@@ -31,7 +28,6 @@
     return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
   }
 
-  // Colonnes = titres lancés, courbe = commandes, sur 14 jours.
   function drawChart(box, series) {
     var W = 640, H = 230, L = 8, R = 8, T = 14, B = 30, iw = W - L - R, ih = H - T - B, n = series.length;
     var max = 1;
@@ -72,7 +68,6 @@
     .then(function (d) {
       if (!d) return;
 
-      // Compteurs génériques (héros + cartes KPI)
       [].forEach.call(document.querySelectorAll("[data-stat]"), function (el) {
         var v = get(d, el.getAttribute("data-stat"));
         if (typeof v !== "number") return;
@@ -81,12 +76,10 @@
         (el.closest("[data-stat-wrap]") || el).hidden = false;
       });
 
-      // Section « En chiffres » : visible seulement si au moins une donnée est disponible
       var section = document.querySelector("[data-stats-section]");
       if (!section) return;
       var shown = section.querySelectorAll(".kpi:not([hidden])").length > 0;
 
-      // Répartition par bot
       var bots = d.bots || {}, maxS = 1, any = false;
       Object.keys(bots).forEach(function (k) { maxS = Math.max(maxS, bots[k].servers); });
       [].forEach.call(section.querySelectorAll("[data-bot]"), function (li) {
@@ -101,7 +94,6 @@
       var bp = section.querySelector("[data-bots-panel]");
       if (bp && any) { bp.hidden = false; shown = true; }
 
-      // Activité sur 14 jours (masquée tant qu'il n'y a aucune activité enregistrée)
       var series = d.usage && d.usage.series;
       var ap = section.querySelector("[data-activity]");
       if (ap && series && series.length) {
@@ -118,7 +110,6 @@
 
       if (!shown) return;
       section.hidden = false;
-      // Les blocs ont été créés masqués : on laisse l'animation d'apparition les révéler.
       [].forEach.call(section.querySelectorAll(".reveal"), function (el) {
         if (!el.classList.contains("is-visible")) {
           if ("IntersectionObserver" in window) {
@@ -130,5 +121,5 @@
         }
       });
     })
-    .catch(function () { /* silencieux : la page reste correcte sans les chiffres */ });
+    .catch(function () {   });
 })();

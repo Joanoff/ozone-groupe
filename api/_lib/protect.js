@@ -1,5 +1,3 @@
-// Protect (bot de modération) : métadonnées des modules + contrôle d'accès.
-// Même règle que le bot (cogs/protect.py) : propriétaire du serveur ou membre de la whitelist.
 const db = require("./turso");
 const session = require("./session");
 const access = require("./access");
@@ -23,12 +21,9 @@ const MODULES = {
   antibot:     { label: "Anti-bots", scope: "join", desc: "Sanctionne les bots ajoutés par quelqu'un d'autre que le propriétaire ou la whitelist.", sanction: "kick" },
 };
 
-// Listes blanches modifiables depuis le dashboard : table « bypass » du bot (guild_id, kind, target_id).
-// « wl » (les membres autorisés à configurer Protect) n'est volontairement pas modifiable ici.
-const BYPASS_KINDS = { role: "role", channel: "channel" };   // valeurs de la colonne « kind » : à adapter si le bot en utilise d'autres
-const BYPASS_MAX = { role: 20, channel: 25 };               // par serveur et par type : 20 rôles = limite des exemptions AutoMod de Discord ; 25 salons = menu du bot (/config)
+const BYPASS_KINDS = { role: "role", channel: "channel" };
+const BYPASS_MAX = { role: 20, channel: 25 };
 
-// Vérifie la session, le serveur et le droit de configurer Protect. Renvoie { s, gid, assist }.
 async function authorize(req, id) {
   const s = await session.require(req);
   const g = s.guilds.find((x) => x.id === String(id));
@@ -50,7 +45,6 @@ async function authorize(req, id) {
   throw new HttpError(403, "Seuls le propriétaire du serveur et la whitelist de Protect peuvent configurer la protection.");
 }
 
-// GET /api/settings?scope=protect&id=… : configuration + dernières sanctions.
 async function get(req, res) {
   const id = new URL(req.url, "http://x").searchParams.get("id");
   const { gid } = await authorize(req, id);
@@ -62,7 +56,6 @@ async function get(req, res) {
      WHERE guild_id = ? ORDER BY id DESC LIMIT 25`, [gid]);
   const [{ n }] = await db.query("SELECT COUNT(*) AS n FROM sanctions WHERE guild_id = ?", [gid]);
 
-  // Rôles et salons exemptés (avec leurs noms quand le bot Protect peut les lire)
   const cat = await discord.guildCatalog(id);
   const byKind = { role: new Map((cat ? cat.roles : []).map((r) => [r.id, r])), channel: new Map((cat ? cat.channels : []).map((c) => [c.id, c])) };
   const bypassRows = await db.query("SELECT kind, target_id FROM bypass WHERE guild_id = ? AND kind IN (?, ?)", [gid, BYPASS_KINDS.role, BYPASS_KINDS.channel]);
@@ -87,10 +80,8 @@ async function get(req, res) {
   });
 }
 
-// POST /api/settings { scope: "protect", guild, … } : interrupteurs et sanction d'un module.
 async function post(req, res, b) {
   const { gid, assist } = await authorize(req, b.guild);
-  // La ligne du serveur doit exister : Protect ne charge que les serveurs présents dans « guilds ».
   const stmts = [["INSERT OR IGNORE INTO guilds (guild_id) VALUES (?)", [gid]]];
 
   if ("enabled" in b) {
@@ -123,7 +114,6 @@ async function post(req, res, b) {
     if (x.op === "remove") {
       stmts.push(["DELETE FROM bypass WHERE guild_id = ? AND kind = ? AND target_id = ?", [gid, kind, target]]);
     } else {
-      // Quand le bot Protect peut lire le serveur, on n'accepte que des rôles / salons qui existent vraiment.
       const cat = await discord.guildCatalog(b.guild);
       if (cat && !(x.kind === "role" ? cat.roles : cat.channels).some((o) => o.id === tid))
         throw new HttpError(400, x.kind === "role" ? "Ce rôle n'existe pas sur ce serveur" : "Ce salon n'existe pas sur ce serveur");

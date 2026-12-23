@@ -1,4 +1,3 @@
-/* Panel admin : menu latéral avec un onglet par rubrique (assistance, partenariats, équipe, journal). Aucun innerHTML : les noms viennent des utilisateurs. */
 (function () {
   "use strict";
   var app = document.getElementById("app"), msg;
@@ -36,7 +35,6 @@
     return c;
   }
 
-  /* ---------- Mise en page : mêmes classes que le dashboard ---------- */
   var PATHS = {
     assistance: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/>',
     partenariats: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 6"/><path d="m21 5 1 9h-2M3 5 2 14l6.5 6.5a1.4 1.4 0 0 0 2-2M3 6h8"/>',
@@ -52,7 +50,6 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
   };
-  // Icônes fixes du fichier uniquement : aucune donnée utilisateur ne passe par innerHTML.
   function icon(k) {
     var s = h("span", { class: "ic", "aria-hidden": "true" });
     s.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PATHS[k] + "</svg>";
@@ -76,7 +73,7 @@
     var b = h("button", { class: "theme-btn", type: "button", onclick: function () {
       var t = dark() ? "light" : "dark";
       if (t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
-      try { localStorage.setItem("ozone-theme", t); } catch (e) { /* stockage bloqué */ }
+      try { localStorage.setItem("ozone-theme", t); } catch (e) {   }
       paint();
     } });
     paint();
@@ -117,7 +114,7 @@
     function action(key, label, fn) { return h("button", { class: "dash-navbtn", type: "button", title: label, onclick: fn }, icon(key), h("span", { class: "lbl", text: label })); }
     function collapse() {
       var c = shell.classList.toggle("collapsed");
-      try { localStorage.setItem("ozone_side", c ? "1" : "0"); } catch (e) { /* ignoré */ }
+      try { localStorage.setItem("ozone_side", c ? "1" : "0"); } catch (e) {   }
     }
     roleTag = h("span", { class: "staff-tag role", text: "Équipe" });
     side = h("aside", { class: "dash-side", id: "staffSide" },
@@ -129,7 +126,7 @@
       h("div", { class: "dash-side-body" }, nav,
         h("div", { class: "dash-account" },
           action("back", "Retour au dashboard", function () { location.href = "/dashboard"; }),
-          action("logout", "Se déconnecter", function () { api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem("ozone-seen"); } catch (e) { /* rien */ } location.href = "/login"; }, fail); })),
+          action("logout", "Se déconnecter", function () { api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem("ozone-seen"); } catch (e) {   } location.href = "/login"; }, fail); })),
         h("div", { class: "dash-side-foot" }, userSlot = h("div", { class: "dash-user", hidden: true }))));
     burger = h("button", { class: "dash-burger", type: "button", "aria-label": "Ouvrir le menu", "aria-controls": "staffSide", "aria-expanded": "false", onclick: function () { setNav(true); } }, icon("menu"));
     title = h("h2", { class: "dash-top-title" });
@@ -138,7 +135,7 @@
       h("div", { class: "dash-top-t" }, title),
       h("div", { class: "dash-top-r" }, roleTag, themeButton()));
     var collapsed = false;
-    try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) { /* stockage indisponible */ }
+    try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) {   }
     shell = h("div", { class: "dash-shell" + (collapsed ? " collapsed" : "") }, side,
       h("div", { class: "dash-scrim", "aria-hidden": "true", onclick: function () { setNav(false); } }), h("div", { class: "dash-col" }, top, main));
     app.replaceChildren(shell);
@@ -147,7 +144,6 @@
     show();
   }
 
-  /* Assistance : recherche d'un serveur où un de nos bots est présent */
   function searchCard() {
     var results = h("div", { class: "adm-support-results", "aria-live": "polite" });
     var timer, seq = 0;
@@ -345,7 +341,6 @@
     return box;
   }
 
-  /* Annonces : notifications écrites à la main, visibles par tous les membres connectés */
   function announceCards(list) {
     var title = h("input", { maxlength: 80, required: true, placeholder: "Ex. : Maintenance ce soir" });
     var message = h("textarea", { maxlength: 300, rows: 3 });
@@ -384,7 +379,6 @@
   }
 
   build();
-  // « search » utilise card() : on le crée une fois la page construite, et il garde ses résultats d'un onglet à l'autre.
   var search = searchCard();
   load();
   api("/api/me").then(function (me) {
@@ -394,5 +388,5 @@
       : h("span", { class: "dash-avatar", "aria-hidden": "true", text: (u.username || "?").charAt(0).toUpperCase() }),
       h("div", { class: "txt" }, h("strong", { text: u.username }), h("span", { text: "Équipe Ozone Groupe" })));
     userSlot.hidden = false;
-  }, function () { /* l'avatar est facultatif */ });
+  }, function () {   });
 })();

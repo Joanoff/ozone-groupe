@@ -1,4 +1,3 @@
-/* Page /partenaires : lit la liste publique et l'affiche (sans innerHTML). */
 (function () {
   "use strict";
   var box = document.getElementById("partners");
@@ -47,7 +46,7 @@
     var c = el("button", "btn btn-ghost", "Fermer"); c.type = "button"; c.onclick = close; actions.appendChild(c);
     body.appendChild(actions);
     d.appendChild(top); d.appendChild(body);
-    d.onclick = function (e) { if (e.target === d) close(); };   // clic sur le fond
+    d.onclick = function (e) { if (e.target === d) close(); };
     d.onclose = function () { d.remove(); };
     document.body.appendChild(d);
     d.showModal();
@@ -72,7 +71,6 @@
     c.appendChild(more);
     return c;
   }
-  // Deux séries permettent une boucle continue sur mobile.
   function carousel(grid, section, list, cta) {
     if (list.length < 2) return;
     var mobile = window.matchMedia("(max-width: 700px)");

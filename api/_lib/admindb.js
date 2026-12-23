@@ -1,6 +1,3 @@
-// Base Turso « admin » : sessions du dashboard, admins, journal, préférences d'assistance et partenaires.
-// Seul le site doit avoir son token (NE PAS le donner aux bots) : un bot compromis ne peut alors ni se nommer admin
-// ni fabriquer une session.
 const base = require("./turso");
 
 const URL_ENV = "ADMIN_TURSO_DATABASE_URL", TOKEN_ENV = "ADMIN_TURSO_AUTH_TOKEN";
@@ -31,7 +28,6 @@ const client = () => base.forEnv(URL_ENV, TOKEN_ENV);
 
 let ready = null, since = null;
 
-// Date « partenaire depuis » : colonne ajoutée aux bases existantes (anciennes fiches : date de dernière modification).
 async function addSince(c) {
   const cols = await c.query("PRAGMA table_info(partners)");
   if (cols.some((x) => x.name === "created_at")) return;

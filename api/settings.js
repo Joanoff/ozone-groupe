@@ -10,8 +10,6 @@ const { route, send, body, HttpError } = require("./_lib/http");
 const isColor = (c) => Number.isInteger(c) && c >= 0 && c <= 0xFFFFFF;
 
 module.exports = route(["GET", "POST"], async (req, res) => {
-  // Protect (modération) partage cette fonction : la formule Hobby de Vercel est limitée à 12 fonctions.
-  // Devcenter (gros bot multi-modules) passe aussi par ici, pour la même raison (limite de 12 fonctions).
   if (req.method === "GET") {
     return new URL(req.url, "http://x").searchParams.get("scope") === "devcenter" ? devcenter.get(req, res) : protect.get(req, res);
   }
@@ -34,14 +32,13 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     const c2 = c1 === null ? null : (b.bar_color2 ?? null);
     if (c1 !== null && !isColor(c1)) throw new HttpError(400, "Couleur invalide");
     if (c2 !== null && !isColor(c2)) throw new HttpError(400, "Seconde couleur invalide");
-    // Si la ligne n'existe pas encore, on fixe le volume par défaut du bot (et pas 50 du schéma).
     stmts.push(["INSERT INTO guild_settings (guild_id, volume, bar_color, bar_color2) VALUES (?, ?, ?, ?) " +
       "ON CONFLICT(guild_id) DO UPDATE SET bar_color = excluded.bar_color, bar_color2 = excluded.bar_color2",
       [gid, limits.DEFAULT_VOLUME, c1, c2]]);
   }
   if (!stmts.length) throw new HttpError(400, "Rien à modifier");
 
-  if (assist) {   // journal écrit AVANT la modification : sans trace, pas d'écriture
+  if (assist) {
     const [before] = await db.query("SELECT volume, bar_color, bar_color2 FROM guild_settings WHERE guild_id = ?", [gid]);
     await admins.log(assist, b.guild, "Réglages Player 1", { avant: before || null, demande: { volume: b.volume, bar_color: b.bar_color, bar_color2: b.bar_color2 } });
   }

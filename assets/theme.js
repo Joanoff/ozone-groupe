@@ -1,6 +1,3 @@
-/* Ozone Groupe ™ — thème clair / sombre des pages publiques (accueil, ajouter, légal).
-   Même clé que le dashboard (ozone-theme) : le choix est partagé partout.
-   Chargé dans <head> (sans defer) pour appliquer le thème avant l'affichage, sans flash. */
 (function () {
   "use strict";
   var KEY = "ozone-theme", root = document.documentElement;
@@ -18,7 +15,7 @@
     if (t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
-    if (persist) { try { localStorage.setItem(KEY, t); } catch (e) { /* stockage bloqué : valable pour cette visite */ } }
+    if (persist) { try { localStorage.setItem(KEY, t); } catch (e) {   } }
     [].forEach.call(document.querySelectorAll(".theme-btn"), paint);
   }
 
@@ -34,7 +31,6 @@
     }
     var cta = document.querySelector(".nav-cta"), toggle = document.getElementById("navToggle");
     if (cta) cta.insertBefore(make(), toggle || null);
-    // Le thème peut aussi être changé depuis un autre onglet
     window.addEventListener("storage", function (e) { if (e.key === KEY) apply(e.newValue === "dark" ? "dark" : "light", false); });
   });
 })();

@@ -17,7 +17,6 @@ module.exports = route(["POST"], async (req, res) => {
   session.guildOf(s, b.guild);
   const gid = db.int(b.guild);
 
-  // « Du moment » : réservé aux gestionnaires (voir _lib/trending.js). Même fonction pour rester sous la limite de 12 fonctions Vercel.
   if (typeof b.action === "string" && b.action.startsWith("trend_")) return trending.handle(s, b, gid, res);
 
   if (b.action === "create") {
@@ -35,7 +34,6 @@ module.exports = route(["POST"], async (req, res) => {
     }
   }
 
-  // Les autres actions visent une playlist précise, qui doit appartenir à ce serveur.
   const pid = Number(b.id);
   if (!Number.isInteger(pid) || pid <= 0) throw new HttpError(400, "Playlist invalide");
   const [pl] = await db.query("SELECT id FROM playlists WHERE id = ? AND guild_id = ? AND created_by = ?", [pid, gid, db.int(s.userId)]);

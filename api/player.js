@@ -3,12 +3,11 @@ const session = require("./_lib/session");
 const player = require("./_lib/player");
 const { route, send } = require("./_lib/http");
 
-// État d'un lecteur (une ligne de player_state), tel que le dashboard l'affiche.
 function parse(bot, row, now) {
   if (!row || now - row.updated_at > player.STALE_AFTER) return { bot, active: false, now };
 
   let queue = [];
-  try { queue = JSON.parse(row.queue); } catch { /* file illisible : on l'ignore */ }
+  try { queue = JSON.parse(row.queue); } catch {   }
   return {
     bot,
     active: true,
@@ -26,7 +25,6 @@ function parse(bot, row, now) {
   };
 }
 
-// État de tous les lecteurs du serveur (Player 1, Player 2…) : une seule requête.
 async function snapshot(gid) {
   const rows = await db.query("SELECT * FROM player_state WHERE guild_id = ?", [gid]);
   const now = Math.floor(Date.now() / 1000);
@@ -34,8 +32,6 @@ async function snapshot(gid) {
   return { now, players: Object.keys(player.BOTS).map((id) => parse(id, byBot.get(id), now)) };
 }
 
-// Ce qui compte comme un « vrai » changement. La position et l'horloge bougent en continu :
-// le navigateur les recalcule lui-même, on ne les pousse que lors d'une resynchronisation.
 function signature(snap) {
   return JSON.stringify(snap.players.map((st) => {
     if (!st.active) return [st.bot, "idle"];
@@ -45,13 +41,10 @@ function signature(snap) {
   }));
 }
 
-// Flux d'évènements (SSE) : GET /api/player?id=…&stream=1
-// Une fonction Vercel ne vit que quelques dizaines de secondes : on referme proprement avant la limite,
-// et le navigateur (EventSource) se reconnecte tout seul au bout d'une seconde.
-const STREAM_MS = 50_000;   // durée d'une connexion (maxDuration = 60 s dans vercel.json)
-const TICK_MS = 2_000;      // fréquence de lecture en base côté serveur
-const RESYNC_MS = 10_000;   // renvoi de l'état même sans changement (recale la barre de progression)
-const BEAT_MS = 15_000;     // commentaire de maintien de connexion
+const STREAM_MS = 50_000;
+const TICK_MS = 2_000;
+const RESYNC_MS = 10_000;
+const BEAT_MS = 15_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function stream(req, res, gid) {

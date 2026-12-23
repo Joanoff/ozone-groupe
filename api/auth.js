@@ -1,5 +1,3 @@
-// Point d'entrée unique pour l'authentification (limite de 12 fonctions du plan Hobby Vercel).
-// vercel.json réécrit /api/auth/login|logout|callback vers /api/auth?action=...
 const handlers = {
   login: require("./_lib/auth-login"),
   logout: require("./_lib/auth-logout"),

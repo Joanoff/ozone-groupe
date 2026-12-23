@@ -1,13 +1,3 @@
-/* Ozone Groupe ™ — Devcenter : un onglet par module du bot.
-   Chargé avant dashboard.js. Expose window.OzoneDevcenter :
-     groups  : titres des rubriques du menu ;
-     modules : un onglet par module (onglet, adresse, titre, rubrique, icône) — sert au menu, aux adresses et aux écrans « bot absent » ;
-     aliases : anciennes adresses encore acceptées ;
-     create(core) : reçoit les utilitaires du dashboard, renvoie { view(tab), hasUnsaved() }.
-
-   Fonctionnement d'un onglet : les réglages se modifient en brouillon, puis une seule barre « Enregistrer » (en bas) les envoie tous,
-   module par module. Le bot relit sa configuration en quelques secondes (cache de 5 s). Les actions immédiates (lancer un giveaway,
-   envoyer un panneau, ajouter à la liste noire…) ont leur propre bouton. */
 (function () {
   "use strict";
 
@@ -34,7 +24,6 @@
     dchor: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
   };
 
-  // group : index dans GROUPS. lock : fin de la phrase « Ajoute Devcenter au serveur pour accéder à cet onglet : … ».
   var DEFS = [
     ["dc", "devcenter", "Vue d'ensemble", 0, "L'état de chaque module sur ce serveur, et le préfixe du bot.", "c'est lui qui fournit tous ces modules."],
     ["dcmod", "dc-moderation", "Modération", 1, "Sanctions, avertissements, paliers automatiques et historique des cas.", "c'est lui qui modère ton serveur."],
@@ -58,13 +47,12 @@
   var MODULES = DEFS.map(function (d) { return { tab: d[0], slug: d[1], title: d[2], group: d[3], desc: d[4], lock: d[5], ic: ICONS[d[0]] }; });
   var BY_TAB = {};
   MODULES.forEach(function (m) { BY_TAB[m.tab] = m; });
-  var ALIASES = { "dc-securite": "dcar", "dc-communaute": "dclv" };   // anciens onglets : on les envoie sur le module le plus proche
+  var ALIASES = { "dc-securite": "dcar", "dc-communaute": "dclv" };
 
   function create(core) {
     var h = core.h, ptRow = core.ptRow, toast = core.toast, fail = core.fail, busy = core.busy, api = core.api, state = core.state;
 
-    /* ---------- Petits éléments ---------- */
-    function put(node, kids) { node.replaceChildren.apply(node, kids.filter(Boolean)); }   // replaceChildren(null) écrirait « null »
+    function put(node, kids) { node.replaceChildren.apply(node, kids.filter(Boolean)); }
     function dcCard(title, hint) { return h("div", { class: "dash-card" }, h("h2", { text: title }), hint ? h("p", { class: "hint", text: hint }) : null); }
     function dcChip(kind, text) { return h("span", { class: "dc-chip " + kind, text: text }); }
     function dcNote(text) { return h("p", { class: "hint dc-note", text: text }); }
@@ -87,9 +75,8 @@
     }
     function channelLabel(o) { return (o.type === 4 ? "" : o.type === 2 || o.type === 13 ? "🔊 " : "#") + o.name; }
 
-    /* ---------- Markdown Discord (aperçus) ---------- */
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-    function inline(s) {                                   // s est déjà échappé
+    function inline(s) {
       var keep = [];
       function hold(html) { keep.push(html); return "\u0000" + (keep.length - 1) + "\u0000"; }
       s = s.replace(/`([^`]+)`/g, function (m, c) { return hold("<code>" + c + "</code>"); });
@@ -128,7 +115,6 @@
     }
     function mdBox(cls, text) { var el = h("div", { class: cls }); el.innerHTML = md(text); return el; }
 
-    /* ---------- Données et état de la page ---------- */
     var cache = null, current = null, openKeys = {};
 
     function load(force) {
@@ -137,7 +123,6 @@
       return api("/api/settings?scope=devcenter&id=" + gid).then(function (d) { cache = { gid: gid, at: Date.now(), d: d }; return d; });
     }
 
-    // Une page = un onglet. Elle garde la liste des « groupes » modifiables (formulaires, éditeurs) et la barre d'enregistrement.
     function makePage(tab, d, gid) {
       var groups = [], P = { d: d, tab: tab, gid: gid, reload: null };
       P.post = function (extra) {
@@ -170,7 +155,6 @@
           if (todo.some(function (g) { return g.reload; })) P.reload(true);
         }, function (e) { fail(e); P.touch(); });
       }
-      // Action immédiate qui doit s'appuyer sur ce qui est enregistré : on refuse tant qu'il reste du brouillon.
       P.needSaved = function () {
         if (!P.dirty()) return true;
         toast("Enregistre d'abord tes modifications.", true);
@@ -179,7 +163,6 @@
       return P;
     }
 
-    /* ---------- Contrôles de formulaire (mode brouillon : rien n'est envoyé avant « Enregistrer ») ---------- */
     function sw(on, label, set) {
       var el = h("input", { type: "checkbox", role: "switch", "aria-label": label });
       el.checked = !!on;
@@ -194,7 +177,6 @@
       el.addEventListener("input", function () { set(el.value); });
       el.addEventListener("focus", function () { F.focus = el; });
       if (!area) return el;
-      // Aperçu en direct, avec la même mise en forme que sur Discord.
       var prev = mdBox("dmd dmd-live", el.value);
       function draw() { prev.innerHTML = md(el.value); prev.hidden = !el.value.trim(); }
       el.addEventListener("input", draw);
@@ -228,7 +210,6 @@
       el.addEventListener("change", function () { if (el.value !== "") set(el.value); });
       return el;
     }
-    // Salon ou rôle : liste de choix si le site connaît le serveur, sinon saisie de l'identifiant.
     function idPicker(P, f, value, set) {
       var kind = f.type, opts = P.d.catalog ? P.d.catalog[kind + "s"] : null, el;
       if (opts) {
@@ -245,12 +226,11 @@
         el.value = value || "";
         el.addEventListener("input", function () {
           var v = el.value.trim();
-          set(v === "" ? null : /^\d{15,25}$/.test(v) ? v : undefined);   // undefined : pas encore un identifiant valide
+          set(v === "" ? null : /^\d{15,25}$/.test(v) ? v : undefined);
         });
       }
       return el;
     }
-    // Plusieurs salons ou rôles : pastilles + ajout.
     function idList(P, f, value, set) {
       var kind = f.type === "channels" ? "channel" : "role", list = (value || []).slice(), max = f.maxItems || 25;
       var opts = P.d.catalog ? P.d.catalog[kind + "s"] : null, box = h("div", { class: "dc-chips", role: "group", "aria-label": f.label });
@@ -302,7 +282,6 @@
       el.addEventListener("input", function () { set(el.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean)); });
       return el;
     }
-    // Récompenses : un nombre (niveau ou invitations) et un rôle par ligne.
     function rewardsInput(P, f, value, set) {
       var key = f.key, items = (value || []).map(function (r) { var o = { roleId: String(r.roleId) }; o[key] = Number(r[key]); return o; }), box = h("div", { class: "dc-rewards" });
       var roles = P.d.catalog ? P.d.catalog.roles : null;
@@ -334,7 +313,6 @@
       return box;
     }
 
-    // Valeur de départ d'un champ, au bon type (la base renvoie 0/1 pour les booléens, des nombres, du texte, du JSON déjà décodé…).
     function initialOf(f, row) {
       var v = getPath(row, f.path);
       switch (f.type) {
@@ -350,8 +328,6 @@
       }
     }
 
-    // Un formulaire = une carte de réglages. spec : { title, hint, row, fields, save(valeurs), collapse, reload, need, vars, status }
-    // Champ : { path, label, hint, type, ... } — types : bool, text, area, number, select, color, channel, role, channels, roles, lines, rewards, heading, node.
     function form(P, spec) {
       var row = spec.row || {}, changed = {}, initial = {}, byPath = {}, F = { focus: null };
       var open = !!openKeys[P.tab + ":" + spec.title];
@@ -369,7 +345,7 @@
       });
 
       function change(f, v) {
-        if (v === undefined) return;                     // saisie pas encore valide : on garde la dernière valeur
+        if (v === undefined) return;
         if (same(v, initial[f.path])) delete changed[f.path]; else changed[f.path] = v;
         P.touch();
       }
@@ -412,7 +388,7 @@
         card.appendChild(r);
       });
 
-      if (spec.vars) {   // variables : un clic les insère dans le dernier champ de texte touché
+      if (spec.vars) {
         var vr = h("div", { class: "tk-vars dc-vars" }, h("span", { class: "tk-h", text: "Variables : " }));
         spec.vars.forEach(function (v) {
           vr.appendChild(h("button", { class: "tk-var", type: "button", title: v[1],
@@ -437,7 +413,6 @@
     var richSave = function (P, key, row) { return function (vals) { return P.post({ action: "rich_save", module: key, id: row && row.id, values: vals }); }; };
     function rich(P, key) { return (P.d.rich[key] || [])[0] || null; }
 
-    // En-tête commun : description du module + état.
     var ICONS = { dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
       dctk: "file", dcj2c: "mic", dcaero: "package", dcrules: "paper", dcstaff: "crown", dcinfo: "message", dchor: "timer" };
     function ico(name) { return h("img", { class: "dc-ico", src: "/assets/dc/" + name + ".png", alt: "" }); }
@@ -448,7 +423,6 @@
     function enabledChip(row) { return !row ? ["none", "Non configuré"] : row.enabled ? ["on", "Actif"] : ["off", "Inactif"]; }
     function needSetup(P, tab, row) { return [head(tab, enabledChip(row)), dcNote(NEEDS_SETUP)]; }
 
-    // Petit formulaire d'action immédiate (lancer un giveaway, fixer un niveau…) : fields [clé, libellé, type, options]
     function actionCard(P, o) {
       var card = dcCard(o.title, o.hint), get = {};
       o.fields.forEach(function (f) {
@@ -480,9 +454,8 @@
       return btn;
     }
 
-    /* ---------- Vue d'ensemble ---------- */
     function pairEnabled(row) { return enabledChip(row); }
-    var OV = {   // état et interrupteur de chaque module, pour la vue d'ensemble
+    var OV = {
       dcmod: { chip: function (d) { return d.moderation ? ["cfg", "Configuré"] : ["none", "Par défaut"]; } },
       dcbl: { chip: function (d) { return pairEnabled(d.forms.blacklist); }, flat: "blacklist", can: function () { return true; } },
       dcar: { chip: function (d) { return pairEnabled(d.forms.antiraid); }, flat: "antiraid", can: function (d) { return !!d.forms.antiraid; } },
@@ -544,7 +517,6 @@
       return [stats, general, mods];
     }
 
-    /* ---------- Modération ---------- */
     function warnsCard(P) {
       var d = P.d, list = JSON.parse(JSON.stringify(((d.rich.warns || [])[0] || {}).warn_escalation || [])), snap = JSON.stringify(list), box = h("div", { class: "dc-esc" });
       var names = { TIMEOUT: "Exclusion temporaire", MUTE: "Mute", TEMPMUTE: "Mute temporaire", KICK: "Expulsion", TEMPBAN: "Ban temporaire", BAN: "Ban" };
@@ -616,7 +588,6 @@
       return [head("dcmod", d.moderation ? ["cfg", "Configuré"] : ["none", "Par défaut"]), stats, cfg, warnsCard(P), recent];
     }
 
-    /* ---------- Liste noire ---------- */
     function bBlacklist(P) {
       var d = P.d, row = d.forms.blacklist;
       var cfg = form(P, {
@@ -642,7 +613,6 @@
       return [head("dcbl", enabledChip(row)), cfg, card];
     }
 
-    /* ---------- Anti-raid ---------- */
     function bAntiraid(P) {
       var d = P.d, c = d.forms.antiraid, r = rich(P, "antiraid"), cfgRow = d.antiraid.cfg || {};
       if (!c || !r) return needSetup(P, "dcar", c);
@@ -702,10 +672,9 @@
       return out;
     }
 
-    /* ---------- Captcha ---------- */
     function bCaptcha(P) {
       var d = P.d, c = d.forms.captcha, L = d.limits;
-      if (!c) {   // pas encore de ligne : on peut la créer d'ici avec l'essentiel (le reste prend ses valeurs par défaut)
+      if (!c) {
         var r0 = rich(P, "captcha") || {};
         return [head("dccap", ["none", "Non configuré"]), form(P, {
           title: "Mise en place", hint: "Choisis le salon de vérification et le rôle donné après réussite. Les autres réglages apparaîtront ensuite.", row: r0, reload: true, save: richSave(P, "captcha", r0),
@@ -728,7 +697,6 @@
       })];
     }
 
-    /* ---------- Logs ---------- */
     function bLogs(P) {
       var c = P.d.forms.logs;
       if (!c) return needSetup(P, "dclog", c);
@@ -741,7 +709,6 @@
       })];
     }
 
-    /* ---------- Niveaux ---------- */
     function bLevels(P) {
       var d = P.d, c = d.forms.levels, L = d.limits, r = rich(P, "levels"), out = [head("dclv", enabledChip(c))];
       out.push(core.stat ? h("div", { class: "stats-grid" }, core.stat("Membres classés", fr(d.levels.members), "Dans le système de niveaux")) : null);
@@ -791,7 +758,6 @@
       return out;
     }
 
-    /* ---------- Giveaways ---------- */
     function bGiveaways(P) {
       var d = P.d, gw = d.giveaways, out = [head("dcgw", gw.active ? ["on", gw.active + " en cours"] : d.forms.giveaway ? ["cfg", "Configuré"] : ["none", "Non configuré"])];
       out.push(form(P, {
@@ -823,7 +789,6 @@
       return out;
     }
 
-    /* ---------- Invitations ---------- */
     function bInvitations(P) {
       var d = P.d, c = d.forms.invitations, r = rich(P, "invitations"), out = [head("dcinv", enabledChip(c))];
       out.push(form(P, {
@@ -846,7 +811,6 @@
       return out;
     }
 
-    /* ---------- Partenariats ---------- */
     function bPartnership(P) {
       var c = P.d.forms.partnership;
       return [head("dcpart", enabledChip(c)), form(P, {
@@ -861,7 +825,6 @@
       })];
     }
 
-    /* ---------- Rôles-réactions ---------- */
     function bReactionRoles(P) {
       var d = P.d, panels = d.rich.reactionroles || [], out = [head("dcrr", OV.dcrr.chip(d))];
       var MODES = [["normal", "Normal : ajoute ou retire"], ["unique", "Unique : un seul rôle à la fois"], ["verify", "Vérification : ajoute seulement"], ["drop", "Retrait : retire seulement"], ["reversed", "Inversé"]];
@@ -884,7 +847,6 @@
         var published = !!p.message_id;
         var card = form(P, { title: p.name, hint: "", row: p, save: richSave(P, "reactionroles", p), fields: fields, collapse: true,
           status: dcChip(published ? "on" : "none", published ? "Publié" : "Non envoyé") });
-        // Rôles du panneau : un bloc par entrée
         var entries = p.entries || [];
         var ef = [{ type: "heading", label: "Rôles du panneau (" + entries.length + ")" }];
         entries.forEach(function (x, i) {
@@ -899,7 +861,6 @@
             { path: n + "requiredRoles", type: "roles", label: "Rôles requis", hint: "" },
             { path: n + "deniedRoles", type: "roles", label: "Rôles interdits", hint: "" });
         });
-        // les rôles s'enregistrent avec le panneau : même ligne, mêmes règles côté serveur
         var entriesForm = form(P, { title: "Rôles : " + p.name, hint: "", row: p, save: richSave(P, "reactionroles", p), fields: ef, collapse: true, status: dcChip("cfg", entries.length + (entries.length > 1 ? " rôles" : " rôle")) });
         var add = h("div", { class: "dc-addrole" });
         var sel = h("select", { "aria-label": "Rôle à ajouter" }, h("option", { value: "", text: "— Rôle à ajouter —" }));
@@ -918,7 +879,6 @@
         out.push(card, entriesForm);
       });
       if (!panels.length) out.push(h("div", { class: "dash-card" }, h("p", { class: "dash-empty", text: "Aucun panneau de rôles pour le moment." })));
-      // Nouveau panneau
       var nc = dcCard("Nouveau panneau de rôles", "Un bouton est créé par rôle. Crée le panneau, règle-le au-dessus, puis envoie-le sur Discord.");
       var name = h("input", { type: "text", class: "dc-text", maxlength: 100, "aria-label": "Nom du panneau" }), channel = h("select", { "aria-label": "Salon" }), roles = h("select", { "aria-label": "Rôles", class: "dc-multi" });
       roles.multiple = true;
@@ -936,22 +896,20 @@
       return out;
     }
 
-    /* ---------- Tickets : éditeur complet (catégories, embeds, rôles, avis, envoi du panneau) ---------- */
-    // Tout se modifie en local puis s'enregistre avec la barre commune. Le serveur valide tout et refuse ce que le bot refuserait.
   var TK_VARS = [["{ticketNumber}", "0001", "Numéro du ticket"], ["{memberTag}", "vyral", "Pseudo du membre"], ["{memberDisplayName}", "Vyral", "Nom affiché du membre"], ["{memberUserId}", "1385340488894124235", "Identifiant du membre"]];
   var TK_MAX = 25;
   function tkEmptyEmbed() { return { title: "", description: "", color: null, imageUrl: null, thumbnailUrl: null, footer: "" }; }
   function tkNewCategory() {
     return { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), name: "", categoryId: null, emoji: "🎫", channelNamePattern: "{ticketNumber}", openEmbed: tkEmptyEmbed(), staffRoleIds: [], mentionRoleIds: [] };
   }
-  function tkPayload(c) {   // ce que le serveur attend (le compteur et l'emplacement du panneau restent au bot)
+  function tkPayload(c) {
     return {
       type: c.type, claimEnabled: c.claimEnabled, enabledButtons: c.enabledButtons, requiredRoleIds: c.requiredRoleIds, blacklistRoleIds: c.blacklistRoleIds, logsChannelId: c.logsChannelId,
       embed: c.embed, reviewEnabled: c.reviewEnabled, reviewChannelId: c.reviewChannelId, reviewScale: c.reviewScale,
       categories: c.categories.map(function (x) { return { id: x.id, name: x.name, categoryId: x.categoryId, emoji: x.emoji, channelNamePattern: x.channelNamePattern, openEmbed: x.openEmbed, staffRoleIds: x.staffRoleIds, mentionRoleIds: x.mentionRoleIds }; })
     };
   }
-  function tkExample(pattern) {   // même nettoyage que le bot pour le nom du salon
+  function tkExample(pattern) {
     var s = pattern;
     TK_VARS.forEach(function (v) { s = s.split(v[0]).join(v[1]); });
     s = s.normalize("NFC").replace(/[^\p{L}\p{N}\-_]/gu, "-").replace(/-{2,}/g, "-").replace(/^[-_]+|[-_]+$/g, "").slice(0, 90);
@@ -969,7 +927,6 @@
         save: function () { return post({ module: "tickets", config: tkPayload(C) }).then(function () { snap = JSON.stringify(tkPayload(C)); if (pubCard) renderPublish(); }); }
       });
 
-    // --- champs ---
     function field(label, control, hint) {
       return h("div", { class: "tk-field" }, h("span", { class: "tk-l", text: label }), control, hint ? h("small", { class: "tk-h", text: hint }) : null);
     }
@@ -999,7 +956,6 @@
       el.addEventListener("change", function () { set(el.checked); touch(); });
       return h("label", { class: "pt-sw" }, el, h("span", { class: "pt-knob" }));
     }
-    // Un salon ou un rôle (liste du serveur ; sinon saisie de l'identifiant). types : types de salons acceptés.
     function pick(kind, value, label, set, types) {
       var opts = d.catalog ? d.catalog[kind + "s"] : null, el;
       if (opts) {
@@ -1018,7 +974,6 @@
       }
       return el;
     }
-    // Plusieurs rôles : pastilles + ajout
     function chips(list, max, label, set) {
       var box = h("div", { class: "tk-chips", role: "group", "aria-label": label });
       var opts = d.catalog ? d.catalog.roles : null;
@@ -1076,7 +1031,6 @@
       });
       return row;
     }
-    // Embed (titre, description, couleur, liens, pied de page) + aperçu
     function embedEditor(e, label, withVars) {
       var prev = h("div", { class: "dmd-embed" });
       function drawPrev() {
@@ -1108,8 +1062,6 @@
         field("Aperçu", prev));
     }
 
-    // --- 1. Général ---
-    // --- 1. Le panneau, disposé comme sur Discord ---
     var LABELS = { rename: "Renommer", addmember: "Ajouter un membre", removemember: "Retirer un membre" };
     var general = h("div", { class: "dv-msg" }), multiOpen = false, panelEmbed, review;
     function q(label, value) { return h("div", { class: "dv-q" }, h("strong", { text: label + " : " }), value); }
@@ -1188,11 +1140,9 @@
           dvBtn("Avis", "", "paper", function () { jump(review); }))]);
     }
 
-    // --- 2. Embed du panneau ---
     panelEmbed = dcCard("Message du panneau", "Le message que les membres voient dans le salon d'assistance, au-dessus des boutons.");
     panelEmbed.appendChild(embedEditor(C.embed, "Panneau", false));
 
-    // --- 3. Catégories ---
     catsCard = h("div", { class: "dash-card" });
     function move(i, delta) { var j = i + delta; if (j < 0 || j >= C.categories.length) return; var t = C.categories[i]; C.categories[i] = C.categories[j]; C.categories[j] = t; renderCats(); touch(); }
     function categoryNode(c, i) {
@@ -1237,13 +1187,11 @@
     renderCats();
     drawPanel();
 
-    // --- 4. Avis ---
     review = dcCard("Avis", "Après la fermeture d'un ticket, le membre peut noter l'aide reçue.");
     review.appendChild(ptRow("Avis activés", "Demande une note et un commentaire à la fermeture.", sw(C.reviewEnabled, "Avis activés", function (v) { C.reviewEnabled = v; drawPanel(); })));
     review.appendChild(ptRow("Salon des avis", "Où les avis sont publiés (obligatoire si les avis sont activés).", pick("channel", C.reviewChannelId, "Salon des avis", function (v) { C.reviewChannelId = v; })));
     review.appendChild(ptRow("Barème", "Note maximale que le membre peut donner.", select([["5", "Sur 5"], ["10", "Sur 10"]], C.reviewScale, "Barème des avis", function (v) { C.reviewScale = Number(v); })));
 
-    // --- 5. Panneau Discord ---
     pubCard = h("div", { class: "dash-card" });
     var target = C.panelChannelId;
     function renderPublish() {
@@ -1267,7 +1215,6 @@
       return [general, panelEmbed, catsCard, review, pubCard];
     }
 
-    /* ---------- Vocaux temporaires ---------- */
     function bJ2C(P) {
       var c = P.d.forms.j2c;
       return [head("dcj2c", enabledChip(c)), form(P, {
@@ -1283,7 +1230,6 @@
       })];
     }
 
-    /* ---------- Aéroport ---------- */
     function tplFields(p, name, withChannel) {
       var t = p + ".template.", out = [{ type: "heading", label: name }, { path: p + ".enabled", type: "bool", label: name + " activé", hint: "" }];
       if (withChannel) out.push({ path: p + ".channelId", type: "channel", label: "Salon", hint: "" });
@@ -1322,7 +1268,6 @@
       return out;
     }
 
-    /* ---------- Règlement ---------- */
     function bRules(P) {
       var c = P.d.forms.rules, published = false;
       var card = form(P, {
@@ -1339,7 +1284,6 @@
       return [head("dcrules", enabledChip(c)), card];
     }
 
-    /* ---------- Liste du staff ---------- */
     function bStaff(P) {
       var r = rich(P, "stafflist") || {};
       return [head("dcstaff", enabledChip(rich(P, "stafflist"))), form(P, {
@@ -1355,7 +1299,6 @@
       })];
     }
 
-    /* ---------- Panneau d'informations ---------- */
     function bInfo(P) {
       var r = rich(P, "informationpanel") || {}, names = { members: "Membres", online: "En ligne", boosts: "Boosts", owner: "Fondateur", created: "Création", channels: "Salons", roles: "Rôles" };
       var fields = [
@@ -1371,7 +1314,6 @@
       })];
     }
 
-    /* ---------- Messages horaires ---------- */
     function bHoraire(P) {
       var jobs = P.d.rich.horaire || [], out = [head("dchor", OV.dchor.chip(P.d))];
       function fields() {
@@ -1404,13 +1346,12 @@
       dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire
     };
 
-    /* ---------- Un onglet ---------- */
     function view(tab) {
       var box = h("div", { class: "pt dc" + (tab === "dctk" ? " tk" : "") + (tab === "dc" ? " ov" : "") }, core.skPanels());
       function render(force) {
         window.onbeforeunload = null; current = null;
         load(force).then(function (d) {
-          if (!document.body.contains(box) && box.dataset.done) return;   // l'onglet a changé pendant le chargement
+          if (!document.body.contains(box) && box.dataset.done) return;
           var P = makePage(tab, d, state.guild.id), nodes;
           P.reload = render; current = P;
           try { nodes = BUILD[tab](P); }

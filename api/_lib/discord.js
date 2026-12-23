@@ -1,4 +1,3 @@
-// Appels à l'API Discord.
 const API = "https://discord.com/api/v10";
 
 async function call(path, opts = {}) {
@@ -9,20 +8,17 @@ async function call(path, opts = {}) {
 
 const bearer = (token) => ({ headers: { Authorization: `Bearer ${token}` } });
 
-// Droits « Administrateur » (0x8) ou « Gérer le serveur » (0x20) : même règle que _is_staff du bot.
 function canManage(g) {
   if (g.owner) return true;
   try { return (BigInt(g.permissions) & 0x28n) !== 0n; } catch { return false; }
 }
 
-// Serveurs où le bot est présent (facultatif : nécessite DISCORD_BOT_TOKEN). null = inconnu.
-// envName : variable contenant le token du bot (DISCORD_BOT_TOKEN = Player 1, PROTECT_BOT_TOKEN = Protect).
 const caches = {};
 async function botGuildIds(envName = "DISCORD_BOT_TOKEN") {
   const token = (process.env[envName] || "").trim();
   if (!token) return null;
   const cache = caches[envName] || (caches[envName] = { at: 0, ids: null });
-  if (cache.ids && Date.now() - cache.at < 60 * 1000) return cache.ids;   // 1 min : un bot qu'on vient d'ajouter est vite reconnu
+  if (cache.ids && Date.now() - cache.at < 60 * 1000) return cache.ids;
   try {
     const ids = new Set();
     let after = "0";
@@ -40,7 +36,6 @@ async function botGuildIds(envName = "DISCORD_BOT_TOKEN") {
   }
 }
 
-// Serveurs d'un bot avec nom et icône (recherche du panel admin). [] si indisponible.
 const listCaches = {};
 async function botGuildList(envName) {
   const token = (process.env[envName] || "").trim();
@@ -64,8 +59,6 @@ async function botGuildList(envName) {
   }
 }
 
-// Statistiques publiques d'un bot : nombre de serveurs et cumul des membres (valeurs approximatives de Discord).
-// null = token absent ou Discord injoignable. Cache de 5 min, par variable d'environnement.
 const statCaches = {};
 async function botGuildStats(envName) {
   const token = (process.env[envName] || "").trim();
@@ -85,24 +78,18 @@ async function botGuildStats(envName) {
     return cache.data;
   } catch (e) {
     console.error("[API] statistiques du bot indisponibles :", e.message);
-    return cache.data;   // à défaut, la dernière valeur connue (ou null)
+    return cache.data;
   }
 }
 
-// Le bot est-il sur ce serveur ? true / false, ou null si on ne peut pas le savoir (token absent ou Discord injoignable).
 async function botIn(guildId, envName = "DISCORD_BOT_TOKEN") {
   const ids = await botGuildIds(envName);
   return ids ? ids.has(String(guildId)) : null;
 }
 
-// Rôles et salons d'un serveur, pour proposer une liste de choix dans le dashboard (au lieu de coller des identifiants).
-// 1) Si le token du bot Protect est défini : lecture directe chez Discord (temps réel).
-// 2) Sinon : liste publiée par le bot lui-même dans Turso (table « catalog », cogs/protect.py). Aucun token à ajouter côté site.
-// null = inconnu (le dashboard retombe alors sur la saisie d'un identifiant).
 const db = require("./turso");
 const catalogs = new Map();
 
-// Ordre d'affichage de Discord : salons sans catégorie, puis chaque catégorie suivie de ses salons.
 function orderChannels(channels) {
   const kept = channels.filter((c) => [0, 2, 4, 5, 13, 15].includes(c.type));
   const cats = kept.filter((c) => c.type === 4).sort((a, b) => a.position - b.position);
@@ -124,7 +111,6 @@ async function liveCatalog(guildId, envName) {
     const opts = { headers: { Authorization: `Bot ${token}` } };
     const [roles, channels] = await Promise.all([call(`/guilds/${guildId}/roles`, opts), call(`/guilds/${guildId}/channels`, opts)]);
     return {
-      // @everyone (même identifiant que le serveur) n'a pas de sens ici
       roles: roles.filter((r) => r.id !== String(guildId)).sort((a, b) => b.position - a.position)
         .map((r) => ({ id: r.id, name: r.name, color: r.color || 0 })),
       channels: orderChannels(channels),

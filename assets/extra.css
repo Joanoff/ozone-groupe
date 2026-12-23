@@ -1,4 +1,3 @@
-/* Partenaires, panel admin et assistance. S'appuie sur les variables de style.css (clair et sombre). */
 .pt-wrap { display: grid; gap: 40px; margin: 8px 0 72px; }
 .pt-wrap h2 { margin: 0 0 18px; text-align: center; }
 .pt-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
@@ -15,7 +14,6 @@
 
 .assist-banner { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 16px; padding: 12px 16px; border: 2px solid #d97706; border-radius: 10px; background: rgba(217, 119, 6, .1); color: var(--text); }
 .assist-banner a { margin-left: auto; font-weight: 600; text-decoration: underline; }
-/* ---------- Assistance (dashboard) ---------- */
 .as { display: grid; gap: 16px; max-width: 1080px; }
 .as .dash-card + .dash-card { margin-top: 0; }
 .as h3 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
@@ -49,7 +47,6 @@
 .as-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .as-help .hint { margin: 4px 0 0; }
 
-/* ---------- Panel admin ---------- */
 .staff-panel { display: grid; gap: 16px; max-width: 1080px; }
 .staff-panel[hidden] { display: none; }
 .dash-page .staff-panel .dash-card { margin-top: 0; min-width: 0; }
@@ -80,7 +77,6 @@
 @media (max-width: 520px) { .dash-page .dash-top-r > .staff-tag { display: none; } }
 .dash-page .dash-side .dash-user span.dash-avatar { display: grid; place-items: center; color: var(--text); }
 
-/* Fiche partenaire */
 .pt-card { cursor: pointer; }
 .pt-modal { margin: auto; width: min(640px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 26px; }
 .pt-modal::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }

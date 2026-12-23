@@ -1,4 +1,3 @@
-/* Ozone Groupe ™ — interactions & animations */
 (function () {
   "use strict";
 
@@ -8,19 +7,16 @@
   var yearEl = document.getElementById("year");
   var glow = document.querySelector(".bg-glow");
 
-  /* ---------- Année courante ---------- */
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* ---------- Effet de scroll : cartes des bots ---------- */
   var botCards = document.querySelectorAll(".bot-card[data-scroll]");
   function updateBotCards() {
     if (!botCards.length || reduce) return;
     var vh = window.innerHeight || 800;
     botCards.forEach(function (card) {
       var r = card.getBoundingClientRect();
-      /* 0 quand la carte entre par le bas, 1 quand elle est bien installée */
       var raw = (vh * 0.98 - r.top) / (vh * 0.5);
       var p = Math.max(0, Math.min(1, raw));
       var eased = 1 - Math.pow(1 - p, 3);
@@ -28,7 +24,6 @@
     });
   }
 
-  /* ---------- Header compact & parallaxe du fond ---------- */
   var ticking = false;
   function onScrollFrame() {
     var y = window.scrollY || 0;
@@ -51,7 +46,6 @@
   window.addEventListener("resize", requestScrollFrame, { passive: true });
   onScrollFrame();
 
-  /* ---------- Menu mobile (panneau latéral) ---------- */
   var drawer = document.getElementById("navDrawer");
   if (toggle && drawer) {
     var mq = window.matchMedia("(max-width: 1020px)");
@@ -75,14 +69,12 @@
       setMenu(!drawer.classList.contains("open"));
     });
 
-    /* Ferme au clic sur un lien ou sur le fond */
     drawer.addEventListener("click", function (e) {
       if (e.target.closest("a") || e.target.hasAttribute("data-drawer-close")) {
         setMenu(false);
       }
     });
 
-    /* Échap pour fermer (le focus revient sur le bouton) */
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && drawer.classList.contains("open")) {
         setMenu(false);
@@ -90,7 +82,6 @@
       }
     });
 
-    /* Referme automatiquement si on repasse en desktop */
     function onBreakpoint(e) {
       if (!e.matches && drawer.classList.contains("open")) setMenu(false);
     }
@@ -98,7 +89,6 @@
     else if (mq.addListener) mq.addListener(onBreakpoint);
   }
 
-  /* ---------- Menus déroulants de l'en-tête ---------- */
   var menus = document.querySelectorAll(".zh-item");
   if (menus.length) {
     var canHover = window.matchMedia("(hover: hover)");
@@ -118,7 +108,6 @@
       var openedByHover = 0;
 
       trigger.addEventListener("click", function () {
-        /* Un clic juste après l'ouverture au survol ne doit pas refermer le menu */
         var keep = Date.now() - openedByHover < 400;
         openMenu(item.classList.contains("is-open") && !keep ? null : item);
       });
@@ -151,7 +140,6 @@
     });
   }
 
-  /* ---------- Titres découpés en mots ---------- */
   function splitWords(el) {
     if (!el || el.getAttribute("data-split-done")) return;
 
@@ -201,12 +189,10 @@
     try {
       splitWords(el);
     } catch (err) {
-      /* En cas d'échec : afficher le titre tel quel */
       el.classList.add("split-ready");
     }
   });
 
-  /* ---------- Apparition au scroll ---------- */
   var reveals = document.querySelectorAll(".reveal");
   if (reveals.length && "IntersectionObserver" in window) {
     var io = new IntersectionObserver(
@@ -229,7 +215,6 @@
     });
   }
 
-  /* ---------- Spot lumineux sur les cartes ---------- */
   if (window.matchMedia("(hover: hover)").matches) {
     document.querySelectorAll(".bot-card").forEach(function (card) {
       card.addEventListener("pointermove", function (e) {
@@ -240,7 +225,6 @@
     });
   }
 
-  /* ---------- Sommaire : section active ---------- */
   var tocLinks = document.querySelectorAll('.toc a[href^="#"]');
   if (tocLinks.length && "IntersectionObserver" in window) {
     var sections = document.querySelectorAll(".legal-content section[id]");
@@ -265,4 +249,43 @@
       sio.observe(sec);
     });
   }
+})();
+
+(function () {
+  var KEY = "ozone-ancre";
+
+  function goTo(id) {
+    var el = id && document.getElementById(id);
+    if (el) el.scrollIntoView();
+    return !!el;
+  }
+  function cleanUrl() {
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !url.hash) return;
+    var id = url.hash.slice(1);
+
+    if (url.pathname === location.pathname && url.search === location.search) {
+      if (goTo(id)) { e.preventDefault(); cleanUrl(); }
+      return;
+    }
+    try { sessionStorage.setItem(KEY, id); } catch (err) { return; }
+    e.preventDefault();
+    location.assign(url.pathname + url.search);
+  });
+
+  function arrive() {
+    var id = "";
+    try { id = sessionStorage.getItem(KEY) || ""; sessionStorage.removeItem(KEY); } catch (err) {}
+    if (!id) id = location.hash.slice(1);
+    if (goTo(id) && location.hash) cleanUrl();
+  }
+  if (document.readyState === "complete") arrive();
+  else window.addEventListener("load", arrive);
 })();

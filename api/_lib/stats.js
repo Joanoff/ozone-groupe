@@ -1,5 +1,3 @@
-// Tables de statistiques alimentées par le bot (cogs/stats.py) : même schéma des deux côtés.
-// Ici on ne fait que LIRE des compteurs agrégés (aucun contenu de message n'est stocké).
 const db = require("./turso");
 const discord = require("./discord");
 
@@ -21,7 +19,6 @@ function ensure() {
 
 const dayKey = (ts) => new Date(ts * 1000).toISOString().slice(0, 10);
 
-// Compteurs « en direct » (membres, en ligne) lus chez Discord. Cache court et borné : pas de fuite mémoire.
 const LIVE_TTL = 60 * 1000;
 const LIVE_MAX = 50;
 const liveCache = new Map();

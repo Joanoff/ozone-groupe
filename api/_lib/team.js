@@ -1,5 +1,3 @@
-// Équipe du serveur Discord officiel (page /teams). Tables alimentées par le bot (cogs/teams.py) : même schéma des deux côtés.
-// Ici on ne fait que LIRE. Rien de privé : pseudo, photo, rôle d'équipe et statut, ce que Discord affiche déjà publiquement.
 const db = require("./turso");
 
 const DDL = [
@@ -18,13 +16,11 @@ function ensure() {
   return ready;
 }
 
-// Au-delà de ce délai sans mise à jour du bot, les statuts « en direct » ne sont plus fiables : on ne les montre plus.
 const STALE_AFTER = 20 * 60;
 const STATUSES = new Set(["online", "idle", "dnd", "offline"]);
 const hex = (n) => (n ? "#" + Number(n).toString(16).padStart(6, "0") : null);
 const cdn = (u) => (typeof u === "string" && u.startsWith("https://cdn.discordapp.com/") ? u : null);
 
-// { guild, roles: [{ id, name, color, members: [...] }], count, stale, updated_at } — ou null s'il n'y a rien à montrer.
 async function crew() {
   await ensure();
   const [rows, [meta]] = await Promise.all([

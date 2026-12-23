@@ -26,7 +26,6 @@ module.exports = route(["GET"], async (req, res) => {
     for (const t of tracks) byId.get(t.playlist_id)?.tracks.push(t);
   }
 
-  // Si la table « Du moment » est indisponible, le reste du dashboard continue de fonctionner.
   let moment = [];
   try { moment = await trending.list(db.int(id)); } catch (e) { console.error("[API] « Du moment » indisponible :", e.message); }
 

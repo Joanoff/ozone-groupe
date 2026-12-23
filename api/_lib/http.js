@@ -1,4 +1,3 @@
-// Petits utilitaires HTTP communs aux fonctions de l'API.
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -32,7 +31,6 @@ function cookie(req, name, value, maxAge) {
   return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${local ? "" : "; Secure"}`;
 }
 
-// Protection CSRF des requêtes qui modifient des données : JSON obligatoire + même origine.
 function assertSameOrigin(req) {
   const o = req.headers.origin;
   if (!o || o !== origin(req)) throw new HttpError(403, "Origine refusée");
@@ -46,7 +44,6 @@ function body(req) {
   return b;
 }
 
-// Enveloppe : gère les méthodes autorisées et transforme les erreurs en réponses JSON.
 function route(methods, fn) {
   return async (req, res) => {
     try {

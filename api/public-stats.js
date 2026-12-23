@@ -1,5 +1,3 @@
-// Statistiques publiques (sans connexion) : serveurs et membres par bot, plus des compteurs d'usage agrégés.
-// Les tokens restent côté serveur ; seuls des chiffres sont renvoyés. Un bot dont le token n'est pas défini est simplement omis.
 const discord = require("./_lib/discord");
 const db = require("./_lib/turso");
 const stats = require("./_lib/stats");
@@ -7,8 +5,6 @@ const crewLib = require("./_lib/team");
 const partners = require("./_lib/partners");
 const { route, send } = require("./_lib/http");
 
-// Variables d'environnement Vercel : DISCORD_BOT_TOKEN et PROTECT_BOT_TOKEN existent déjà ;
-// PLAYER2_BOT_TOKEN et DEVCENTER_BOT_TOKEN sont facultatives (à ajouter pour afficher ces deux bots).
 const BOTS = {
   player1: "DISCORD_BOT_TOKEN",
   player2: "PLAYER2_BOT_TOKEN",
@@ -28,7 +24,6 @@ async function usageTotals() {
       db.query("SELECT SUM(tracks) AS tracks, SUM(commands) AS commands, SUM(voice_seconds) AS voice FROM stats_daily", []),
       db.query("SELECT day, SUM(tracks) AS tracks, SUM(commands) AS commands FROM stats_daily WHERE day >= ? GROUP BY day ORDER BY day", [from]),
     ]);
-    // 14 derniers jours, les jours sans donnée valent 0 (agrégat de tous les serveurs, aucun détail par serveur).
     const byDay = new Map(daily.map((d) => [d.day, d]));
     const series = [];
     for (let i = SERIES_DAYS - 1; i >= 0; i--) {
@@ -43,8 +38,6 @@ async function usageTotals() {
   return usage.data;
 }
 
-// Développeurs : profils Discord publics (pseudo + photo). DEVELOPER_IDS = identifiants Discord séparés par des virgules,
-// dans l'ordre d'affichage. Nécessite DISCORD_BOT_TOKEN (n'importe quel bot suffit pour lire un profil public).
 let team = { at: 0, data: null };
 async function teamProfiles() {
   const ids = (process.env.DEVELOPER_IDS || "").split(",").map((x) => x.trim()).filter((x) => /^\d{15,25}$/.test(x)).slice(0, 12);
@@ -68,8 +61,6 @@ async function teamProfiles() {
   return list.length ? list : team.data;
 }
 
-// /api/public-stats?view=crew : l'équipe du serveur officiel (page /teams). Pas de numéro de fonction en plus (limite Vercel Hobby).
-// Repli : sans données du bot, on montre les développeurs (DEVELOPER_IDS) sous un seul rôle.
 async function crewView(res) {
   let data = null;
   try { data = await crewLib.crew(); } catch (e) { console.error("[API] équipe indisponible :", e.message); }

@@ -1,6 +1,3 @@
-// « Du moment » : liste de musiques mise en avant par les administrateurs d'un serveur.
-// Tout membre peut la voir, lancer un titre et l'envoyer vers une playlist ; seuls les gestionnaires
-// (Administrateur / Gérer le serveur) peuvent ajouter des titres à la liste ou en retirer.
 const db = require("./turso");
 const session = require("./session");
 const limits = require("./limits");
@@ -26,7 +23,6 @@ async function list(gid) {
     [gid]);
 }
 
-// Titre / chaîne / miniature d'un lien YouTube (oEmbed, sans clé d'API). null si introuvable.
 const YT_HOST = /^(www\.|m\.|music\.)?(youtube\.com|youtu\.be)$/i;
 async function lookup(url) {
   try {
@@ -61,7 +57,7 @@ async function handle(s, b, gid, res) {
   const now = Math.floor(Date.now() / 1000);
 
   if (b.action === "trend_add") {
-    session.manageOf(s, b.guild);   // 403 pour un simple membre
+    session.manageOf(s, b.guild);
     const url = cleanUrl(b.url);
     const [{ n }] = await db.query("SELECT COUNT(*) AS n FROM trending_tracks WHERE guild_id = ?", [gid]);
     if (n >= limits.MAX_TRENDING) throw new HttpError(409, `Liste pleine (${limits.MAX_TRENDING} titres max)`);
@@ -99,7 +95,6 @@ async function handle(s, b, gid, res) {
     if (n >= limits.MAX_TRACKS) throw new HttpError(409, `Playlist pleine (${limits.MAX_TRACKS} titres max)`);
     const [dup] = await db.query("SELECT id FROM playlist_tracks WHERE playlist_id = ? AND url = ?", [pid, t.url]);
     if (dup) throw new HttpError(409, `Déjà dans « ${pl.name} »`);
-    // Même requête que /api/tracks : la position est calculée en base, de façon atomique.
     await db.execute(
       "INSERT INTO playlist_tracks (playlist_id, position, title, url, duration, uploader, thumbnail, added_by, added_at) " +
       "SELECT ?, COALESCE(MAX(position), 0) + 1, ?, ?, ?, ?, ?, ?, ? FROM playlist_tracks WHERE playlist_id = ?",

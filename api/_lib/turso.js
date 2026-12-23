@@ -1,10 +1,7 @@
-// Client Turso minimal (protocole « Hrana over HTTP », même principe que utils/database.py du bot).
-// Aucune dépendance : uniquement fetch (Node 18+).
 
 class DBError extends Error {}
 class DBIntegrityError extends DBError {}
 
-// env = { url, token } : noms des variables d'environnement. Par défaut, la base du site (Player 1, Protect).
 const DEFAULT_ENV = { url: "TURSO_DATABASE_URL", token: "TURSO_AUTH_TOKEN" };
 
 function endpoint(env = DEFAULT_ENV) {
@@ -16,8 +13,6 @@ function endpoint(env = DEFAULT_ENV) {
   return { url: url + "/v2/pipeline", token };
 }
 
-// Valeur JS -> valeur du protocole. Les ids Discord dépassent 2^53 : on les passe en chaîne
-// de chiffres via { big: "123..." } ou directement en string (voir int()).
 function enc(v) {
   if (v === null || v === undefined) return { type: "null" };
   if (typeof v === "object" && v.big !== undefined) return { type: "integer", value: String(v.big) };
@@ -26,7 +21,6 @@ function enc(v) {
   return { type: "text", value: String(v) };
 }
 
-// Entier 64 bits (id Discord) passé sans perte.
 const int = (s) => ({ big: String(s) });
 
 function dec(v) {
@@ -78,7 +72,6 @@ async function query(sql, args = [], env) {
   return resp.result.rows.map((row) => Object.fromEntries(row.map((v, i) => [cols[i], dec(v)])));
 }
 
-// BEGIN … COMMIT en un seul aller-retour ; ROLLBACK si une étape échoue.
 async function transaction(stmts, env) {
   const n = stmts.length;
   const steps = [{ stmt: { sql: "BEGIN" } }];
@@ -99,8 +92,6 @@ async function transaction(stmts, env) {
 
 const execute = async (sql, args = [], env) => (await transaction([[sql, args]], env))[0];
 
-// Client sur une AUTRE base Turso (ex. celle du bot Devcenter), identifiée par les noms de ses variables d'environnement.
-// Lève DBError tout de suite si les variables ne sont pas définies.
 function forEnv(urlName, tokenName) {
   const env = { url: urlName, token: tokenName };
   endpoint(env);

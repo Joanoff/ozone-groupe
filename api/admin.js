@@ -1,4 +1,3 @@
-// Panel admin (/admin) et réglage « Assistance » du dashboard.
 const session = require("./_lib/session");
 const access = require("./_lib/access");
 const admins = require("./_lib/admins");
@@ -12,7 +11,6 @@ const { route, send, body, HttpError } = require("./_lib/http");
 const SNOW = /^\d{15,20}$/;
 const BOTS = { bot: "DISCORD_BOT_TOKEN", p2: "PLAYER2_BOT_TOKEN", protect: "PROTECT_BOT_TOKEN", dc: "DEVCENTER_BOT_TOKEN" };
 
-// Tous les serveurs où au moins un bot est présent : id -> { id, name, icon, bot, p2, protect, dc }
 async function botGuilds() {
   const keys = Object.keys(BOTS);
   const lists = await Promise.all(keys.map((k) => discord.botGuildList(BOTS[k])));
@@ -21,7 +19,6 @@ async function botGuilds() {
     if (!out.has(g.id)) out.set(g.id, { ...g, bot: false, p2: false, protect: false, dc: false });
     out.get(g.id)[keys[i]] = true;
   }));
-  // Bot sans token configuré : présence inconnue (null), pas « absent »
   for (const g of out.values()) keys.forEach((k) => { if (!(process.env[BOTS[k]] || "").trim()) g[k] = null; });
   return out;
 }
@@ -55,13 +52,10 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const q = new URL(req.url, "http://x").searchParams;
   const b = req.method === "POST" ? body(req) : null;
 
-  // Notifications : ouvertes à tout membre connecté. Visiteur : réponse vide (pas d'erreur 401 dans la console).
-  // (Passent par cette fonction à cause de la limite de 12 fonctions du plan Hobby Vercel.)
   if (!b && q.get("view") === "notifs") {
     const me = store.configured() ? await session.get(req) : null;
     return send(res, 200, me ? { items: await notifications.list(me) } : { guest: true });
   }
-  // Lanceur d'un bot : pas de session Discord, il s'identifie avec BOT_AGENT_SECRET.
   if (b && b.action === "agent_sync") {
     if (!store.configured()) throw new HttpError(503, "La base admin n'est pas configurée.");
     return send(res, 200, await bots.sync(req, b));
@@ -73,7 +67,6 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     return send(res, 200, { ok: true });
   }
 
-  // Réglage du serveur : ouvert aux gestionnaires (lecture) et au propriétaire (modification).
   if (!b && q.get("view") === "assist") return send(res, 200, await assistInfo(s, q.get("id")));
   if (b && b.action === "assist_pref") {
     const g = session.guildOf(s, b.guild);
@@ -103,7 +96,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     }
     if (view === "guild") {
       const id = q.get("id");
-      await access.assist(req, s, id);   // 403 si le propriétaire a refusé
+      await access.assist(req, s, id);
       const g = (await botGuilds()).get(id);
       if (!g) throw new HttpError(404, "Aucun de nos bots n'est sur ce serveur");
       return send(res, 200, { guild: g });
@@ -139,7 +132,6 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   if (b.action === "partner_save") {
     const p = await partners.save(b);
     await admins.log(s, null, b.id != null ? "Partenaire modifié" : "Partenaire ajouté", { nom: p.name });
-    // La fiche est déjà enregistrée : un souci de notification ne doit pas faire croire à un échec.
     try {
       if (p.isNew) await notifications.partner(p);
       else if (!p.visible) await notifications.removeRef(`partner:${p.id}`);

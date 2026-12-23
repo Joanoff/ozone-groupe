@@ -1,6 +1,3 @@
-// Contrôle des bots depuis /admin. Le site ne touche pas aux machines : sur chaque hébergement, un « lanceur »
-// (dossier lanceur/) appelle le site, envoie l'état et la console, et récupère l'ordre en attente.
-// Le lanceur ne reçoit aucun token de base de données : seulement le secret BOT_AGENT_SECRET.
 const crypto = require("crypto");
 const store = require("./admindb");
 const { HttpError } = require("./http");
@@ -8,9 +5,9 @@ const { HttpError } = require("./http");
 const BOTS = { player1: "Player 1", player2: "Player 2", protect: "Protect", devcenter: "Devcenter" };
 const ACTIONS = { start: "Démarrage", stop: "Arrêt", restart: "Rechargement" };
 const STATES = new Set(["running", "stopped", "crashed"]);
-const OFFLINE_AFTER = 90;   // secondes sans nouvelle : lanceur injoignable
-const KEEP_LINES = 600;     // lignes de console gardées par bot
-const FAST = 3, SLOW = 30;  // rythme du lanceur : rapide seulement quand quelqu'un regarde (quota Vercel)
+const OFFLINE_AFTER = 90;
+const KEEP_LINES = 600;
+const FAST = 3, SLOW = 30;
 const now = () => Math.floor(Date.now() / 1000);
 
 function check(bot) {
@@ -26,11 +23,9 @@ function authorize(req) {
     throw new HttpError(401, "Secret du lanceur invalide");
 }
 
-// Mesures envoyées par le lanceur : uniquement des nombres positifs, le reste vaut null.
 const STATS = ["up", "cpu", "cpu_max", "mem", "mem_max", "disk", "disk_max"];
 const clean = (s) => JSON.stringify(Object.fromEntries(STATS.map((k) => [k, s && Number.isFinite(s[k]) && s[k] >= 0 ? s[k] : null])));
 
-// Appel du lanceur : { bot, state, exit_code, ack, stats, lines: [[horodatage, erreur 0/1, texte]] }
 async function sync(req, b) {
   authorize(req);
   const bot = check(b.bot);
@@ -58,7 +53,6 @@ async function sync(req, b) {
   };
 }
 
-// Lecture par le panel : état de tous les bots, + nouvelles lignes de console si un bot est ouvert.
 async function status(bot, after) {
   if (bot) check(bot);
   const db = await store.db();
@@ -83,7 +77,6 @@ async function command(bot, action) {
   check(bot);
   if (!Object.hasOwn(ACTIONS, action)) throw new HttpError(400, "Ordre inconnu");
   const db = await store.db();
-  // Refusé si le lanceur est injoignable : un vieil ordre ne doit pas s'exécuter des heures plus tard.
   const r = await db.execute("UPDATE bot_agents SET cmd = ?, cmd_id = ? WHERE bot = ? AND seen_at > ?",
     [action, Date.now(), bot, now() - OFFLINE_AFTER]);
   if (!r.changed) throw new HttpError(409, `Le lanceur de ${BOTS[bot]} est injoignable`);

@@ -35,12 +35,9 @@ module.exports = async (req, res) => {
       discord.call("/users/@me/guilds", auth),
     ]);
 
-    // On ne garde que ce qui sert : id, nom, icône et le droit « gérer le serveur » (réglages et statistiques).
-    // Tout membre peut piloter la musique ; seuls les gestionnaires voient les réglages et statistiques.
     const mine = guilds.map((g) => ({ id: g.id, name: g.name, icon: g.icon || null, manage: discord.canManage(g), owner: !!g.owner }));
     const sid = await session.create(user, mine);
 
-    // Le jeton Discord n'est plus utile : on le révoque (sans bloquer en cas d'échec).
     fetch(discord.API + "/oauth2/token/revoke", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },

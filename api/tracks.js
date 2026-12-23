@@ -28,7 +28,6 @@ module.exports = route(["POST"], async (req, res) => {
     }
     const [{ n }] = await db.query("SELECT COUNT(*) AS n FROM playlist_tracks WHERE playlist_id = ?", [pid]);
     if (n >= limits.MAX_TRACKS) throw new HttpError(409, `Playlist pleine (${limits.MAX_TRACKS} titres max)`);
-    // Même requête que le bot : la position est calculée en base, de façon atomique.
     await db.execute(
       "INSERT INTO playlist_tracks (playlist_id, position, title, url, duration, uploader, thumbnail, added_by, added_at) " +
       "SELECT ?, COALESCE(MAX(position), 0) + 1, ?, ?, ?, NULL, NULL, ?, ? FROM playlist_tracks WHERE playlist_id = ?",
@@ -57,8 +56,7 @@ module.exports = route(["POST"], async (req, res) => {
     const [nb] = await db.query(
       `SELECT id, position FROM playlist_tracks WHERE playlist_id = ? AND position ${up ? "<" : ">"} ?
        ORDER BY position ${up ? "DESC" : "ASC"} LIMIT 1`, [pid, cur.position]);
-    if (!nb) return send(res, 200, { ok: true });   // déjà en première / dernière position
-    // Échange des deux positions en une seule transaction.
+    if (!nb) return send(res, 200, { ok: true });
     await db.transaction([
       ["UPDATE playlist_tracks SET position = ? WHERE id = ? AND playlist_id = ?", [nb.position, cur.id, pid]],
       ["UPDATE playlist_tracks SET position = ? WHERE id = ? AND playlist_id = ?", [cur.position, nb.id, pid]],
@@ -66,7 +64,6 @@ module.exports = route(["POST"], async (req, res) => {
     return send(res, 200, { ok: true });
   }
   if (b.action === "reorder") {
-    // Glisser-déposer : place le titre à la position « to » (1…n) ; les positions restent consécutives.
     const tid = Number(b.track), to = Number(b.to);
     if (!Number.isInteger(tid) || tid <= 0) throw new HttpError(400, "Titre invalide");
     const [{ n }] = await db.query("SELECT COUNT(*) AS n FROM playlist_tracks WHERE playlist_id = ?", [pid]);
@@ -74,7 +71,7 @@ module.exports = route(["POST"], async (req, res) => {
     const [cur] = await db.query("SELECT id, position FROM playlist_tracks WHERE id = ? AND playlist_id = ?", [tid, pid]);
     if (!cur) throw new HttpError(404, "Titre introuvable");
     if (cur.position === to) return send(res, 200, { ok: true });
-    const down = to > cur.position;   // vers la fin : les titres entre les deux remontent d'un cran, sinon ils descendent
+    const down = to > cur.position;
     await db.transaction([
       ["UPDATE playlist_tracks SET position = -1 WHERE id = ? AND playlist_id = ?", [cur.id, pid]],
       [`UPDATE playlist_tracks SET position = position ${down ? "-" : "+"} 1 WHERE playlist_id = ? AND position BETWEEN ? AND ?`,

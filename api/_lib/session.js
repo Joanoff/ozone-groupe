@@ -1,9 +1,7 @@
-// Sessions du dashboard : stockées dans Turso (table dash_sessions), cookie = identifiant aléatoire.
 const crypto = require("crypto");
 const base = require("./turso");
 const store = require("./admindb");
 
-// Base admin si elle est configurée (recommandé), sinon la base du site comme avant.
 const database = () => (store.configured() ? store.db() : Promise.resolve(base));
 const { HttpError, parseCookies } = require("./http");
 
@@ -45,7 +43,6 @@ async function get(req) {
     [id, Math.floor(Date.now() / 1000)]);
   if (!rows.length) return null;
   const r = rows[0];
-  // Anciennes sessions : elles ne contenaient que des serveurs gérables.
   const guilds = JSON.parse(r.guilds).map((g) => ({ ...g, manage: g.manage !== false }));
   return { id, userId: r.user_id, username: r.username, avatar: r.avatar, guilds };
 }
@@ -61,7 +58,6 @@ async function require_(req) {
   return s;
 }
 
-// Vérifie que le serveur demandé fait partie de ceux que l'utilisateur peut gérer.
 function guildOf(session, guildId) {
   if (!/^\d{15,20}$/.test(String(guildId || ""))) throw new HttpError(400, "Serveur invalide");
   const g = session.guilds.find((x) => x.id === String(guildId));
@@ -69,7 +65,6 @@ function guildOf(session, guildId) {
   return g;
 }
 
-// Réglages et statistiques : réservés à « Gérer le serveur » / Administrateur.
 function manageOf(session, guildId) {
   const g = guildOf(session, guildId);
   if (!g.manage) throw new HttpError(403, "Réservé aux gestionnaires du serveur");

@@ -1,5 +1,3 @@
-// Affiche les développeurs avec leur photo et leur pseudo Discord (données de /api/public-stats).
-// Sans données (DEVELOPER_IDS absent, Discord injoignable), la liste statique du HTML reste affichée.
 (function () {
   "use strict";
   var lists = document.querySelectorAll("[data-team]");
@@ -25,5 +23,5 @@
         });
       });
     })
-    .catch(function () { /* silencieux */ });
+    .catch(function () {   });
 })();

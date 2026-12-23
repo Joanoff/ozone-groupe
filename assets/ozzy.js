@@ -1,9 +1,7 @@
-/* Ozzy passe de temps en temps en bas à droite avec un conseil. */
 (function () {
   var KEY = "ozzy-off";
   try { if (localStorage.getItem(KEY)) return; } catch (e) {}
 
-  // Les conseils par page : modifiez-les ici.
   var TIPS = {
     "/": ["Besoin d’un bot ? La page « Ajouter un bot » l’installe en un clic.", "Vous avez déjà nos bots ? Réglez-les depuis le dashboard."],
     "/ajouter": ["Choisissez un bot, puis le serveur où l’installer."],
@@ -26,7 +24,6 @@
   var text = box.querySelector("p"), i = 0, timer;
   function later(fn, s) { clearTimeout(timer); timer = setTimeout(fn, s * 1000); }
   function show() {
-    // On attend si l’onglet est caché ou le menu mobile ouvert.
     if (document.hidden || document.body.classList.contains("menu-lock")) return later(show, 10);
     box.classList.add("is-on");
     text.textContent = tips[i];

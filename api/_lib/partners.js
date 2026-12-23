@@ -1,4 +1,3 @@
-// Page /partenaires : lecture publique et gestion par les admins. Données dans la base admin.
 const store = require("./admindb");
 const discord = require("./discord");
 const { HttpError } = require("./http");
@@ -8,7 +7,6 @@ const SNOW = /^\d{15,20}$/;
 const BOT_TOKENS = ["DISCORD_BOT_TOKEN", "PROTECT_BOT_TOKEN", "PLAYER2_BOT_TOKEN", "DEVCENTER_BOT_TOKEN"];
 const botToken = () => BOT_TOKENS.map((n) => (process.env[n] || "").trim()).find(Boolean);
 const CDN = "https://cdn.discordapp.com";
-// Image Discord : les hachages « a_ » sont animés (GIF).
 const image = (kind, id, hash, size) => (hash ? `${CDN}/${kind}/${id}/${hash}.${hash.startsWith("a_") ? "gif" : "png"}?size=${size}` : null);
 
 async function publicList() {
@@ -20,13 +18,11 @@ async function publicList() {
     const out = { ...p, ...invite };
     if (found.server) Object.assign(out, { server: true, members: found.members ?? out.members, online: found.online ?? out.online });
     if (found.banner) out.banner = found.banner;
-    // La photo suit Discord, sauf si un autre logo a été saisi à la main.
     if (found.logo && (!p.logo || p.logo.startsWith(`${CDN}/avatars/`) || p.logo.startsWith(`${CDN}/icons/`))) out.logo = found.logo;
     return out;
   }));
 }
 
-// Serveur lu par son ID : possible si l'un de nos bots y est, ou s'il est visible dans la découverte Discord.
 async function guildById(id) {
   for (const name of BOT_TOKENS) {
     const token = (process.env[name] || "").trim();
@@ -37,15 +33,14 @@ async function guildById(id) {
         const g = await discord.call(path, opts);
         const banner = image("banners", id, g.banner, 600) || image("splashes", id, g.splash || g.discovery_splash, 600);
         return { server: true, name: g.name, logo: image("icons", id, g.icon, 128), banner, members: g.approximate_member_count, online: g.approximate_presence_count };
-      } catch { /* bot absent de ce serveur : on essaie la suite */ }
+      } catch {   }
     }
   }
   return null;
 }
 
-const found = new Map();   // ID Discord -> { at, data }
+const found = new Map();
 
-// Photo et bannière d'un bot, d'une personne ou d'un serveur (gardées 1 heure). {} si introuvable.
 async function idInfo(id) {
   const token = botToken();
   if (!token || !SNOW.test(id || "")) return {};
@@ -62,9 +57,8 @@ async function idInfo(id) {
 }
 
 const INVITE = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/;
-const infos = new Map();   // code d'invitation -> { at, data }
+const infos = new Map();
 
-// Bannière et compteurs d'un serveur, lus via son invitation (gardés 5 minutes).
 async function serverInfo(url) {
   const m = INVITE.exec(url || "");
   if (!m) return {};
@@ -102,7 +96,6 @@ function link(v, label) {
   return u.href;
 }
 
-// Complète nom, logo et lien à partir d'un ID Discord (bot, personne ou serveur) ou d'une invitation de serveur.
 async function lookup(type, discordId, url) {
   const token = botToken();
   const opts = token ? { headers: { Authorization: `Bot ${token}` } } : {};
@@ -112,7 +105,6 @@ async function lookup(type, discordId, url) {
       if (type === "bot" && !d.bot) throw new HttpError(400, "Cet ID n'est pas celui d'un bot");
       return { name: d.name, logo: d.logo, url: type === "bot" ? `https://discord.com/oauth2/authorize?client_id=${discordId}` : null };
     }
-    // ID introuvable : une invitation de serveur suffit, on se rabat dessus.
     if (!INVITE.test(url || "")) throw new HttpError(400, "ID Discord introuvable (pour un serveur, l'un de nos bots doit y être : sinon, mets son lien d'invitation)");
   }
   const m = INVITE.exec(url || "");
@@ -142,7 +134,7 @@ async function save(b) {
   let id = Number(b.id), isNew = false;
   if (b.id != null) {
     const [before] = await db.query("SELECT visible FROM partners WHERE id = ?", [id]);
-    isNew = visible && !!before && !before.visible;   // une fiche masquée devient visible
+    isNew = visible && !!before && !before.visible;
     const r = await db.execute("UPDATE partners SET type=?, name=?, description=?, url=?, logo=?, discord_id=?, sort=?, visible=?, updated_at=? WHERE id = ?", [...row, id]);
     if (!r.changed) throw new HttpError(404, "Fiche introuvable");
   } else {

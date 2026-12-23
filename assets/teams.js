@@ -1,5 +1,3 @@
-// Page /teams : l'équipe du serveur Discord officiel, lue via /api/public-stats?view=crew (alimentée par le cog cogs/teams.py).
-// Tout le texte vient de Discord : on n'utilise jamais innerHTML, uniquement textContent.
 (function () {
   "use strict";
   var root = document.getElementById("tmCrew");
@@ -17,7 +15,6 @@
 
   var NS = "http://www.w3.org/2000/svg";
   var maskId = 0;
-  // Pastilles de statut aux formes exactes de Discord : plein (en ligne), croissant (absent), barre (ne pas déranger), anneau (hors ligne).
   function statusIcon(status) {
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 10 10");

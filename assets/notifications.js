@@ -1,9 +1,6 @@
-/* Cloche de notifications. S'installe toute seule dans l'en-tête du site, du dashboard et du panel admin.
-   Aucun innerHTML avec des données : les noms viennent des utilisateurs. */
 (function () {
   "use strict";
   var items = [], connected = false, wrap, btn, badge, panel;
-  // Icônes au trait, dans le même style que le reste du site (contenu fixe : aucune donnée utilisateur).
   var ICONS = {
     cloche: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9M10 21h4"/>',
     assistance: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/>',
@@ -43,7 +40,6 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
   }
 
-  // Le dashboard reconstruit son en-tête à chaque onglet : on replace la cloche dès qu'elle disparaît.
   function mount() {
     var target = document.querySelector(".dash-top-r, .dash-bar-r, .site-header .nav-cta");
     if (!target || wrap.parentNode === target) return;
@@ -85,7 +81,7 @@
     if (open === !panel.hidden) return;
     panel.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
-    if (!open) {   // à la fermeture, tout ce qui a été affiché passe en « lu »
+    if (!open) {
       items.forEach(function (x) { x.unread = false; });
       return paint();
     }
@@ -94,7 +90,7 @@
     panel.style.maxHeight = Math.max(200, window.innerHeight - top - 12) + "px";
     if (items.length && items.some(function (x) { return x.unread; })) {
       fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "notif_read", last: items[0].id }) })
-        .catch(function () { /* réessayé à la prochaine ouverture */ });
+        .catch(function () {   });
       badge.hidden = true;
     }
   }
@@ -106,7 +102,7 @@
       .then(function (d) {
         if (!d) return;
         connected = !d.guest;
-        if (!connected) { if (wrap) { toggle(false); wrap.remove(); } return; }   // pas de cloche sans connexion
+        if (!connected) { if (wrap) { toggle(false); wrap.remove(); } return; }
         if (!wrap) {
           build();
           new MutationObserver(function () { if (connected) mount(); }).observe(document.body, { childList: true, subtree: true });
@@ -115,7 +111,7 @@
         paint();
         mount();
       })
-      .catch(function () { /* hors ligne : on réessaie plus tard */ });
+      .catch(function () {   });
   }
 
   load();
