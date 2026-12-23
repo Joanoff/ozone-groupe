@@ -1,6 +1,7 @@
 // Rôles du panel admin, préférence d'assistance des serveurs et journal.
 // Fondateurs : variable ADMIN_OWNER_IDS (identifiants Discord séparés par des virgules), non retirables depuis le site.
 const store = require("./admindb");
+const notifications = require("./notifications");
 
 const founders = () => (process.env.ADMIN_OWNER_IDS || "").split(",").map((x) => x.trim()).filter((x) => /^\d{15,20}$/.test(x));
 const now = () => Math.floor(Date.now() / 1000);
@@ -34,6 +35,10 @@ async function log(actor, guildId, action, detail) {
   await db.execute("INSERT INTO admin_logs (at, actor_id, actor_name, guild_id, action, detail) VALUES (?, ?, ?, ?, ?, ?)",
     [now(), String(actor.userId), actor.username || null, guildId ? String(guildId) : null, action,
       detail === undefined ? null : JSON.stringify(detail).slice(0, 8000)]);
+  // Intervention sur un serveur (hors simple consultation) : on prévient ses gestionnaires.
+  // Une notification en échec ne doit jamais bloquer la modification.
+  if (guildId && action !== "Consultation de la configuration")
+    await notifications.assistance(actor, guildId, action).catch((e) => console.error("[notif]", e.message));
 }
 
 module.exports = { founders, roleOf, assistanceAllowed, setAssistance, log };

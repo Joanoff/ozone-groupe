@@ -138,13 +138,19 @@ async function save(b) {
   const sort = Number.isInteger(b.sort) && b.sort >= -1000 && b.sort <= 1000 ? b.sort : 0;
   const row = [b.type, name, text(b.description, 300, "Description"), url, logo, discordId, sort, b.visible === false ? 0 : 1, Math.floor(Date.now() / 1000)];
   const db = await store.db();
+  const visible = b.visible !== false;
+  let id = Number(b.id), isNew = false;
   if (b.id != null) {
-    const r = await db.execute("UPDATE partners SET type=?, name=?, description=?, url=?, logo=?, discord_id=?, sort=?, visible=?, updated_at=? WHERE id = ?", [...row, Number(b.id)]);
+    const [before] = await db.query("SELECT visible FROM partners WHERE id = ?", [id]);
+    isNew = visible && !!before && !before.visible;   // une fiche masquée devient visible
+    const r = await db.execute("UPDATE partners SET type=?, name=?, description=?, url=?, logo=?, discord_id=?, sort=?, visible=?, updated_at=? WHERE id = ?", [...row, id]);
     if (!r.changed) throw new HttpError(404, "Fiche introuvable");
   } else {
-    await db.execute("INSERT INTO partners (type, name, description, url, logo, discord_id, sort, visible, updated_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", [...row, row[8]]);
+    const r = await db.execute("INSERT INTO partners (type, name, description, url, logo, discord_id, sort, visible, updated_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", [...row, row[8]]);
+    id = r.lastId;
+    isNew = visible;
   }
-  return name;
+  return { id, type: b.type, name, visible, isNew };
 }
 
 async function remove(id) {

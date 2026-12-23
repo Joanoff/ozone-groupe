@@ -15,6 +15,10 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS partners (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, name TEXT NOT NULL,
      description TEXT NOT NULL DEFAULT '', url TEXT, logo TEXT, discord_id TEXT, sort INTEGER NOT NULL DEFAULT 0,
      visible INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, type TEXT NOT NULL,
+     title TEXT NOT NULL, message TEXT NOT NULL DEFAULT '', url TEXT, guild_id TEXT, actor_id TEXT, ref TEXT)`,
+  "CREATE INDEX IF NOT EXISTS idx_notifications_guild ON notifications (guild_id, id)",
+  `CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT PRIMARY KEY, last_id INTEGER NOT NULL)`,
 ];
 
 const client = () => base.forEnv(URL_ENV, TOKEN_ENV);
