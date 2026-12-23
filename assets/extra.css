@@ -1,0 +1,79 @@
+/* Partenaires, panel admin et assistance. S'appuie sur les variables de style.css (clair et sombre). */
+.pt-wrap { display: grid; gap: 40px; margin: 8px 0 72px; }
+.pt-wrap h2 { margin: 0 0 14px; }
+.pt-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.pt-card { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.pt-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pt-head img, .pt-ph { width: 48px; height: 48px; flex: none; border-radius: 12px; object-fit: cover; }
+.pt-ph { display: grid; place-items: center; background: var(--line); font-weight: 700; text-transform: uppercase; }
+.pt-head h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.pt-card p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.pt-card .btn { margin-top: auto; }
+.pt-empty { color: var(--muted); }
+
+.assist-banner { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 16px; padding: 12px 16px; border: 2px solid #d97706; border-radius: 10px; background: rgba(217, 119, 6, .1); color: var(--text); }
+.assist-banner a { margin-left: auto; font-weight: 600; text-decoration: underline; }
+/* ---------- Assistance (dashboard) ---------- */
+.as { display: grid; gap: 16px; max-width: 1080px; }
+.as .dash-card + .dash-card { margin-top: 0; }
+.as h3 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
+.as-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.as-ic { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--g); color: var(--on-g, #fff); }
+.as-ic svg { width: 24px; height: 24px; }
+.as-t { flex: 1; min-width: 220px; }
+.as-t h2 { margin: 0; }
+.as-t p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
+.as-ctrl { display: flex; align-items: center; gap: 12px; }
+.as-state { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+.as-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+.as-state.off { color: var(--muted); }
+.as-state.off::before { background: transparent; box-shadow: inset 0 0 0 2px var(--muted); }
+.as-note { width: 100%; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.as-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.as-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+.as-list li { display: flex; gap: 10px; align-items: flex-start; }
+.as-list .ic { flex: none; display: flex; margin-top: 2px; }
+.as-list svg { width: 16px; height: 16px; }
+.as-list.no { color: var(--muted); }
+.as-log { list-style: none; margin: 14px 0 0; padding: 0; }
+.as-log li { position: relative; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0 0 18px 22px; font-size: 14px; }
+.as-log li::before { content: ""; position: absolute; left: 0; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--g); }
+.as-log li::after { content: ""; position: absolute; left: 4px; top: 19px; bottom: 2px; width: 1px; background: var(--line-strong); }
+.as-log li:last-child { padding-bottom: 0; }
+.as-log li:last-child::after { display: none; }
+.as-log span { color: var(--muted); }
+.as-log time { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+.as-empty { margin: 14px 0 0; padding: 24px; border: 1px dashed var(--line-strong); border-radius: 10px; text-align: center; color: var(--muted); font-size: 14px; }
+.as-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.as-help .hint { margin: 4px 0 0; }
+
+/* ---------- Panel admin ---------- */
+.ad-panel { display: grid; gap: 16px; max-width: 1080px; }
+.ad-panel[hidden] { display: none; }
+.dash-page .ad-panel .dash-card { margin-top: 0; min-width: 0; }
+.ad-panel h2 { margin: 0; }
+.ad-panel input, .ad-panel select, .ad-panel textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+.ad-panel input[type="checkbox"] { width: auto; }
+.ad-search { margin: 14px 0 4px; }
+.adm-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin: 16px 0 14px; }
+.adm-form label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); align-content: start; }
+.adm-form .wide { grid-column: 1 / -1; }
+.ad-actions { display: flex; gap: 8px; }
+.ad-actions [hidden] { display: none; }
+.adm-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.ad-panel .hint + .adm-row, .ad-panel h2 + .adm-row { margin-top: 14px; }
+.adm-row .grow { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+.adm-row small { display: block; color: var(--muted); }
+.adm-row details { width: 100%; }
+.adm-row pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; max-height: 220px; overflow: auto; margin: 6px 0 0; }
+.ad-logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; object-fit: cover; background: var(--line); font-weight: 700; }
+.ad-tag { padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; color: var(--muted); }
+.ad-empty { margin: 14px 0 0; color: var(--muted); }
+.ad-foot { margin: 14px 0 0; font-size: 14px; text-decoration: underline; }
+.ad-msg { margin: 0 0 14px; color: var(--muted); }
+.ad-msg:empty { display: none; }
+.ad-msg.err { color: #dc2626; font-weight: 600; }
+.dash-page .dash-side .dash-user[hidden] { display: none; }
+.dash-page .dash-shell.collapsed .dash-side .dash-user .txt { display: none; }
+@media (max-width: 520px) { .dash-page .dash-top-r > .ad-tag { display: none; } }
+.dash-page .dash-side .dash-user span.dash-avatar { display: grid; place-items: center; color: var(--text); }

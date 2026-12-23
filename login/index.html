@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Ozone Groupe ™</title>
+  <meta name="description" content="Connectez-vous avec Discord pour accéder au dashboard Ozone Groupe ™.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://ozone-groupe.vercel.app/login">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ozone Groupe ™">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Connexion — Ozone Groupe ™">
+  <meta property="og:description" content="Connectez-vous avec Discord pour accéder au dashboard Ozone Groupe ™.">
+  <meta property="og:url" content="https://ozone-groupe.vercel.app/login">
+  <meta property="og:image" content="https://ozone-groupe.vercel.app/assets/og-image.png?v=2">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ozone Groupe ™ — Le minimalisme, en mieux. Player 1, Player 2, Devcenter et Protect.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Connexion — Ozone Groupe ™">
+  <meta name="twitter:description" content="Connectez-vous avec Discord pour accéder au dashboard Ozone Groupe ™.">
+  <meta name="twitter:image" content="https://ozone-groupe.vercel.app/assets/og-image.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.className += " js";</script>
+  <script src="/assets/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css?v=53">
+  </head>
+<body class="lg-page">
+  <div class="nav-cta lg-tools"></div>
+
+  <main class="lg">
+    <div class="lg-col">
+      <a class="lg-logo" href="/" aria-label="Ozone Groupe — accueil"><img src="/assets/logo.svg" alt="" width="56" height="56"></a>
+
+      <div class="lg-card">
+        <h1>Connexion</h1>
+        <p class="lg-lead">Accédez au dashboard avec votre compte Discord.</p>
+        <p class="lg-error" id="lgError" role="alert" hidden></p>
+        <a class="btn btn-primary lg-btn" href="/api/auth/login">Continuer avec Discord</a>
+        <p class="lg-or"><span>Bon à savoir</span></p>
+        <ul class="lg-perks">
+          <li>Nous lisons votre identité et la liste de vos serveurs.</li>
+          <li>Rien n’est publié sur votre compte.</li>
+          <li>Vous pouvez vous déconnecter à tout moment.</li>
+        </ul>
+      </div>
+
+      <p class="lg-note">Pas encore de bot sur votre serveur&nbsp;? <a href="/ajouter">Ajouter un bot</a></p>
+      <p class="lg-note"><a href="/">← Retour au site</a></p>
+    </div>
+
+    <div class="lg-art"><svg viewBox="20 20 630 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="330" cy="556" rx="285" ry="20" opacity=".12" style="fill:var(--a-main)"/><path d="M38 556 C170 550 250 560 360 554 S540 551 610 557" fill="none" stroke-width="2.6"  style="stroke:var(--a-ground)"/><path d="M50 570 H330" fill="none" stroke-width="2.6" class="lg-road" stroke-dasharray="22 34" style="stroke:var(--a-ground)"/><g class="lg-spark"><path d="M318 86 l0 -30 M350 96 l22 -24 M286 96 l-20 -24" fill="none" stroke-width="4"  style="stroke:var(--a-main)"/></g><g class="lg-walker"><g transform="translate(170 374)"><g class="wk-leg a"><g transform="translate(-170 -374)"><path d="M168 372 C158 425 135 472 112 520" fill="none" stroke-width="32"  style="stroke:var(--a-line)"/><path d="M168 372 C158 425 135 472 112 520" fill="none" stroke-width="26"  style="stroke:var(--a-dark)"/><path d="M112 510 C96 514 82 530 84 544 C100 548 128 548 134 536 C132 526 124 514 112 510Z" stroke-width="3.2"  style="fill:var(--a-main);stroke:var(--a-line)"/></g></g></g><g transform="translate(194 374)"><g class="wk-leg b"><g transform="translate(-194 -374)"><path d="M196 372 C214 424 224 470 228 528" fill="none" stroke-width="34"  style="stroke:var(--a-line)"/><path d="M196 372 C214 424 224 470 228 528" fill="none" stroke-width="28"  style="stroke:var(--a-dark)"/><path d="M214 524 C214 540 214 548 218 550 C236 552 266 552 268 542 C262 532 248 528 240 522Z" stroke-width="3.2"  style="fill:var(--a-main);stroke:var(--a-line)"/></g></g></g><g class="wk-body"><path d="M174 196 L172 226 L200 226 L196 194Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M150 222 C168 210 208 212 222 228 C238 270 232 330 226 384 C200 394 160 392 138 382 C136 330 132 262 150 222Z" stroke-width="3.2"  style="fill:var(--a-main);stroke:var(--a-line)"/><path d="M172 222 C178 236 196 236 204 224" fill="none" stroke-width="2.6"  style="stroke:var(--a-line)"/><path d="M148 366 C176 374 200 374 227 366" fill="none" stroke-width="2.2"  style="stroke:var(--a-line)"/><g transform="translate(188 214)"><g class="wk-head"><g transform="translate(-188 -214)"><path d="M154 150 C150 112 222 108 222 154 C224 188 208 208 188 208 C166 208 154 186 154 150Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M158 176 C138 168 134 134 150 124 C144 100 178 84 192 100 C210 88 236 108 228 130 C236 140 228 154 218 150 C214 132 196 126 182 134 C170 130 160 144 168 158 C164 164 160 168 158 176Z" stroke-width="3.2"  style="fill:var(--a-dark);stroke:var(--a-line)"/><path d="M164 160 C154 154 150 170 164 174" stroke-width="2.6"  style="fill:var(--a-skin);stroke:var(--a-line)"/><g transform="translate(200 159)"><g class="lg-blink"><g transform="translate(-200 -159)"><path d="M188 158 l.5 3 M210 157 l.5 3" fill="none" stroke-width="5"  style="stroke:var(--a-line)"/></g></g></g><path d="M201 160 C204 170 208 174 200 176" fill="none" stroke-width="2.4"  style="stroke:var(--a-line)"/><path d="M186 188 C194 196 206 194 210 186" fill="none" stroke-width="2.8"  style="stroke:var(--a-line)"/></g></g></g><g class="wk-arms"><g transform="rotate(-9 210 300)"><path d="M118 286 H356 Q368 286 368 298 Q368 310 356 310 H346 V340 H324 V324 H310 V346 H286 V310 H118Z" stroke-width="3.2"  style="fill:var(--a-accent);stroke:var(--a-line)"/><circle cx="84" cy="298" r="46" stroke-width="3.2" style="fill:var(--a-accent);stroke:var(--a-line)"/><circle cx="84" cy="298" r="19" stroke-width="3.2" style="fill:var(--a-hole);stroke:var(--a-line)"/><path d="M58 272 C68 262 84 258 98 262 M134 294 H330" fill="none" stroke-width="3"  style="stroke:var(--a-paper)"/></g><path d="M156 238 C118 262 108 306 148 308" fill="none" stroke-width="30"  style="stroke:var(--a-line)"/><path d="M156 238 C118 262 108 306 148 308" fill="none" stroke-width="24"  style="stroke:var(--a-main)"/><path d="M214 238 C252 258 270 280 262 290" fill="none" stroke-width="30"  style="stroke:var(--a-line)"/><path d="M214 238 C252 258 270 280 262 290" fill="none" stroke-width="24"  style="stroke:var(--a-main)"/><path d="M142 296 C154 290 172 294 172 304 C172 316 156 322 144 318 C136 314 136 302 142 296Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M154 303 l16 1 M153 311 l15 0" fill="none" stroke-width="2"  style="stroke:var(--a-line)"/><path d="M250 276 C262 268 282 272 282 284 C284 296 270 302 258 300 C248 298 244 284 250 276Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M262 284 l18 -1 M262 292 l16 -1" fill="none" stroke-width="2"  style="stroke:var(--a-line)"/></g></g></g><path d="M416 408 V352 C416 270 544 270 544 352 V408" fill="none" stroke-width="32"  style="stroke:var(--a-line)"/><path d="M416 408 V352 C416 270 544 270 544 352 V408" fill="none" stroke-width="25"  style="stroke:var(--a-accent)"/><path d="M388 394 C440 386 520 388 574 394 C584 440 582 500 574 552 C520 558 440 558 388 552 C380 500 380 440 388 394Z" stroke-width="3.2"  style="fill:var(--a-main);stroke:var(--a-line)"/><path d="M502 478 C502 452 544 452 544 478 C544 488 538 496 532 499 L540 530 H506 L514 499 C508 496 502 488 502 478Z" stroke-width="3.2"  style="fill:var(--a-dark);stroke:var(--a-line)"/><path d="M398 410 C396 440 396 470 398 492 M404 404 H440" fill="none" stroke-width="4"  style="stroke:var(--a-paper)"/><g class="lg-sitter"><g transform="translate(478 240)"><g class="st-head"><g transform="translate(-478 -240)"><path d="M452 170 C420 186 430 238 402 268 C432 284 464 270 470 240 C496 268 538 262 548 240 C520 228 528 186 510 166Z" stroke-width="3.2"  style="fill:var(--a-dark);stroke:var(--a-line)"/></g></g></g><path d="M466 224 L466 250 L492 250 L490 222Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M448 248 C462 238 500 238 514 250 C530 296 530 350 522 394 C494 404 460 404 436 394 C430 346 432 286 448 248Z" stroke-width="3.2"  style="fill:var(--a-paper);stroke:var(--a-line)"/><path d="M444 282 C472 290 498 290 522 282 M440 312 C470 320 500 320 526 312" fill="none" stroke-width="7"  style="stroke:var(--a-main)"/><g transform="translate(478 240)"><g class="st-head"><g transform="translate(-478 -240)"><path d="M450 180 C448 146 514 144 512 188 C512 218 496 236 478 236 C460 236 450 214 450 180Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M448 196 C436 158 462 138 490 142 C516 144 528 166 518 196 C506 188 496 174 494 160 C484 178 466 186 448 196Z" stroke-width="3.2"  style="fill:var(--a-dark);stroke:var(--a-line)"/><path d="M465 196 q6 -6 12 0 M492 195 q6 -6 12 0" fill="none" stroke-width="3"  style="stroke:var(--a-line)"/><path d="M472 214 C478 224 492 224 498 212Z" stroke-width="2.6"  style="fill:var(--a-paper);stroke:var(--a-line)"/><circle cx="462" cy="210" r="6" opacity=".45" style="fill:var(--a-main)"/><circle cx="504" cy="208" r="6" opacity=".45" style="fill:var(--a-main)"/></g></g></g><g transform="translate(366 420)"><g class="st-leg a"><g transform="translate(-366 -420)"><path d="M366 420 C362 446 358 476 350 504" fill="none" stroke-width="34"  style="stroke:var(--a-line)"/><path d="M366 420 C362 446 358 476 350 504" fill="none" stroke-width="28"  style="stroke:var(--a-dark)"/><path d="M338 496 C330 512 318 522 322 532 C338 538 362 534 366 524 C364 514 364 506 362 500Z" stroke-width="3.2"  style="fill:var(--a-accent);stroke:var(--a-line)"/></g></g></g><path d="M462 392 C420 396 372 404 366 420" fill="none" stroke-width="34"  style="stroke:var(--a-line)"/><path d="M462 392 C420 396 372 404 366 420" fill="none" stroke-width="28"  style="stroke:var(--a-dark)"/><g transform="translate(440 440)"><g class="st-leg b"><g transform="translate(-440 -440)"><path d="M440 440 C440 468 444 496 448 516" fill="none" stroke-width="34"  style="stroke:var(--a-line)"/><path d="M440 440 C440 468 444 496 448 516" fill="none" stroke-width="28"  style="stroke:var(--a-dark)"/><path d="M434 512 C434 526 430 538 436 542 C454 548 482 546 482 536 C476 526 464 522 462 512Z" stroke-width="3.2"  style="fill:var(--a-accent);stroke:var(--a-line)"/></g></g></g><path d="M498 394 C472 420 446 428 440 440" fill="none" stroke-width="34"  style="stroke:var(--a-line)"/><path d="M498 394 C472 420 446 428 440 440" fill="none" stroke-width="28"  style="stroke:var(--a-dark)"/><path d="M378 318 L440 326 L456 388 L394 382Z" stroke-width="3.2"  style="fill:var(--a-dark);stroke:var(--a-line)"/><circle cx="417" cy="354" r="7" style="fill:var(--a-main)"/><path d="M394 382 L482 388 L478 398 L398 392Z" stroke-width="3.2"  style="fill:var(--a-paper);stroke:var(--a-line)"/><path d="M452 262 C428 300 434 356 468 378" fill="none" stroke-width="26"  style="stroke:var(--a-line)"/><path d="M452 262 C428 300 434 356 468 378" fill="none" stroke-width="20"  style="stroke:var(--a-paper)"/><g class="st-type"><path d="M462 372 C474 368 488 376 484 386 C478 394 462 390 460 382Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/></g><g transform="translate(514 266)"><g class="st-wave"><g transform="translate(-514 -266)"><path d="M510 264 C548 278 568 254 572 220" fill="none" stroke-width="26"  style="stroke:var(--a-line)"/><path d="M510 264 C548 278 568 254 572 220" fill="none" stroke-width="20"  style="stroke:var(--a-paper)"/><path d="M562 222 C552 206 556 188 562 190 L568 204 C566 186 570 174 576 176 L580 200 C584 182 592 180 592 186 L588 206 C598 196 604 198 600 206 C594 224 584 232 562 222Z" stroke-width="3.2"  style="fill:var(--a-skin);stroke:var(--a-line)"/><path d="M606 172 q12 8 12 22 M614 158 q20 14 20 38" fill="none" stroke-width="3"  style="stroke:var(--a-ground)"/></g></g></g></g></svg></div>
+  </main>
+
+  <script>
+    (function () {
+      var messages = { refuse: "Connexion annulée.", etat: "La connexion a expiré, réessayez.", connexion: "Impossible de vous connecter pour le moment, réessayez dans un instant." };
+      var code = new URLSearchParams(location.search).get("erreur"), box = document.getElementById("lgError");
+      if (Object.prototype.hasOwnProperty.call(messages, code)) { box.textContent = messages[code]; box.hidden = false; }
+      /* Déjà connecté : on va directement au dashboard */
+      fetch("/api/me?soft=1", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (me) { if (me && me.user) location.replace("/dashboard"); })
+        .catch(function () { /* API indisponible : on reste sur la page */ });
+    })();
+  </script>
+</body>
+</html>
