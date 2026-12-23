@@ -198,7 +198,7 @@
     function edit(p) {
       editing = p.id; type.value = p.type; discord.value = p.discord_id || ""; name.value = p.name; url.value = p.url || ""; logo.value = p.logo || "";
       title.textContent = "Modifier « " + p.name + " »"; cancel.hidden = false;
-      desc.value = p.description; sort.value = p.sort; visible.checked = !!p.visible; submit.textContent = "Enregistrer la fiche"; form.scrollIntoView({ block: "nearest" });
+      desc.value = p.description; sort.value = p.sort; visible.checked = !!p.visible; submit.textContent = "Enregistrer la fiche"; renderPreview(); form.scrollIntoView({ block: "nearest" });
     }
     var rows = list.map(function (p) {
       return h("div", { class: "adm-row" },
@@ -210,26 +210,74 @@
           if (confirm("Supprimer « " + p.name + " » ?")) act({ action: "partner_delete", id: p.id }, "Fiche supprimée");
         } }));
     });
-    var formCard = h("section", { class: "dash-card" }, title, form);
-    var listCard = card("Fiches publiées", null);
+    var previewCard = h("div", { class: "adm-preview-card" });
+    var previewDetail = false;
+    var previewToggle = h("button", { class: "adm-preview-toggle", type: "button", text: "Aperçu de la fiche", onclick: function () {
+      previewDetail = !previewDetail; renderPreview();
+    } });
+    function renderPreview() {
+      var label = TYPES[type.value] || "Collaborateur";
+      var displayName = name.value.trim() || "Nom du partenaire";
+      var avatar = h("span", { class: "adm-preview-avatar", text: displayName.charAt(0).toUpperCase() });
+      if (/^https:\/\//i.test(logo.value.trim())) {
+        var image = h("img", { class: "adm-preview-avatar", src: logo.value.trim(), alt: "", referrerpolicy: "no-referrer" });
+        image.addEventListener("error", function () { image.replaceWith(avatar); }, { once: true });
+        avatar = image;
+      }
+      previewCard.classList.toggle("detail", previewDetail);
+      previewCard.replaceChildren(
+        h("div", { class: "adm-preview-identity" }, avatar,
+          h("div", {}, h("strong", { text: displayName }), h("small", { text: label }))),
+        desc.value.trim() ? h("p", { text: desc.value.trim() }) : h("p", { class: "adm-preview-placeholder", text: "La description apparaîtra ici." }),
+        h("span", { class: "adm-preview-link", text: previewDetail ? (url.value ? "Lien public disponible" : "Fiche publique") : "Voir la fiche" }));
+      previewToggle.textContent = previewDetail ? "Aperçu de la carte" : "Aperçu de la fiche";
+      previewToggle.setAttribute("aria-pressed", String(previewDetail));
+    }
+    form.addEventListener("input", renderPreview);
+    form.addEventListener("change", renderPreview);
+    cancel.addEventListener("click", renderPreview);
+    form.addEventListener("submit", function () { setTimeout(renderPreview, 0); });
+    var preview = h("aside", { class: "adm-preview" },
+      h("div", { class: "adm-eyebrow", text: "Aperçu public" }),
+      h("p", { class: "hint", text: "Mise à jour en direct pendant la saisie." }),
+      previewCard, previewToggle);
+    var formCard = h("section", { class: "dash-card adm-editor" }, title,
+      h("div", { class: "adm-editor-layout" }, form, preview));
+    var listCard = card("Fiches partenaires", "Gère les fiches visibles sur la page publique.");
+    listCard.classList.add("adm-list-card");
     if (!rows.length) listCard.append(h("p", { class: "staff-empty", text: "Aucune fiche pour le moment." }));
     listCard.append.apply(listCard, rows);
     listCard.append(h("p", { class: "staff-foot" }, h("a", { href: "/partenaires", text: "Voir la page publique" })));
+    renderPreview();
     return [formCard, listCard];
   }
 
   function teamCard(d) {
     var founder = d.role === "founder";
     var box = card("Équipe admin", founder ? "Les fondateurs se gèrent depuis Vercel." : "Seuls les fondateurs peuvent ajouter ou retirer un admin.");
+    box.classList.add("adm-team");
+    function profile(name, userId, avatar, subtitle) {
+      var fallback = h("span", { class: "adm-profile-avatar", text: String(name || "?").charAt(0).toUpperCase() });
+      var photo = fallback;
+      if (userId && typeof avatar === "string" && /^[a-zA-Z0-9_]+$/.test(avatar)) {
+        photo = h("img", { class: "adm-profile-avatar", alt: "", referrerpolicy: "no-referrer",
+          src: "https://cdn.discordapp.com/avatars/" + encodeURIComponent(userId) + "/" + avatar + ".png?size=64" });
+        photo.addEventListener("error", function () { photo.replaceWith(fallback); }, { once: true });
+      }
+      return h("div", { class: "adm-profile" }, photo,
+        h("div", { class: "grow" }, h("strong", { text: name }), h("small", { text: subtitle })));
+    }
     if (founder) {
       var id = h("input", { inputmode: "numeric", placeholder: "ID Discord du nouvel admin", "aria-label": "ID Discord du nouvel admin" });
-      box.append(h("form", { class: "adm-row", onsubmit: function (ev) { ev.preventDefault(); act({ action: "admin_add", user_id: id.value }, "Admin ajouté"); } },
+      box.append(h("form", { class: "adm-row adm-team-form", onsubmit: function (ev) { ev.preventDefault(); act({ action: "admin_add", user_id: id.value }, "Admin ajouté"); } },
         h("div", { class: "grow" }, id), h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Ajouter" })));
     }
-    d.founders.forEach(function (f) { box.append(h("div", { class: "adm-row" }, h("div", { class: "grow" }, h("strong", { text: f }), h("small", { text: "Fondateur" })))); });
+    d.founders.forEach(function (f) {
+      box.append(h("div", { class: "adm-row" }, profile(f, null, null, "Fondateur")));
+    });
     d.admins.forEach(function (a) {
       box.append(h("div", { class: "adm-row" },
-        h("div", { class: "grow" }, h("strong", { text: a.username || a.user_id }), h("small", { text: a.user_id + " · depuis le " + when(a.added_at) })),
+        profile(a.username || a.user_id, a.user_id, a.avatar, a.user_id + " · depuis le " + when(a.added_at)),
         founder ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Retirer", onclick: function () {
           if (confirm("Retirer cet admin ?")) act({ action: "admin_remove", user_id: a.user_id }, "Admin retiré");
         } }) : null));
@@ -239,12 +287,39 @@
 
   function logCard(logs) {
     var box = card("Journal", "Les 100 dernières actions.");
-    if (!logs.length) box.append(h("p", { class: "staff-empty", text: "Rien pour le moment." }));
-    logs.forEach(function (l) {
-      box.append(h("div", { class: "adm-row" },
-        h("div", { class: "grow" }, h("strong", { text: l.action }), h("small", { text: (l.actor_name || l.actor_id) + " · " + when(l.at) + (l.guild_id ? " · serveur " + l.guild_id : "") })),
-        l.detail ? h("details", {}, h("summary", { text: "Détail" }), h("pre", { text: l.detail })) : null));
-    });
+    box.classList.add("adm-journal");
+    var search = h("input", { type: "search", placeholder: "Rechercher une action ou un auteur…", "aria-label": "Rechercher dans le journal" });
+    var count = h("p", { class: "adm-log-count", "aria-live": "polite" });
+    var timeline = h("div", { class: "adm-timeline" });
+    function render() {
+      var q = search.value.trim().toLocaleLowerCase("fr");
+      var filtered = logs.filter(function (l) {
+        return [l.action, l.actor_name, l.actor_id, l.guild_id, l.detail].join(" ").toLocaleLowerCase("fr").indexOf(q) !== -1;
+      });
+      count.textContent = filtered.length + " action" + (filtered.length === 1 ? "" : "s");
+      timeline.replaceChildren();
+      var day = "", group;
+      filtered.forEach(function (l) {
+        var date = new Date(l.at * 1000);
+        var label = date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        if (label !== day) {
+          day = label;
+          group = h("div", { class: "adm-log-group" }, h("h3", { text: label }));
+          timeline.append(group);
+        }
+        group.append(h("div", { class: "adm-log-entry" },
+          h("div", { class: "adm-log-marker", "aria-hidden": "true" }),
+          h("div", { class: "adm-log-content" },
+            h("strong", { text: l.action }),
+            h("small", { text: (l.actor_name || l.actor_id || "Auteur inconnu") + (l.guild_id ? " · serveur " + l.guild_id : "") }),
+            l.detail ? h("details", {}, h("summary", { text: "Afficher les détails" }), h("pre", { text: l.detail })) : null),
+          h("time", { datetime: date.toISOString(), text: date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) })));
+      });
+      if (!filtered.length) timeline.append(h("p", { class: "staff-empty", text: "Aucune action à afficher." }));
+    }
+    search.addEventListener("input", render);
+    box.append(h("div", { class: "adm-log-tools" }, search, count), timeline);
+    render();
     return box;
   }
 
