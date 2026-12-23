@@ -6,12 +6,39 @@ const { HttpError } = require("./http");
 const TYPES = new Set(["collaborateur", "partenaire", "bot"]);
 const SNOW = /^\d{15,20}$/;
 const BOT_TOKENS = ["DISCORD_BOT_TOKEN", "PROTECT_BOT_TOKEN", "PLAYER2_BOT_TOKEN", "DEVCENTER_BOT_TOKEN"];
+const botToken = () => BOT_TOKENS.map((n) => (process.env[n] || "").trim()).find(Boolean);
+const CDN = "https://cdn.discordapp.com";
+// Image Discord : les hachages « a_ » sont animés (GIF).
+const image = (kind, id, hash, size) => (hash ? `${CDN}/${kind}/${id}/${hash}.${hash.startsWith("a_") ? "gif" : "png"}?size=${size}` : null);
 
 async function publicList() {
   if (!store.configured()) return [];
   const db = await store.db();
-  const rows = await db.query("SELECT type, name, description, url, logo, created_at FROM partners WHERE visible = 1 ORDER BY sort, name COLLATE NOCASE");
-  return Promise.all(rows.map(async (p) => ({ ...p, ...(await serverInfo(p.url)) })));
+  const rows = await db.query("SELECT type, name, description, url, logo, discord_id, created_at FROM partners WHERE visible = 1 ORDER BY sort, name COLLATE NOCASE");
+  return Promise.all(rows.map(async ({ discord_id, ...p }) => {
+    const [server, user] = await Promise.all([serverInfo(p.url), userInfo(discord_id)]);
+    const out = { ...p, ...server };
+    if (user.banner) out.banner = user.banner;
+    // La photo de profil suit Discord, sauf si un autre logo a été saisi à la main.
+    if (user.logo && (!p.logo || p.logo.startsWith(`${CDN}/avatars/`))) out.logo = user.logo;
+    return out;
+  }));
+}
+
+const users = new Map();   // ID Discord -> { at, data }
+
+// Photo de profil et bannière d'un bot ou d'une personne (gardées 1 heure).
+async function userInfo(id) {
+  const token = botToken();
+  if (!token || !SNOW.test(id || "")) return {};
+  const hit = users.get(id);
+  if (hit && Date.now() - hit.at < 3600000) return hit.data;
+  try {
+    const u = await discord.call(`/users/${id}`, { headers: { Authorization: `Bot ${token}` } });
+    const data = { logo: image("avatars", id, u.avatar, 128), banner: image("banners", id, u.banner, 600) };
+    users.set(id, { at: Date.now(), data });
+    return data;
+  } catch { return hit ? hit.data : {}; }
 }
 
 const INVITE = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/;
@@ -57,7 +84,7 @@ function link(v, label) {
 
 // Complète nom, logo et lien à partir d'un ID Discord (bot ou personne) ou d'une invitation de serveur.
 async function lookup(type, discordId, url) {
-  const token = BOT_TOKENS.map((n) => (process.env[n] || "").trim()).find(Boolean);
+  const token = botToken();
   const opts = token ? { headers: { Authorization: `Bot ${token}` } } : {};
   if (discordId) {
     if (!token) return {};
@@ -66,7 +93,7 @@ async function lookup(type, discordId, url) {
     if (type === "bot" && !u.bot) throw new HttpError(400, "Cet ID n'est pas celui d'un bot");
     return {
       name: u.global_name || u.username,
-      logo: u.avatar ? `https://cdn.discordapp.com/avatars/${discordId}/${u.avatar}.png?size=128` : null,
+      logo: image("avatars", discordId, u.avatar, 128),
       url: type === "bot" ? `https://discord.com/oauth2/authorize?client_id=${discordId}` : null,
     };
   }
