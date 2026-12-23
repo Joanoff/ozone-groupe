@@ -146,26 +146,44 @@
 
   /* Assistance : recherche d'un serveur où un de nos bots est présent */
   function searchCard() {
-    var results = h("div"), timer, seq = 0;
+    var results = h("div", { class: "adm-support-results", "aria-live": "polite" });
+    var timer, seq = 0;
+    var status = h("p", { class: "adm-support-status", text: "Saisis au moins deux caractères pour lancer une recherche." });
     var input = h("input", { type: "search", class: "staff-search", placeholder: "Nom ou ID du serveur…", "aria-label": "Chercher un serveur", oninput: function () {
       clearTimeout(timer);
+      var n = ++seq, q = input.value.trim();
+      results.replaceChildren();
+      if (q.length < 2) {
+        status.textContent = "Saisis au moins deux caractères pour lancer une recherche.";
+        return;
+      }
+      status.textContent = "Recherche en cours…";
       timer = setTimeout(function () {
-        var n = ++seq, q = input.value.trim();
-        if (q.length < 2) return results.replaceChildren();
         api("/api/admin?view=search&q=" + encodeURIComponent(q)).then(function (d) {
           if (n !== seq) return;
-          if (!d.guilds.length) return results.replaceChildren(h("p", { class: "staff-empty", text: "Aucun serveur trouvé." }));
+          status.textContent = d.guilds.length + (d.guilds.length === 1 ? " serveur trouvé" : " serveurs trouvés");
+          if (!d.guilds.length) return;
           results.replaceChildren.apply(results, d.guilds.map(function (g) {
-            var bots = [[g.bot, "Player 1"], [g.p2, "Player 2"], [g.protect, "Protect"], [g.dc, "Devcenter"]].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
-            return h("div", { class: "adm-row" },
-              h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: g.id + " · " + bots.join(", ") })),
+            var bots = [[g.bot, "Player 1"], [g.p2, "Player 2"], [g.protect, "Protect"], [g.dc, "Devcenter"]]
+              .filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+            return h("article", { class: "adm-support-result" },
+              h("div", { class: "adm-support-heading" },
+                h("span", { class: "adm-support-avatar", "aria-hidden": "true", text: (g.name || "?").charAt(0).toUpperCase() }),
+                h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: "ID " + g.id }))),
+              h("div", { class: "adm-support-bots" }, bots.map(function (bot) { return h("span", { class: "staff-tag", text: bot }); })),
               g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
                 : h("span", { class: "staff-tag off", text: "Assistance refusée par le propriétaire" }));
           }));
-        }, fail);
+        }, function (e) {
+          if (n === seq) { status.textContent = "Recherche indisponible."; fail(e); }
+        });
       }, 300);
     } });
-    return card("Aider un serveur", "Cherche un serveur où l'un de nos bots est présent. Chaque modification faite en assistance est inscrite au journal.", input, results);
+    return h("section", { class: "dash-card adm-support" },
+      h("div", { class: "adm-eyebrow", text: "Support" }),
+      h("h2", { text: "Assistance des serveurs" }),
+      h("p", { class: "hint", text: "Recherche un serveur pour consulter les options d’assistance disponibles." }),
+      h("div", { class: "adm-support-search" }, input, status), results);
   }
 
   function partnersCards(list) {
@@ -259,9 +277,8 @@
     function profile(name, userId, avatar, subtitle) {
       var fallback = h("span", { class: "adm-profile-avatar", text: String(name || "?").charAt(0).toUpperCase() });
       var photo = fallback;
-      if (userId && typeof avatar === "string" && /^[a-zA-Z0-9_]+$/.test(avatar)) {
-        photo = h("img", { class: "adm-profile-avatar", alt: "", referrerpolicy: "no-referrer",
-          src: "https://cdn.discordapp.com/avatars/" + encodeURIComponent(userId) + "/" + avatar + ".png?size=64" });
+      if (typeof avatar === "string" && /^https:\/\/cdn\.discordapp\.com\//.test(avatar)) {
+        photo = h("img", { class: "adm-profile-avatar", alt: "", referrerpolicy: "no-referrer", src: avatar });
         photo.addEventListener("error", function () { photo.replaceWith(fallback); }, { once: true });
       }
       return h("div", { class: "adm-profile" }, photo,
@@ -273,11 +290,13 @@
         h("div", { class: "grow" }, id), h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Ajouter" })));
     }
     d.founders.forEach(function (f) {
-      box.append(h("div", { class: "adm-row" }, profile(f, null, null, "Fondateur")));
+      var info = (d.profiles || {})[String(f)] || {};
+      box.append(h("div", { class: "adm-row" }, profile(info.name || f, f, info.logo, "Fondateur")));
     });
     d.admins.forEach(function (a) {
+      var info = (d.profiles || {})[String(a.user_id)] || {};
       box.append(h("div", { class: "adm-row" },
-        profile(a.username || a.user_id, a.user_id, a.avatar, a.user_id + " · depuis le " + when(a.added_at)),
+        profile(info.name || a.username || a.user_id, a.user_id, info.logo, a.user_id + " · depuis le " + when(a.added_at)),
         founder ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Retirer", onclick: function () {
           if (confirm("Retirer cet admin ?")) act({ action: "admin_remove", user_id: a.user_id }, "Admin retiré");
         } }) : null));
