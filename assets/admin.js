@@ -42,6 +42,7 @@
     partenariats: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 6"/><path d="m21 5 1 9h-2M3 5 2 14l6.5 6.5a1.4 1.4 0 0 0 2-2M3 6h8"/>',
     equipe: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
     journal: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
+    annonces: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9M10 21h4"/>',
     back: '<path d="m15 18-6-6 6-6"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     panel: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
@@ -57,7 +58,7 @@
     return s;
   }
 
-  var TABS = [["Support", [["assistance", "Assistance"]]], ["Site", [["partenariats", "Partenariats"]]], ["Administration", [["equipe", "Équipe"], ["journal", "Journal"]]]];
+  var TABS = [["Support", [["assistance", "Assistance"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["equipe", "Équipe"], ["journal", "Journal"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)");
   var shell, side, burger, title, userSlot, roleTag;
@@ -342,10 +343,36 @@
     return box;
   }
 
+  /* Annonces : notifications écrites à la main, visibles par tous les membres connectés */
+  function announceCards(list) {
+    var title = h("input", { maxlength: 80, required: true, placeholder: "Ex. : Maintenance ce soir" });
+    var message = h("textarea", { maxlength: 300, rows: 3 });
+    var url = h("input", { placeholder: "/ajouter ou https://…" });
+    function field(label, el) { return h("label", { class: "wide" }, label, el); }
+    var form = h("form", { onsubmit: function (ev) {
+      ev.preventDefault();
+      if (confirm("Envoyer cette notification à tous les membres ?"))
+        act({ action: "announce", title: title.value, message: message.value, url: url.value }, "Notification envoyée");
+    } },
+      h("div", { class: "adm-form" }, field("Titre", title), field("Message", message), field("Lien (facultatif)", url)),
+      h("div", { class: "staff-actions" }, h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Envoyer" })));
+    var sent = card("Annonces envoyées", "Supprimer une annonce la retire de la cloche de tout le monde.");
+    list.forEach(function (n) {
+      sent.append(h("div", { class: "adm-row" },
+        h("div", { class: "grow" }, h("strong", { text: n.title }), h("small", { text: when(n.at) })),
+        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
+          if (confirm("Supprimer « " + n.title + " » ?")) act({ action: "announce_delete", id: n.id }, "Annonce supprimée");
+        } })));
+    });
+    if (!list.length) sent.append(h("p", { class: "staff-empty", text: "Aucune annonce pour le moment." }));
+    return [card("Nouvelle annonce", "Envoyée dans la cloche de tous les membres connectés.", form), sent];
+  }
+
   function load(done) {
     return api("/api/admin").then(function (d) {
       panels.assistance.replaceChildren(search);
       panels.partenariats.replaceChildren.apply(panels.partenariats, partnersCards(d.partners));
+      panels.annonces.replaceChildren.apply(panels.annonces, announceCards(d.announcements));
       panels.equipe.replaceChildren(teamCard(d));
       panels.journal.replaceChildren(logCard(d.logs));
       roleTag.textContent = d.role === "founder" ? "Fondateur" : "Admin";
