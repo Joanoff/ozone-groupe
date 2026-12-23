@@ -7,7 +7,7 @@
 <h3 align="center">Le minimalisme, en mieux.</h3>
 
 <p align="center">
-  Un écosystème de bots Discord et d'outils web conçus pour simplifier la gestion de vos serveurs.
+  Un écosystème Discord réunissant 4 bots, un dashboard centralisé et une infrastructure connectée.
 </p>
 
 <p align="center">
@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/HTML5-orange?logo=html5&logoColor=white" alt="HTML5">
   <img src="https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white" alt="CSS3">
   <img src="https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Turso-4FF8D2?logo=turso&logoColor=black" alt="Turso">
   <img src="https://img.shields.io/badge/Vercel-black?logo=vercel&logoColor=white" alt="Vercel">
 </p>
 
@@ -31,46 +32,69 @@
 
 ## Présentation
 
-**Ozone Groupe™** rassemble plusieurs bots Discord autour d'une même ambition : proposer des outils pratiques, accessibles et agréables à utiliser.
+**Ozone Groupe™** est un écosystème Discord regroupant **4 bots interconnectés** autour d'une plateforme centralisée.
 
-Ce dépôt contient le site web du groupe, son interface de gestion ainsi que les routes API permettant aux différentes fonctionnalités de communiquer avec les services associés.
+Le projet repose sur un site web et un dashboard permettant de gérer et de superviser les différents bots depuis une seule interface.
 
-## Les bots
+L'objectif est de réunir les fonctionnalités, les paramètres et les outils de gestion dans un environnement unique, moderne et accessible.
 
-| Bot | Description |
+### Un écosystème connecté
+
+- **4 bots Discord** : des bots complémentaires réunis au sein du même écosystème.
+- **Dashboard centralisé** : une interface de gestion pour accéder aux différentes fonctionnalités.
+- **Base de données Turso** : stockage et gestion des informations de la plateforme.
+- **API Backend** : communication entre le dashboard, les bots et les services du projet.
+- **Authentification** : gestion des connexions et des accès aux espaces dédiés.
+- **Administration** : outils permettant de superviser et de gérer la plateforme.
+
+## Les 4 bots Discord
+
+Ozone Groupe s'articule autour de quatre bots :
+
+| Bot | Rôle |
 |---|---|
-| **Player 1** | Un bot de l'écosystème Ozone dédié à l'expérience musicale. |
-| **Player 2** | Un second bot orienté musique, complémentaire à Player 1. |
-| **Devcenter** | Des outils et fonctionnalités pensés pour les développeurs et la communauté. |
-| **Protect** | Un bot orienté protection et gestion de serveur. |
+| **Player 1** | Expérience musicale et fonctionnalités audio |
+| **Player 2** | Second bot musical de l'écosystème |
+| **Devcenter** | Outils et fonctionnalités destinés aux développeurs |
+| **Protect** | Protection et gestion des serveurs Discord |
 
-Retrouvez les informations et les liens d'ajout depuis le [site officiel](https://ozone-groupe.vercel.app/).
+Chaque bot possède ses propres fonctionnalités tout en faisant partie du même écosystème.
 
-## Le site web
+## Dashboard et infrastructure
 
-Le site Ozone Groupe propose notamment :
+Le dashboard constitue le centre de contrôle d'Ozone Groupe.
 
-- **Accueil et présentation** de l'écosystème et de ses bots.
-- **Ajout des bots** à un serveur Discord.
-- **Dashboard** pour accéder aux outils de configuration disponibles.
-- **Espace équipe** et présentation des partenaires.
-- **Pages dédiées** à Ozzy, notre mascotte, à Zenode et au projet GitHub.
-- **Espace de connexion** et fonctionnalités d'administration.
-- **Pages légales** : mentions légales, conditions et confidentialité.
+Il permet de regrouper les outils de gestion et les fonctionnalités liées aux quatre bots Discord.
+
+L'infrastructure s'organise autour de plusieurs éléments :
+
+- **Dashboard Web** : interface centralisée de gestion.
+- **API Backend** : traitement des requêtes et communication entre les différents services.
+- **Turso Database** : base de données SQLite basée sur LibSQL, utilisée pour stocker les données de la plateforme.
+- **Bots Discord** : quatre services connectés à l'écosystème.
+- **Authentification** : contrôle des accès et gestion des sessions.
+- **Administration** : gestion globale de la plateforme.
 
 ## Technologies utilisées
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=js,html,css,nodejs,vercel,git,github" alt="Technologies utilisées">
+  <img src="https://skillicons.dev/icons?i=js,html,css,nodejs,git,github,vercel" alt="Technologies utilisées">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Database-Turso-4FF8D2?logo=turso&logoColor=black" alt="Turso Database">
 </p>
 
 | Technologie | Utilisation |
 |---|---|
 | JavaScript | Logique applicative et interactions |
-| HTML5 | Structure des pages web |
-| CSS3 | Design, mise en page et responsive |
-| Node.js | Environnement d'exécution côté serveur |
-| Vercel | Hébergement et fonctions API |
+| HTML5 | Structure des interfaces web |
+| CSS3 | Design et responsive design |
+| Node.js | Exécution des services côté serveur |
+| Turso / LibSQL | Base de données et stockage des informations |
+| API | Communication entre les différents composants |
+| Discord | Intégration de l'écosystème de bots |
+| Vercel | Hébergement du site et des fonctions API |
 | Git / GitHub | Gestion du code source |
 
 ## Installation
@@ -79,7 +103,8 @@ Le site Ozone Groupe propose notamment :
 
 - [Node.js](https://nodejs.org/)
 - npm
-- [Vercel CLI](https://vercel.com/docs/cli) pour lancer l'environnement complet
+- [Vercel CLI](https://vercel.com/docs/cli)
+- Un compte [Turso](https://turso.tech/) et les identifiants nécessaires pour la base de données.
 
 ### Cloner le projet
 
@@ -87,6 +112,12 @@ Le site Ozone Groupe propose notamment :
 git clone https://github.com/Joanoff/ozone-groupe.git
 cd ozone-groupe
 ```
+
+### Configuration
+
+Configurez les variables d'environnement nécessaires au fonctionnement du projet, notamment les identifiants de connexion à Turso.
+
+Ne partagez jamais vos clés API, tokens Discord ou identifiants de base de données.
 
 ### Lancer le projet
 
@@ -116,7 +147,7 @@ ozone-groupe/
 │   └── _lib/       # Modules partagés par les API
 ├── assets/         # CSS, JavaScript, images et ressources
 ├── contact/        # Page de contact
-├── dashboard/      # Interface de gestion
+├── dashboard/      # Dashboard centralisé
 ├── github/         # Page dédiée aux dépôts GitHub
 ├── legal/          # Pages légales
 ├── login/          # Connexion
@@ -135,9 +166,10 @@ ozone-groupe/
 Le projet est prévu pour être déployé sur **Vercel**.
 
 1. Importez le dépôt GitHub dans votre tableau de bord Vercel.
-2. Configurez les paramètres nécessaires au projet.
-3. Lancez le déploiement.
-4. Vérifiez le site et les fonctionnalités utilisant les routes API.
+2. Configurez les variables d'environnement nécessaires.
+3. Vérifiez la connexion à la base de données Turso.
+4. Déployez le projet.
+5. Vérifiez le site, le dashboard et les fonctionnalités utilisant les routes API.
 
 Documentation : [Vercel](https://vercel.com/docs).
 
@@ -156,6 +188,7 @@ Les suggestions et contributions sont les bienvenues !
 - **Site officiel :** https://ozone-groupe.vercel.app/
 - **Discord :** https://discord.gg/yZ7w5r4Csm
 - **GitHub :** https://github.com/Joanoff/ozone-groupe
+- **Turso :** https://turso.tech/
 
 ---
 
