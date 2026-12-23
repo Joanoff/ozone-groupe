@@ -93,3 +93,34 @@
 .pt-section-kicker { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10px; }
 .pt-section-intro h2 { margin: 0 0 8px; }
 .pt-section-description { color: var(--muted); margin: 0; }
+/* Bouton de fiche */
+.pt-wrap .pt-card { cursor: default; }
+.pt-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 9px 15px;
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pt-open:hover { border-color: rgba(var(--pt-tint), .75); }
+.pt-open:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.pt-carousel-toggle[hidden] { display: none; }
+@media (max-width: 700px) {
+  .pt-wrap .pt-grid {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+  .pt-wrap .pt-card { scroll-snap-align: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-wrap .pt-card-copy { display: none; }
+}
