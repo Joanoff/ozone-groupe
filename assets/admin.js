@@ -73,7 +73,7 @@
     var b = h("button", { class: "theme-btn", type: "button", onclick: function () {
       var t = dark() ? "light" : "dark";
       if (t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
-      try { localStorage.setItem("ozone-theme", t); } catch (e) {   }
+      try { localStorage.setItem("ozone-theme", t); localStorage.removeItem("ozone-theme-mode"); } catch (e) {   }
       paint();
     } });
     paint();

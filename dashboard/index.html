@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>try { if (localStorage.getItem("ozone-theme") === "dark") { document.documentElement.setAttribute("data-theme", "dark"); document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0a0a0a"); } } catch (e) {}</script>
+  <script>try { if (localStorage.getItem("ozone-theme-mode") === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : localStorage.getItem("ozone-theme") === "dark") { document.documentElement.setAttribute("data-theme", "dark"); document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0a0a0a"); } } catch (e) {}</script>
   <script>
     var seen = false; try { seen = localStorage.getItem("ozone-seen") === "1"; } catch (e) {}
     document.documentElement.className += " js dash-html" + (seen ? " booting" : "");
@@ -35,6 +35,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css?v=59">
+  <link rel="stylesheet" href="/assets/account.css?v=1">
 </head>
 <body class="dash-page">
   <div id="boot" class="boot" role="status" aria-live="polite" aria-label="Chargement du dashboard">
@@ -72,7 +73,8 @@
 
   <script src="/assets/script.js?v=3"></script>
   <script src="/assets/devcenter.js?v=5"></script>
-  <script src="/assets/dashboard.js?v=58"></script>
-  <script src="/assets/notifications.js?v=2" defer></script>
+  <script src="/assets/account.js?v=1"></script>
+  <script src="/assets/dashboard.js?v=59"></script>
+  <script src="/assets/notifications.js?v=3" defer></script>
 </body>
 </html>

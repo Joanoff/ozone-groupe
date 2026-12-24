@@ -43,7 +43,7 @@
   function mount() {
     var target = document.querySelector(".dash-top-r, .dash-bar-r, .site-header .nav-cta");
     if (!target || wrap.parentNode === target) return;
-    target.insertBefore(wrap, target.querySelector(".theme-btn:not(.notif-btn), #navToggle"));
+    target.insertBefore(wrap, target.querySelector(".theme-btn:not(.notif-btn), .um, #navToggle"));
   }
 
   function paint() {

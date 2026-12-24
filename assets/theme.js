@@ -2,7 +2,7 @@
   "use strict";
   var KEY = "ozone-theme", root = document.documentElement;
 
-  function saved() { try { return localStorage.getItem(KEY) === "dark" ? "dark" : "light"; } catch (e) { return "light"; } }
+  function saved() { try { if (localStorage.getItem(KEY + "-mode") === "system") return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; return localStorage.getItem(KEY) === "dark" ? "dark" : "light"; } catch (e) { return "light"; } }
   function current() { return root.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
   function paint(b) {
     var dark = current() === "dark", label = dark ? "Passer en mode clair" : "Passer en mode sombre";
@@ -15,7 +15,7 @@
     if (t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
-    if (persist) { try { localStorage.setItem(KEY, t); } catch (e) {   } }
+    if (persist) { try { localStorage.setItem(KEY, t); localStorage.removeItem(KEY + "-mode"); } catch (e) {   } }
     [].forEach.call(document.querySelectorAll(".theme-btn"), paint);
   }
 

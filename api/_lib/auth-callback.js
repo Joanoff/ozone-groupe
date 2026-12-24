@@ -1,5 +1,6 @@
 const discord = require("./discord");
 const session = require("./session");
+const account = require("./account");
 const { origin, parseCookies, cookie } = require("./http");
 
 function back(req, res, query, extra = []) {
@@ -36,7 +37,8 @@ module.exports = async (req, res) => {
     ]);
 
     const mine = guilds.map((g) => ({ id: g.id, name: g.name, icon: g.icon || null, manage: discord.canManage(g), owner: !!g.owner }));
-    const sid = await session.create(user, mine);
+    const sid = await session.create(user, mine, req);
+    await account.record(user.id, "login", req);
 
     fetch(discord.API + "/oauth2/token/revoke", {
       method: "POST",

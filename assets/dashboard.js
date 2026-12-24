@@ -254,6 +254,32 @@
     b.replaceChildren(icon(dark ? IC.sun : IC.moon));
     b.setAttribute("title", label); b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", String(dark));
   }
+  function themeMode() { try { if (localStorage.getItem("ozone-theme-mode") === "system") return "system"; } catch (e) {   } return currentTheme(); }
+  function setThemeMode(mode) {
+    try { if (mode === "system") localStorage.setItem("ozone-theme-mode", mode); else localStorage.removeItem("ozone-theme-mode"); } catch (e) {   }
+    applyTheme(mode === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode);
+  }
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (themeMode() === "system") setThemeMode("system"); });
+  function logout() {
+    api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } state.page = null; renderLogin(); }, fail);
+  }
+  function userMenu() {
+    var u = state.me.user;
+    return window.OzoneAccount.menu({ h: h, icon: icon, avatar: avatar("avatars", u.id, u.avatar, u.username), mode: themeMode, setMode: setThemeMode, open: openAccount, logout: logout });
+  }
+  function openAccount(replace) {
+    if (state.page !== "account") {
+      if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter quand même ?")) return;
+      state.from = location.pathname.indexOf("/dashboard/parametres") === 0 ? "/dashboard" : location.pathname + location.search;
+    }
+    state.page = "account";
+    if (replace !== true) history.pushState(null, "", "/dashboard/parametres");
+    stopLive(); if (DC) DC.forget(); setHero(false);
+    window.OzoneAccount.view({ h: h, api: api, toast: toast, fail: fail, root: view,
+      back: function () { state.page = null; history.pushState(null, "", state.from || "/dashboard"); route(); },
+      saved: function (name) { state.me.user.username = name; },
+      deleted: function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } location.href = "/login"; } });
+  }
   function applyTheme(t) {
     var changed = currentTheme() !== t;
     if (t === "dark") document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme");
@@ -261,7 +287,7 @@
     if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {   }
     [].forEach.call(document.querySelectorAll(".theme-btn"), paintThemeBtn);
-    if (changed && state.guild && state.data) renderGuild(true);
+    if (changed && state.page !== "account" && state.guild && state.data) renderGuild(true);
   }
   function themeBtn() {
     var b = h("button", { class: "theme-btn", type: "button", onclick: function () { applyTheme(currentTheme() === "dark" ? "light" : "dark"); } });
@@ -273,12 +299,7 @@
     var u = state.me.user;
     return h("div", { class: "dash-bar" },
       h("div", { class: "who" }, avatar("avatars", u.id, u.avatar, u.username), h("strong", { text: u.username })),
-      h("div", { class: "dash-bar-r" }, state.me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin" }, "Panel admin") : null, themeBtn(),
-        h("button", {
-          class: "btn btn-ghost btn-sm", type: "button", onclick: function (ev) {
-            busy(ev.currentTarget, function () { return api("/api/auth/logout", {}); }).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } renderLogin(); }, fail);
-          }
-        }, "Se déconnecter"))
+      h("div", { class: "dash-bar-r" }, state.me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin" }, "Panel admin") : null, userMenu())
     );
   }
 
@@ -670,7 +691,7 @@
       h("div", { class: "dash-top-r" },
         h("a", { class: "dash-gh", href: "https://github.com/Joanoff/ozone-groupe", target: "_blank", rel: "noopener", text: "GitHub" }),
         state.me.admin ? h("a", { class: "dash-gh", href: "/admin", text: "Admin" }) : null,
-        themeBtn(), side.querySelector("#dashOnline"), avatar("avatars", u.id, u.avatar, u.username)));
+        userMenu()));
     var sh = h("div", { class: "dash-shell" + (collapsed && !mobileQ.matches ? " collapsed" : "") }, side, h("div", { class: "dash-scrim", "aria-hidden": "true", onclick: function () { setNav(false); } }), h("div", { class: "dash-col" }, top, main));
     if (state.guild.assist) main.appendChild(h("div", { class: "assist-banner", role: "status" },
       h("strong", { text: "Mode assistance" }),
@@ -2083,6 +2104,8 @@
   function route() {
     if (!state.me) return;
     var parts = location.pathname.replace(/\/+$/, "").split("/");
+    if (parts[2] === "parametres") return openAccount(true);
+    state.page = null;
     var tab = TAB_OF[parts[2]], id = /^\d+$/.test(parts[3] || "") ? parts[3] : location.hash.replace("#", "");
     if (state.me.admin && id && new URLSearchParams(location.search).get("assist") === "1") return routeAssist(tab, id);
     var g = state.me.guilds.filter(function (x) { return x.id === id && (x.bot !== false || x.protect === true || x.p2 === true || x.dc === true); })[0];
