@@ -82,6 +82,7 @@
     return wrap;
   }
   var ICONS = {
+    back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>'
@@ -97,7 +98,7 @@
   }
   function mount(root) {
     var card = el("section", "dash-card staff-mails");
-    var refresh = iconButton("refresh", "Actualiser", "btn btn-ghost btn-sm sm-icon");
+    var refresh = iconButton("refresh", "Actualiser", "sm-icon sm-refresh");
     var status = el("p");
     status.setAttribute("role", "status");
     var box = el("div", "sm-box");
@@ -114,8 +115,7 @@
     function showMessage(message, row, open) {
       list.querySelectorAll(".sm-row").forEach(function (r) { r.setAttribute("aria-current", String(r === row)); });
       var sender = parseSender(message.from);
-      var back = el("button", "btn btn-ghost btn-sm sm-back", "Retour à la liste");
-      back.type = "button";
+      var back = iconButton("back", "Retour à la liste", "sm-icon sm-back");
       back.addEventListener("click", function () { box.classList.remove("open"); });
       var who = el("div", "sm-sender");
       var lines = el("div");
@@ -139,7 +139,7 @@
       input.maxLength = 10000;
       input.placeholder = "Votre réponse…";
       input.setAttribute("aria-label", "Votre réponse");
-      var button = iconButton("send", "Envoyer la réponse", "btn btn-primary btn-sm sm-icon");
+      var button = iconButton("send", "Envoyer la réponse", "sm-icon sm-send");
       var info = el("p", "sm-note");
       info.setAttribute("role", "status");
       button.addEventListener("click", async function () {
@@ -169,7 +169,7 @@
       return box;
     }
     function deleteButton(message) {
-      var button = iconButton("trash", "Supprimer", "btn btn-ghost btn-sm sm-icon sm-delete");
+      var button = iconButton("trash", "Supprimer", "sm-icon sm-delete");
       button.addEventListener("click", async function () {
         if (!window.confirm("Mettre ce mail à la corbeille ?")) return;
         button.disabled = true;

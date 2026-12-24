@@ -37,5 +37,18 @@
 .sm-sent{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--text) 4%,transparent)}
 .sm-sent small{margin-left:8px;color:var(--muted)}
 .sm-sent p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
-.staff-mails .sm-icon{display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0}
-.sm-icon svg{position:relative}
+.staff-mails .sm-icon{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;flex:none;border:1px solid #2a2a2a;border-radius:10px;background:#0e0e0e;color:#fff;cursor:pointer;transition:filter .15s}
+.staff-mails .sm-delete{background:#c62828;border-color:#c62828}
+.staff-mails .sm-send{background:#ee8068;border-color:#ee8068;color:#1a0d0a}
+.staff-mails .sm-icon:hover{filter:brightness(1.18)}
+.staff-mails .sm-icon:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.staff-mails .sm-icon:disabled{opacity:.5;cursor:wait}
+.sm-icon svg{transition:transform .25s ease}
+.sm-refresh:hover:enabled svg{transform:rotate(180deg)}
+.sm-send:hover:enabled svg{transform:translate(3px,-3px)}
+.sm-delete:hover:enabled svg{animation:sm-shake .45s ease}
+.sm-back:hover svg{transform:translateX(-3px)}
+@keyframes sm-shake{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-7deg)}}
+.staff-mails .sm-detail .sm-back{display:none}
+@media (max-width:760px){.staff-mails .sm-detail .sm-back{display:inline-grid}}
+@media (prefers-reduced-motion:reduce){.sm-icon svg{transition:none;animation:none!important}}
