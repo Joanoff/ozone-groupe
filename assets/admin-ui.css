@@ -192,3 +192,15 @@
 /* En sombre, un interrupteur éteint doit se distinguer d'un interrupteur allumé. */
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #333333; }
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #9f9f9f; }
+
+/* Vue d'ensemble, statistiques, suivi */
+.adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+.adm-tile { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.adm-tile strong { font-size: 26px; }
+.adm-tile small, .adm-chart small, .adm-ticket small { color: var(--muted); font-size: 12px; }
+.adm-chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; margin-top: 14px; text-align: center; }
+.adm-chart span { display: flex; align-items: flex-end; height: 130px; }
+.adm-chart i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--text); }
+.adm-ticket { border-top: 1px solid var(--line); padding: 14px 0; }
+.adm-ticket summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.adm-ticket form { margin-top: 14px; }

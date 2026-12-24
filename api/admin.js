@@ -8,6 +8,7 @@ const discord = require("./_lib/discord");
 const notifications = require("./_lib/notifications");
 const bots = require("./_lib/bots");
 const mails = require("./_lib/mails");
+const panel = require("./_lib/panel");
 const { route, send, body, HttpError } = require("./_lib/http");
 
 const SNOW = /^\d{15,20}$/;
@@ -96,8 +97,8 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const perms = await admins.permsOf(s.userId);
   const need = (section) => { if (!perms.includes(section)) throw new HttpError(403, "Un fondateur ne t'a pas ouvert cet accès."); };
   const section = b
-    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces" }[b.action]
-    : { mails: "mails", search: "assistance", guild: "assistance" }[q.get("view")];
+    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi" }[b.action]
+    : { mails: "mails", search: "assistance", guild: "assistance", overview: "apercu", statistics: "statistiques", tickets: "suivi" }[q.get("view")];
   if (section) need(section);
 
   if (b && b.action === "access_save") {
@@ -112,6 +113,9 @@ module.exports = route(["GET", "POST"], async (req, res) => {
 
   if (!b) {
     const view = q.get("view");
+    if (view === "overview") return send(res, 200, await panel.overview(perms));
+    if (view === "statistics") return send(res, 200, await panel.statistics());
+    if (view === "tickets") return send(res, 200, await panel.tickets());
     if (view === "mails") return send(res, 200, { messages: await mails.inbox() });
     if (view === "bots") {
       if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
@@ -152,6 +156,16 @@ module.exports = route(["GET", "POST"], async (req, res) => {
       await db.execute("DELETE FROM admins WHERE user_id = ?", [uid]);
       await db.execute("DELETE FROM admin_access WHERE user_id = ?", [uid]);
     }
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "ticket_save") {
+    const title = await panel.save(b, s);
+    await admins.log(s, null, b.id ? "Demande de support modifiée" : "Demande de support créée", { sujet: title });
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "ticket_delete") {
+    await panel.remove(b.id);
+    await admins.log(s, null, "Demande de support supprimée", { id: Number(b.id) });
     return send(res, 200, { ok: true });
   }
   if (b.action === "mail_reply") {

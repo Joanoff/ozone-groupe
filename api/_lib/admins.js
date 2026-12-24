@@ -13,7 +13,7 @@ async function roleOf(userId) {
   return rows.length ? "admin" : null;
 }
 
-const SECTIONS = ["assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+const SECTIONS = ["apercu", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
 // Sans réglage enregistré, un admin a tout sauf la boîte mail.
 const DEFAULTS = SECTIONS.filter((s) => s !== "mails");
 

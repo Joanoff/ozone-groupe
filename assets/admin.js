@@ -36,6 +36,9 @@
   }
 
   var PATHS = {
+    apercu: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    statistiques: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    suivi: '<path d="m4 7 2 2 3-4M4 17l2 2 3-4M13 7h8M13 17h8"/>',
     assistance: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/>',
     partenariats: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 6"/><path d="m21 5 1 9h-2M3 5 2 14l6.5 6.5a1.4 1.4 0 0 0 2-2M3 6h8"/>',
     acces: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -58,7 +61,7 @@
     return s;
   }
 
-  var TABS = [["Support", [["assistance", "Assistance"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
+  var TABS = [["Pilotage", [["apercu", "Vue d’ensemble"], ["statistiques", "Statistiques"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
@@ -95,6 +98,7 @@
       panels[k].hidden = k !== tab || (allowed !== null && allowed.indexOf(k) < 0);
     });
     title.textContent = TITLES[tab];
+    if (allowed && allowed.indexOf(tab) >= 0) window.OzonePanel.show(tab, panels[tab]);
     setNav(false);
     if (window.OzoneBots) window.OzoneBots.route();
   }
@@ -438,11 +442,12 @@
   }
 
   var ACCESS_GROUPS = [
-    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["mails", "Mails", "Lire, répondre et mettre à la corbeille."]]],
+    ["Pilotage", [["apercu", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."]]],
+    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes."], ["mails", "Mails", "Lire, répondre et mettre à la corbeille."]]],
     ["Site", [["partenariats", "Partenariats", "Ajouter, modifier et supprimer les fiches."], ["annonces", "Annonces", "Envoyer et supprimer des notifications."]]],
     ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
   ];
-  var ACCESS_KEYS = ["assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+  var ACCESS_KEYS = ["apercu", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
   var ACCESS_DEFAULTS = ACCESS_KEYS.filter(function (k) { return k !== "mails"; });
   var accessQuery = "";
