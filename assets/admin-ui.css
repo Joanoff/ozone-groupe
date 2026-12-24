@@ -199,7 +199,7 @@ html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-
 .adm-access-item .adm-seg button { padding: 5px 10px; font-size: 12px; }
 
 /* Modèle du mail de réponse */
-.adm-mailtpl { margin-top: 16px; }
+.dash-page .staff-panel .adm-mailtpl { margin-top: 16px; }
 .adm-mailtpl[hidden] { display: none; }
 .adm-mailtpl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
 .dash-page .staff-panel .adm-mailtpl textarea.adm-code { height: 520px; resize: vertical; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; }

@@ -236,7 +236,7 @@
                 h("span", { class: "adm-support-avatar", "aria-hidden": "true", text: (g.name || "?").charAt(0).toUpperCase() }),
                 h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: "ID " + g.id }))),
               h("div", { class: "adm-support-bots" }, ...bots.map(function (bot) { return h("span", { class: "staff-tag", text: bot }); })),
-              g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: canEdit("assistance") ? "Ouvrir la configuration" : "Voir la configuration" })
+              g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
                 : h("span", { class: "staff-tag off", text: "Assistance refusée par le propriétaire" }));
           }));
         }, function (e) {
@@ -457,7 +457,7 @@
   var EDITABLE = ["ressources", "suivi", "assistance", "mails", "partenariats", "annonces"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
   var ACCESS_DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
-  var ACCESS_READ = ACCESS_KEYS.map(function (k) { return EDITABLE.indexOf(k) < 0 ? k : k + ":voir"; });
+  var ACCESS_READ = ACCESS_KEYS.filter(function (k) { return k !== "assistance"; }).map(function (k) { return EDITABLE.indexOf(k) < 0 ? k : k + ":voir"; });
   var accessQuery = "";
 
   function accessAvatar(name, url) {
@@ -524,7 +524,7 @@
     var groups = ACCESS_GROUPS.map(function (group) {
       return h.apply(null, ["fieldset", { class: "adm-access-group" }, h("legend", { text: group[0] })].concat(group[1].map(function (item) {
         var key = item[0], editable = EDITABLE.indexOf(key) >= 0;
-        var options = editable ? [["", "Aucun"], ["voir", "Voir"], ["modifier", "Modifier"]] : [["", "Aucun"], ["voir", "Voir"]];
+        var options = key === "assistance" ? [["", "Aucun"], ["modifier", "Activé"]] : editable ? [["", "Aucun"], ["voir", "Voir"], ["modifier", "Modifier"]] : [["", "Aucun"], ["voir", "Voir"]];
         choices[key] = options.map(function (o) {
           return h("button", { type: "button", value: o[0], text: o[1], onclick: function () {
             if (o[0] === level(key)) return;

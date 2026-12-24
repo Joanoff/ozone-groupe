@@ -4,10 +4,7 @@ const { HttpError } = require("./http");
 
 async function assist(req, s, guildId) {
   if (!/^\d{15,20}$/.test(String(guildId || ""))) throw new HttpError(400, "Serveur invalide");
-  const perms = await admins.permsOf(s.userId);
-  if (!admins.canView(perms, "assistance")) return null;
-  // En lecture seule, l'assistance n'ouvre aucune modification.
-  if (req.method !== "GET" && !admins.canEdit(perms, "assistance")) return null;
+  if (!(await admins.permsOf(s.userId)).includes("assistance")) return null;
   if (!(await admins.assistanceAllowed(guildId))) throw new HttpError(403, "Le propriétaire de ce serveur a désactivé l'assistance.");
   if (req.method !== "GET" && req.headers["x-ozone-assist"] !== "edit")
     throw new HttpError(403, "Modification réservée au mode assistance (depuis le panel admin).");

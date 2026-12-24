@@ -17,10 +17,10 @@ const SECTIONS = ["ressources", "vue-ensemble", "statistiques", "suivi", "assist
 // Accès d'un admin sans réglage enregistré.
 const DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
 
-// "mails" = voir et modifier, "mails:voir" = lecture seule.
+// "mails" = voir et modifier, "mails:voir" = lecture seule (pas pour l'assistance, qui est tout ou rien).
 const canEdit = (perms, section) => perms.includes(section);
 const canView = (perms, section) => perms.includes(section) || perms.includes(`${section}:voir`);
-const clean = (perms) => SECTIONS.map((s) => (canEdit(perms, s) ? s : canView(perms, s) ? `${s}:voir` : null)).filter(Boolean);
+const clean = (perms) => SECTIONS.map((s) => (canEdit(perms, s) ? s : s !== "assistance" && canView(perms, s) ? `${s}:voir` : null)).filter(Boolean);
 
 function parsePerms(text) {
   try { return clean(JSON.parse(text).map((s) => (s === "apercu" ? "vue-ensemble" : s))); } catch { return []; }
