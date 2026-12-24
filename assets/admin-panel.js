@@ -195,29 +195,49 @@
     var msg = h("p", { class: "adm-access-status", role: "status" });
     function post(body) { msg.textContent = "Enregistrement…"; return api("/api/admin", body).then(reload, function (e) { msg.textContent = e.message; }); }
 
-    var file = h("input", { type: "file" }), url = h("input", { type: "url", placeholder: "https://…" });
+    var file = h("input", { type: "file", class: "res-file", "aria-label": "Fichier (3 Mo max)" }), url = h("input", { type: "url", placeholder: "https://…" });
     var name = h("input", { type: "text", maxlength: 120, placeholder: "Titre de la ressource" });
     var desc = h("input", { type: "text", maxlength: 200, placeholder: "Description ou tags" });
     var cat = options(h("select", {}), same()), status = options(h("select", {}), [["publie", "Publié"], ["brouillon", "Brouillon"]]);
+    var picked = h("strong", { text: "Glisse un fichier ici" });
+    var drop = h("label", { class: "res-drop" }, file, picked, h("small", { text: "3 Mo maximum" }), h("span", { class: "res-btn", "aria-hidden": "true", text: "Parcourir" }));
+    function chosen() {
+      var f = file.files[0];
+      picked.textContent = f ? f.name : "Glisse un fichier ici";
+      if (f && !name.value) name.value = f.name;
+    }
+    file.addEventListener("change", chosen);
+    ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+    drop.addEventListener("drop", function (e) { if (e.dataTransfer.files.length) { file.files = e.dataTransfer.files; chosen(); } });
+    var formMsg = h("p", { class: "adm-access-status wide", role: "status" });
+    var submit = h("button", { class: "res-btn primary", type: "submit", text: "Enregistrer" });
+    var modal;
+    function close() { modal.close(); }
+    function save(body) {
+      submit.disabled = true; formMsg.textContent = "Envoi en cours…";
+      api("/api/admin", body).then(function () { close(); reload(); }, function (e) { submit.disabled = false; formMsg.textContent = e.message; });
+    }
     var form = h("form", { class: "res-form", onsubmit: function (ev) {
       ev.preventDefault();
       var f = file.files[0], link = url.value.trim();
-      if (!f === !link) { msg.textContent = "Choisis un fichier ou saisis un lien, pas les deux."; return; }
+      if (!f === !link) { formMsg.textContent = "Choisis un fichier ou saisis un lien, pas les deux."; return; }
       var body = { action: "resource_add", name: name.value.trim() || (f ? f.name : link), description: desc.value, category: cat.value, status: status.value };
-      if (link) { body.url = link; return post(body); }
-      if (f.size > 3 * 1024 * 1024) { msg.textContent = "Fichier trop lourd : 3 Mo maximum."; return; }
+      if (link) { body.url = link; return save(body); }
+      if (f.size > 3 * 1024 * 1024) { formMsg.textContent = "Fichier trop lourd : 3 Mo maximum."; return; }
       var reader = new FileReader();
-      reader.onerror = function () { msg.textContent = "Lecture du fichier impossible."; };
-      reader.onload = function () { body.mime = f.type; body.data = reader.result.split(",")[1]; post(body); };
+      reader.onerror = function () { formMsg.textContent = "Lecture du fichier impossible."; };
+      reader.onload = function () { body.mime = f.type; body.data = reader.result.split(",")[1]; save(body); };
       reader.readAsDataURL(f);
     } },
-      field("Titre", name), field("Description", desc), field("Catégorie", cat), field("Statut", status),
-      field("Fichier (3 Mo max)", file), field("Ou un lien", url),
-      h("button", { class: "res-btn primary", type: "submit", text: "Enregistrer" }));
-    form.hidden = true;
-    var addBtn = h("button", { class: "res-btn primary", type: "button", text: "Ajouter", "aria-expanded": "false", onclick: function () {
-      form.hidden = !form.hidden; addBtn.setAttribute("aria-expanded", String(!form.hidden));
-    } });
+      drop, field("Ou un lien", url, "wide"), field("Titre", name, "wide"), field("Description", desc, "wide"), field("Catégorie", cat), field("Statut", status),
+      formMsg,
+      h("div", { class: "res-modal-foot wide" }, h("button", { class: "res-btn ghost", type: "button", text: "Annuler", onclick: close }), submit));
+    modal = h("dialog", { class: "res-modal", "aria-label": "Ajouter une ressource", onclick: function (e) { if (e.target === modal) close(); } },
+      h("div", { class: "res-modal-head" }, h("h3", { text: "Ajouter une ressource" }), h("button", { class: "res-btn icon", type: "button", "aria-label": "Fermer", text: "✕", onclick: close })),
+      form);
+    modal.addEventListener("close", function () { form.reset(); chosen(); formMsg.textContent = ""; submit.disabled = false; });
+    var addBtn = h("button", { class: "res-btn primary", type: "button", text: "Ajouter", "aria-haspopup": "dialog", onclick: function () { modal.showModal(); } });
 
     var tabs = h("div", { class: "res-tabs", role: "group", "aria-label": "Sections" });
     var filter = options(h("select", {}), [["", "Toutes"]].concat(same())); filter.value = category;
@@ -260,7 +280,7 @@
     ["Ressource", "Type", "Taille", "Statut", "Ajouté", ""].forEach(function (t) { head.append(h("th", { scope: "col", text: t })); });
     var root = h("div", { class: "res" },
       h("header", { class: "res-head" }, h("div", {}, h("small", { text: "Organisation" }), h("h2", { text: "Ressources" }), h("p", { text: "Visuels, documents et charte graphique Ozone Groupe." })), addBtn),
-      form, tabs,
+      modal, tabs,
       h("div", { class: "res-filters" }, categoryField, field("Recherche", search, "grow"), h("button", { class: "res-btn ghost", type: "button", text: "Actualiser", onclick: reload })),
       msg,
       h("div", { class: "res-table" }, h("table", {}, h("thead", {}, head), body)));
