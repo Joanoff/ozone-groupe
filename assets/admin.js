@@ -58,7 +58,7 @@
 
   var TABS = [["Support", [["assistance", "Assistance"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["journal", "Journal"]]]];
   var TITLES = {}, buttons = {}, panels = {};
-  var mobile = window.matchMedia("(max-width: 960px)");
+  var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
 
   function setNav(open) {
@@ -131,6 +131,54 @@
     var inner = h("div", { class: "dash-side-inner" });
     while (side.firstChild) inner.appendChild(side.firstChild);
     side.appendChild(inner);
+    var resize = h("div", {
+      class: "dash-side-resize", role: "separator", tabindex: "0",
+      "aria-label": "Largeur du menu", "aria-orientation": "vertical",
+      "aria-valuemin": "260", "aria-valuemax": "560"
+    });
+    function currentWidth() { return side.getBoundingClientRect().width; }
+    var selectedWidth = currentWidth(), activePointer = null, startX = 0, startWidth = 0;
+    function setWidth(width, save) {
+      selectedWidth = Math.round(Math.max(260, Math.min(560, window.innerWidth - 360, width)));
+      document.documentElement.style.setProperty("--dash-side-width", selectedWidth + "px");
+      resize.setAttribute("aria-valuenow", String(selectedWidth));
+      if (save) { try { localStorage.setItem("ozone_side_width", String(selectedWidth)); } catch (e) {} }
+    }
+    try {
+      var savedWidth = Number(localStorage.getItem("ozone_side_width"));
+      if (savedWidth >= 260 && savedWidth <= 560) setWidth(savedWidth, false);
+    } catch (e) {}
+    resize.setAttribute("aria-valuenow", String(Math.round(currentWidth()) || selectedWidth || 350));
+    resize.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || mobileQ.matches) return;
+      e.preventDefault();
+      activePointer = e.pointerId;
+      startX = e.clientX;
+      startWidth = currentWidth();
+      selectedWidth = startWidth;
+      resize.setPointerCapture(e.pointerId);
+      resize.classList.add("dragging");
+      document.documentElement.classList.add("dash-resizing");
+    });
+    resize.addEventListener("pointermove", function (e) {
+      if (e.pointerId === activePointer) setWidth(startWidth + e.clientX - startX, false);
+    });
+    function finishResize() {
+      if (activePointer === null) return;
+      activePointer = null;
+      resize.classList.remove("dragging");
+      document.documentElement.classList.remove("dash-resizing");
+      setWidth(selectedWidth, true);
+    }
+    resize.addEventListener("pointerup", finishResize);
+    resize.addEventListener("pointercancel", finishResize);
+    resize.addEventListener("lostpointercapture", finishResize);
+    resize.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      setWidth(currentWidth() + (e.key === "ArrowRight" ? 16 : -16), true);
+    });
+    side.appendChild(resize);
     burger = h("button", { class: "dash-burger", type: "button", "aria-label": "Ouvrir le menu", "aria-controls": "staffSide", "aria-expanded": "false", onclick: function () { setNav(true); } }, icon("menu"));
     title = h("h2", { class: "dash-top-title" });
     var top = h("header", { class: "dash-top" }, burger,
