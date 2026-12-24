@@ -40,9 +40,9 @@
     var frame = el("iframe", "sm-frame");
     frame.title = "Contenu du mail";
     frame.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-    function show(images) {
+    function show() {
       frame.srcdoc = '<!doctype html><meta charset="utf-8">' +
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:' + (images ? " https:" : "") + '">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:">' +
         '<meta name="referrer" content="no-referrer"><base target="_blank">' +
         '<style>html,body{height:auto!important}body{margin:0;padding:16px;font-family:sans-serif;color:#1f1f1f;overflow-wrap:anywhere}img{max-width:100%}</style>' +
         message.html;
@@ -58,13 +58,7 @@
         if (frame.offsetWidth !== width) { width = frame.offsetWidth; fit(); }
       }).observe(frame);
     }
-    if (/<img[^>]+https?:|url\(\s*['"]?https?:/i.test(message.html)) {
-      var button = el("button", "btn btn-ghost btn-sm sm-images", "Afficher les images");
-      button.type = "button";
-      button.addEventListener("click", function () { show(true); button.remove(); });
-      wrap.append(button);
-    }
-    show(false);
+    show();
     wrap.append(frame);
     return wrap;
   }
@@ -97,7 +91,7 @@
       who.append(avatar(sender.name), lines);
       var noReply = /no[-_.]?reply|ne[-_.]?pas[-_.]?repondre/i.test(sender.address);
       detail.replaceChildren(back,
-        el("h3", "", message.subject || "Sans objet"), who,
+        el("h3", "", message.subject || "Sans objet"), who, deleteButton(message),
         mailView(message),
         noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message)
       );
@@ -137,6 +131,30 @@
       });
       box.append(input, button, info);
       return box;
+    }
+    function deleteButton(message) {
+      var button = el("button", "btn btn-ghost btn-sm sm-delete", "Supprimer");
+      button.type = "button";
+      button.addEventListener("click", async function () {
+        if (!window.confirm("Mettre ce mail à la corbeille ?")) return;
+        button.disabled = true;
+        button.textContent = "Suppression…";
+        try {
+          var response = await fetch("/api/admin", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "mail_delete", uid: message.uid })
+          });
+          var data = await response.json().catch(function () { return {}; });
+          if (!response.ok) throw new Error(data.error || "La suppression a échoué.");
+          await load();
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = "Supprimer";
+          status.textContent = error.message;
+        }
+      });
+      return button;
     }
     function render(messages) {
       box.hidden = !messages.length;

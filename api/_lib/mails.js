@@ -11,14 +11,14 @@ function credentials() {
   return { user, pass };
 }
 
-async function withInbox(fn) {
+async function withInbox(fn, readOnly = true) {
   const { user, pass } = credentials();
   const client = new ImapFlow({ host: "imap.gmail.com", port: 993, secure: true, auth: { user, pass },
     logger: false, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000 });
   client.on("error", (e) => console.error("[mails]", e.message));
   try {
     await client.connect();
-    const box = await client.mailboxOpen("INBOX", { readOnly: true });
+    const box = await client.mailboxOpen("INBOX", { readOnly });
     return await fn(client, box);
   } catch (e) {
     if (e instanceof HttpError) throw e;
@@ -54,6 +54,34 @@ function inbox() {
   });
 }
 
+// Déplace le mail dans la corbeille Gmail : récupérable pendant 30 jours.
+function remove(uid) {
+  if (!Number.isInteger(uid) || uid < 1) throw new HttpError(400, "Message invalide");
+  return withInbox(async (client) => {
+    const m = await client.fetchOne(String(uid), { envelope: true }, { uid: true });
+    if (!m) throw new HttpError(404, "Ce message n'est plus dans la boîte de réception.");
+    const trash = (await client.list()).find((box) => box.specialUse === "\\Trash");
+    if (!trash || !(await client.messageMove(String(uid), trash.path, { uid: true }))) {
+      throw new HttpError(502, "Gmail n'a pas pu déplacer ce message dans la corbeille.");
+    }
+    return { subject: (m.envelope && m.envelope.subject) || "" };
+  }, false);
+}
+
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Tableaux et styles en ligne : les messageries ignorent souvent le CSS moderne.
+function template(content) {
+  const site = "https://ozone-groupe.vercel.app";
+  return `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#f4f4f5">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+<tr><td style="background:#0a0a0a;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:bold"><img src="${site}/assets/favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:12px;border-radius:8px">Ozone Groupe</td></tr>
+<tr><td style="padding:28px;color:#1f1f1f;font-size:15px;line-height:1.6">${escapeHtml(content).replace(/\r?\n/g, "<br>")}</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #e8e8e8;color:#717171;font-size:12px">L'équipe Ozone Groupe · <a href="${site}" style="color:#1f1f1f">ozone-groupe.vercel.app</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 // Le destinataire est relu dans le mail d'origine, jamais fourni par le navigateur.
 async function reply(uid, text) {
   const content = String(text || "").trim();
@@ -76,7 +104,7 @@ async function reply(uid, text) {
     auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000 });
   try {
     await transport.sendMail({
-      from: { name: "Ozone Groupe", address: user }, to, subject, text: content,
+      from: { name: "Ozone Groupe", address: user }, to, subject, text: content, html: template(content),
       inReplyTo: original.messageId,
       references: [].concat(original.references || [], original.messageId || []),
     });
@@ -87,4 +115,4 @@ async function reply(uid, text) {
   return { to, subject };
 }
 
-module.exports = { inbox, reply };
+module.exports = { inbox, reply, remove };
