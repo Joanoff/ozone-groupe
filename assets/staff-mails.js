@@ -32,6 +32,42 @@
     node.setAttribute("aria-hidden", "true");
     return node;
   }
+  // Le mail reste dans un cadre isolé : aucun script, aucun formulaire.
+  // Ne jamais ajouter allow-scripts au sandbox.
+  function mailView(message) {
+    if (!message.html) return el("div", "sm-body", clean(message.body) || "Aucun contenu disponible.");
+    var wrap = el("div", "sm-mail");
+    var frame = el("iframe", "sm-frame");
+    frame.title = "Contenu du mail";
+    frame.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+    function show(images) {
+      frame.srcdoc = '<!doctype html><meta charset="utf-8">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:' + (images ? " https:" : "") + '">' +
+        '<meta name="referrer" content="no-referrer"><base target="_blank">' +
+        '<style>html,body{height:auto!important}body{margin:0;padding:16px;font-family:sans-serif;color:#1f1f1f;overflow-wrap:anywhere}img{max-width:100%}</style>' +
+        message.html;
+    }
+    function fit() {
+      var doc = frame.contentDocument;
+      if (doc && doc.body && frame.offsetWidth) frame.style.height = doc.documentElement.offsetHeight + 24 + "px";
+    }
+    frame.addEventListener("load", fit);
+    if (window.ResizeObserver) {
+      var width = 0;
+      new ResizeObserver(function () {
+        if (frame.offsetWidth !== width) { width = frame.offsetWidth; fit(); }
+      }).observe(frame);
+    }
+    if (/<img[^>]+https?:|url\(\s*['"]?https?:/i.test(message.html)) {
+      var button = el("button", "btn btn-ghost btn-sm sm-images", "Afficher les images");
+      button.type = "button";
+      button.addEventListener("click", function () { show(true); button.remove(); });
+      wrap.append(button);
+    }
+    show(false);
+    wrap.append(frame);
+    return wrap;
+  }
   function mount(root) {
     var card = el("section", "dash-card staff-mails");
     var refresh = el("button", "btn btn-ghost btn-sm", "Actualiser");
@@ -62,7 +98,7 @@
       var noReply = /no[-_.]?reply|ne[-_.]?pas[-_.]?repondre/i.test(sender.address);
       detail.replaceChildren(back,
         el("h3", "", message.subject || "Sans objet"), who,
-        el("div", "sm-body", clean(message.body) || "Aucun contenu disponible."),
+        mailView(message),
         noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message)
       );
       detail.scrollTop = 0;

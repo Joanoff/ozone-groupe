@@ -7,7 +7,7 @@
 .sm-row[aria-current="true"]{background:color-mix(in srgb,var(--text) 9%,transparent)}
 .sm-row:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .sm-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);font-weight:600;font-size:14px}
-.sm-row span,.sm-row strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-row span:not(.sm-avatar),.sm-row strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sm-top{display:flex!important;justify-content:space-between;gap:8px;font-size:13px}
 .sm-top time{color:var(--muted);font-size:12px;flex:none}
 .sm-row strong{font-size:14px;font-weight:600;margin:2px 0}
@@ -20,12 +20,15 @@
 .sm-reply{border-top:1px solid var(--line);padding-top:16px}
 .sm-reply textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;padding:12px;margin-bottom:10px;font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line-strong);border-radius:10px}
 .sm-note{color:var(--muted);font-size:13px}
-.sm-back{display:none;margin-bottom:16px}
+.sm-detail .sm-back{display:none;margin-bottom:16px}
 @media (max-width:760px){
   .sm-box{display:block;height:auto}
   .sm-list{border:0}
   .sm-detail,.sm-box.open .sm-list{display:none}
   .sm-box.open .sm-detail{display:block;padding:16px}
-  .sm-back{display:inline-flex}
+  .sm-detail .sm-back{display:inline-flex}
 }
 .sm-box[hidden]{display:none}
+.sm-mail{margin:16px 0}
+.sm-frame{display:block;width:100%;height:320px;border:0;border-radius:10px;background:#fff}
+.sm-images{margin-bottom:10px}

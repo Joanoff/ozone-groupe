@@ -47,6 +47,8 @@ function inbox() {
         from: (m.from && m.from.text) || "",
         date: m.date ? m.date.toISOString() : null,
         body: (m.text || "").slice(0, 20000),
+        // Plafonné pour rester sous la taille maximale de réponse de Vercel.
+        html: m.html ? m.html.slice(0, 120000) : "",
       };
     }));
   });
