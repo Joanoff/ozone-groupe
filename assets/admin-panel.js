@@ -182,65 +182,90 @@
     return [add, list];
   }
 
-  var kind = "all";
+  var view = "library", category = "";
+  var CATEGORIES = ["Visuels", "Documents", "Charte graphique", "Liens", "Autre"];
   function fileUrl(r) { return r.url || "/api/admin?view=resource_file&id=" + r.id; }
-  function typeOf(r) { return r.url ? "link" : /^image\/(png|jpeg|gif|webp)$/.test(r.mime) ? "image" : "file"; }
-  function weight(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " Ko" : num(Math.round(n / 104857.6) / 10) + " Mo"; }
+  function typeOf(r) { return r.url ? "lien" : /^image\//.test(r.mime) ? "image" : "document"; }
+  function weight(r) { return r.url ? "—" : num(Math.round(r.size / 104857.6) / 10 || 0.1) + " Mo"; }
+  function options(select, list) { list.forEach(function (o) { select.append(h("option", { value: o[0], text: o[1] })); }); return select; }
+  function same() { return CATEGORIES.map(function (c) { return [c, c]; }); }
+  function field(label, el, cls) { return h("label", { class: "res-field " + (cls || "") }, h("span", { text: label }), el); }
 
   function resources(d, reload) {
-    var file = h("input", { type: "file" }), url = h("input", { type: "url", placeholder: "https://…" });
-    var name = h("input", { type: "text", maxlength: 120, placeholder: "Nom affiché" });
     var msg = h("p", { class: "adm-access-status", role: "status" });
-    var submit = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Ajouter" });
-    function fail(text) { msg.textContent = text; submit.disabled = false; }
-    function send(body) {
-      submit.disabled = true; msg.textContent = "Envoi en cours…";
-      api("/api/admin", body).then(reload, function (e) { fail(e.message); });
-    }
-    file.addEventListener("change", function () { if (file.files[0] && !name.value) name.value = file.files[0].name; });
-    var form = h("form", { onsubmit: function (ev) {
+    function post(body) { msg.textContent = "Enregistrement…"; return api("/api/admin", body).then(reload, function (e) { msg.textContent = e.message; }); }
+
+    var file = h("input", { type: "file" }), url = h("input", { type: "url", placeholder: "https://…" });
+    var name = h("input", { type: "text", maxlength: 120, placeholder: "Titre de la ressource" });
+    var desc = h("input", { type: "text", maxlength: 200, placeholder: "Description ou tags" });
+    var cat = options(h("select", {}), same()), status = options(h("select", {}), [["publie", "Publié"], ["brouillon", "Brouillon"]]);
+    var form = h("form", { class: "res-form", onsubmit: function (ev) {
       ev.preventDefault();
       var f = file.files[0], link = url.value.trim();
-      if (!f === !link) return fail("Choisis un fichier ou saisis un lien, pas les deux.");
-      if (link) return send({ action: "resource_add", name: name.value || link, url: link });
-      if (f.size > 3 * 1024 * 1024) return fail("Fichier trop lourd : 3 Mo maximum.");
+      if (!f === !link) { msg.textContent = "Choisis un fichier ou saisis un lien, pas les deux."; return; }
+      var body = { action: "resource_add", name: name.value.trim() || (f ? f.name : link), description: desc.value, category: cat.value, status: status.value };
+      if (link) { body.url = link; return post(body); }
+      if (f.size > 3 * 1024 * 1024) { msg.textContent = "Fichier trop lourd : 3 Mo maximum."; return; }
       var reader = new FileReader();
-      reader.onerror = function () { fail("Lecture du fichier impossible."); };
-      reader.onload = function () { var ext = f.name.indexOf(".") >= 0 ? f.name.slice(f.name.lastIndexOf(".")) : "", label = name.value.trim() || f.name;
-        if (ext && label.slice(-ext.length).toLowerCase() !== ext.toLowerCase()) label = label.slice(0, 120 - ext.length) + ext;
-        send({ action: "resource_add", name: label, mime: f.type, data: reader.result.split(",")[1] }); };
+      reader.onerror = function () { msg.textContent = "Lecture du fichier impossible."; };
+      reader.onload = function () { body.mime = f.type; body.data = reader.result.split(",")[1]; post(body); };
       reader.readAsDataURL(f);
     } },
-      h("div", { class: "adm-form" }, h("label", {}, "Fichier ou image (3 Mo max)", file), h("label", {}, "Ou un lien", url), h("label", { class: "wide" }, "Nom", name)),
-      h("div", { class: "staff-actions" }, submit), msg);
-    var add = card("Ajouter une ressource"); add.append(form);
+      field("Titre", name), field("Description", desc), field("Catégorie", cat), field("Statut", status),
+      field("Fichier (3 Mo max)", file), field("Ou un lien", url),
+      h("button", { class: "res-btn primary", type: "submit", text: "Enregistrer" }));
+    form.hidden = true;
+    var addBtn = h("button", { class: "res-btn primary", type: "button", text: "Ajouter", "aria-expanded": "false", onclick: function () {
+      form.hidden = !form.hidden; addBtn.setAttribute("aria-expanded", String(!form.hidden));
+    } });
 
-    var list = card("Bibliothèque"), tabs = h("div", { class: "adm-seg", role: "group", "aria-label": "Type de ressource" });
-    var search = h("input", { type: "search", class: "staff-search", placeholder: "Rechercher…", "aria-label": "Rechercher une ressource" });
-    var grid = h("div", { class: "adm-library" });
-    var kinds = { all: "Tout", image: "Images", file: "Fichiers", link: "Liens" };
+    var tabs = h("div", { class: "res-tabs", role: "group", "aria-label": "Sections" });
+    var filter = options(h("select", {}), [["", "Toutes"]].concat(same())); filter.value = category;
+    var search = h("input", { type: "search", placeholder: "Titre, tag…" });
+    var categoryField = field("Catégorie", filter);
+    var body = h("tbody", {});
+    function extension(r) {
+      var ext = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif", "application/pdf": ".pdf", "application/zip": ".zip" }[r.mime] || "";
+      return r.name.toLowerCase().slice(-ext.length) === ext ? r.name : r.name + ext;
+    }
     function draw() {
-      var q = search.value.trim().toLocaleLowerCase("fr");
-      var shown = d.resources.filter(function (r) { return (kind === "all" || typeOf(r) === kind) && r.name.toLocaleLowerCase("fr").indexOf(q) >= 0; });
-      grid.replaceChildren.apply(grid, shown.map(function (r) {
-        var type = typeOf(r), ext = type === "link" ? "Lien" : (r.name.indexOf(".") >= 0 ? r.name.split(".").pop().slice(0, 5).toUpperCase() : "Fichier");
-        return h("article", { class: "adm-resource" },
-          h("div", { class: "adm-thumb" }, type === "image" ? h("img", { src: fileUrl(r), alt: "", loading: "lazy" }) : h("span", { text: ext })),
-          h("strong", { text: r.name }),
-          h("small", { text: (r.url ? "Lien" : weight(r.size)) + ", ajouté par " + (r.added_by || "Inconnu") }),
-          h("div", { class: "staff-actions" },
-            h("a", { class: "btn btn-ghost btn-sm", href: fileUrl(r), target: r.url ? "_blank" : null, rel: r.url ? "noopener noreferrer" : null, download: r.url ? null : r.name, text: r.url ? "Ouvrir" : "Télécharger" }),
-            h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
-              if (confirm("Supprimer « " + r.name + " » ?")) api("/api/admin", { action: "resource_delete", id: r.id }).then(reload, function (e) { msg.textContent = e.message; });
+      var q = search.value.trim().toLocaleLowerCase("fr"), wanted = view === "charter" ? "Charte graphique" : category;
+      categoryField.hidden = view === "charter";
+      var shown = d.resources.filter(function (r) { return (!wanted || r.category === wanted) && (r.name + " " + r.description).toLocaleLowerCase("fr").indexOf(q) >= 0; });
+      body.replaceChildren.apply(body, shown.map(function (r) {
+        var published = r.status !== "brouillon";
+        return h("tr", {},
+          h("td", { class: "res-name" }, h("strong", { text: r.name }), r.description ? h("small", { text: r.description }) : null),
+          h("td", {}, h("span", { class: "res-pill", text: typeOf(r) })),
+          h("td", { text: weight(r) }),
+          h("td", {}, h("button", { class: "res-pill " + (published ? "on" : ""), type: "button", title: "Changer le statut", text: published ? "Publié" : "Brouillon", onclick: function () {
+            post({ action: "resource_status", id: r.id, status: published ? "brouillon" : "publie" });
+          } })),
+          h("td", { text: new Date(r.added_at * 1000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }).replace(",", "") }),
+          h("td", { class: "res-actions" },
+            h("a", { class: "res-btn", href: fileUrl(r), target: r.url ? "_blank" : null, rel: r.url ? "noopener noreferrer" : null, download: r.url ? null : extension(r), text: r.url ? "↗ Ouvrir" : "⤓ Télécharger" }),
+            h("button", { class: "res-btn icon", type: "button", "aria-label": "Supprimer " + r.name, title: "Supprimer", text: "✕", onclick: function () {
+              if (confirm("Supprimer « " + r.name + " » ?")) post({ action: "resource_delete", id: r.id });
             } })));
       }));
-      if (!shown.length) grid.append(h("p", { class: "staff-empty", text: d.resources.length ? "Aucune ressource ne correspond." : "Ajoute ta première ressource avec le formulaire." }));
-      [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-pressed", String(b.value === kind)); });
+      if (!shown.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "res-empty", text: view === "charter" ? "Ajoute une ressource dans la catégorie Charte graphique." : "Aucune ressource à afficher." })));
+      [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-pressed", String(b.value === view)); });
     }
-    Object.keys(kinds).forEach(function (k) { tabs.append(h("button", { type: "button", value: k, text: kinds[k], onclick: function () { kind = k; draw(); } })); });
+    [["library", "Bibliothèque"], ["charter", "Charte graphique"]].forEach(function (t) {
+      tabs.append(h("button", { type: "button", value: t[0], text: t[1], onclick: function () { view = t[0]; draw(); } }));
+    });
+    filter.addEventListener("change", function () { category = filter.value; draw(); });
     search.addEventListener("input", draw);
-    list.append(tabs, search, grid); draw();
-    return [add, list];
+    var head = h("tr", {});
+    ["Ressource", "Type", "Taille", "Statut", "Ajouté", ""].forEach(function (t) { head.append(h("th", { scope: "col", text: t })); });
+    var root = h("div", { class: "res" },
+      h("header", { class: "res-head" }, h("div", {}, h("small", { text: "Organisation" }), h("h2", { text: "Ressources" }), h("p", { text: "Visuels, documents et charte graphique Ozone Groupe." })), addBtn),
+      form, tabs,
+      h("div", { class: "res-filters" }, categoryField, field("Recherche", search, "grow"), h("button", { class: "res-btn ghost", type: "button", text: "Actualiser", onclick: reload })),
+      msg,
+      h("div", { class: "res-table" }, h("table", {}, h("thead", {}, head), body)));
+    draw();
+    return [root];
   }
 
   var VIEWS = { ressources: ["resources", resources], "vue-ensemble": ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };

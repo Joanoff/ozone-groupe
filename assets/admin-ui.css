@@ -246,10 +246,36 @@ html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-
 .adm-split i { display: block; height: 100%; background: #30a46c; }
 
 /* Ressources */
-.adm-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 14px; margin-top: 16px; }
-.adm-resource { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
-.adm-thumb { display: grid; grid-template: 100% / 100%; place-items: center; height: 130px; border-radius: 8px; background: var(--line); overflow: hidden; font-weight: 700; color: var(--muted); }
-.adm-thumb img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.adm-resource strong { font-size: 14px; }
-.adm-resource small { color: var(--muted); font-size: 12px; }
-.adm-resource .staff-actions { margin-top: auto; }
+.res { --res-accent: #22c55e; }
+.res-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.res-head small, .res th { font: 500 11px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.res-head h2 { margin: 2px 0; font-size: 24px; font-weight: 600; }
+.res-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.res-tabs { display: flex; gap: 2px; margin: 18px 0; border-bottom: 1px solid var(--line); }
+.res-tabs button { padding: 10px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 500 14px var(--font); cursor: pointer; }
+.res-tabs button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--res-accent); }
+.res-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 16px; }
+.res-field { display: grid; gap: 6px; min-width: 160px; font-size: 12px; font-weight: 500; }
+.res-field.grow { flex: 1 1 220px; }
+.dash-page .res .res-field :is(input, select) { width: 100%; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--card); color: var(--text); font: 400 14px var(--font); }
+.dash-page .res .res-field input[type="file"] { padding: 6px 10px; font-size: 12px; }
+.res-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; align-items: end; margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.res-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); color: var(--text); font: 500 12px var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.res-btn:hover { border-color: var(--line-strong); }
+.res-btn.primary { height: 36px; background: var(--text); border-color: var(--text); color: var(--card); }
+.res-btn.ghost { height: 36px; background: none; border-color: transparent; color: var(--muted); }
+.res-btn.icon { width: 30px; padding: 0; color: var(--muted); }
+.res-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.res table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; }
+.res th, .res td { padding: 11px 12px; text-align: left; border-top: 1px solid var(--line); }
+.res th { border-top: 0; }
+.res-name strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.res-name small { display: block; color: var(--muted); font-size: 11px; }
+.res-pill { display: inline-block; padding: 3px 10px; border: 0; border-radius: 999px; background: var(--line); color: var(--text); font: 500 12px/1.5 var(--font); }
+button.res-pill { cursor: pointer; }
+.res-pill.on { background: rgba(34, 197, 94, .14); color: #15803d; }
+html[data-theme="dark"] .res-pill.on { color: #86efac; }
+.res .res-actions { text-align: right; white-space: nowrap; }
+.res-actions .icon { margin-left: 6px; }
+.res .res-empty { padding: 28px; text-align: center; color: var(--muted); }
+.res [hidden] { display: none !important; }

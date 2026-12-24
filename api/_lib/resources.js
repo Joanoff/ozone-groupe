@@ -3,6 +3,7 @@ const { HttpError } = require("./http");
 
 // Vercel limite une requête à 4,5 Mo ; un fichier encodé en base64 grossit d'un tiers.
 const MAX = 3 * 1024 * 1024;
+const CATEGORIES = ["Visuels", "Documents", "Charte graphique", "Liens", "Autre"];
 const IMAGES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 
 let ready = null;
@@ -10,6 +11,13 @@ async function db() {
   const c = await store.db();
   if (!ready) ready = c.execute(`CREATE TABLE IF NOT EXISTS resources (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
     mime TEXT, size INTEGER NOT NULL DEFAULT 0, url TEXT, data TEXT, added_by TEXT, added_at INTEGER NOT NULL)`)
+    .then(async () => {
+      const have = (await c.query("PRAGMA table_info(resources)")).map((x) => x.name);
+      for (const [col, def] of [["description", "''"], ["category", "'Autre'"], ["status", "'publie'"]]) {
+        if (!have.includes(col)) await c.execute(`ALTER TABLE resources ADD COLUMN ${col} TEXT NOT NULL DEFAULT ${def}`)
+          .catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
+      }
+    })
     .catch((e) => { ready = null; throw e; });
   await ready;
   return c;
@@ -17,7 +25,7 @@ async function db() {
 
 async function list() {
   const c = await db();
-  return { resources: await c.query("SELECT id, name, mime, size, url, added_by, added_at FROM resources ORDER BY id DESC LIMIT 200") };
+  return { resources: await c.query("SELECT id, name, description, category, status, mime, size, url, added_by, added_at FROM resources ORDER BY id DESC LIMIT 200") };
 }
 
 async function add(b, s) {
@@ -35,9 +43,17 @@ async function add(b, s) {
     mime = String(b.mime || "application/octet-stream").slice(0, 100);
   }
   const c = await db();
-  await c.execute("INSERT INTO resources (name, mime, size, url, data, added_by, added_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [name, mime, size, url, data, String(s.username || s.userId), Math.floor(Date.now() / 1000)]);
+  await c.execute("INSERT INTO resources (description, category, status, name, mime, size, url, data, added_by, added_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [String(b.description || "").trim().slice(0, 200), CATEGORIES.includes(b.category) ? b.category : "Autre", b.status === "brouillon" ? "brouillon" : "publie", name, mime, size, url, data, String(s.username || s.userId), Math.floor(Date.now() / 1000)]);
   return name;
+}
+
+async function setStatus(id, status) {
+  const c = await db();
+  const [r] = await c.query("SELECT name FROM resources WHERE id = ?", [Number(id)]);
+  if (!r) throw new HttpError(404, "Ressource introuvable");
+  await c.execute("UPDATE resources SET status = ? WHERE id = ?", [status === "brouillon" ? "brouillon" : "publie", Number(id)]);
+  return r.name;
 }
 
 async function file(res, id) {
@@ -62,4 +78,4 @@ async function remove(id) {
   return r.name;
 }
 
-module.exports = { list, add, file, remove };
+module.exports = { list, add, setStatus, file, remove };

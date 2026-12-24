@@ -98,7 +98,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const perms = await admins.permsOf(s.userId);
   const need = (section) => { if (!perms.includes(section)) throw new HttpError(403, "Un fondateur ne t'a pas ouvert cet accès."); };
   const section = b
-    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources" }[b.action]
+    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources" }[b.action]
     : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi", resources: "ressources", resource_file: "ressources" }[q.get("view")];
   if (section) need(section);
 
@@ -179,6 +179,11 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   if (b.action === "resource_delete") {
     const name = await resources.remove(b.id);
     await admins.log(s, null, "Ressource supprimée", { nom: name });
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "resource_status") {
+    const name = await resources.setStatus(b.id, b.status);
+    await admins.log(s, null, "Statut d'une ressource modifié", { nom: name });
     return send(res, 200, { ok: true });
   }
   if (b.action === "mail_reply") {
