@@ -37,3 +37,5 @@
 .sm-sent{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--text) 4%,transparent)}
 .sm-sent small{margin-left:8px;color:var(--muted)}
 .sm-sent p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.staff-mails .sm-icon{display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0}
+.sm-icon svg{position:relative}
