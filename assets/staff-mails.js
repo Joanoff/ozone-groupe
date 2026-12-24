@@ -12,38 +12,72 @@
       ? date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })
       : "Date inconnue";
   }
+  function parseSender(from) {
+    var match = /^\s*"?(.*?)"?\s*<([^>]+)>/.exec(from || "");
+    var address = match ? match[2] : (from || "");
+    return { name: (match && match[1]) || address || "Expéditeur inconnu", address: address };
+  }
+  function shortDate(value) {
+    var date = new Date(value);
+    if (!value || isNaN(date.getTime())) return "";
+    return date.toDateString() === new Date().toDateString()
+      ? date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      : date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  }
+  function clean(body) {
+    return (body || "").replace(/\[image:[^\]]*\]/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function avatar(name) {
+    var node = el("span", "sm-avatar", Array.from(name)[0].toUpperCase());
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  }
   function mount(root) {
     var card = el("section", "dash-card staff-mails");
     var refresh = el("button", "btn btn-ghost btn-sm", "Actualiser");
     refresh.type = "button";
-    var status = el("p", "staff-empty");
+    var status = el("p");
     status.setAttribute("role", "status");
-    var list = el("div", "staff-mails-list");
-    var detail = el("div", "staff-mails-detail");
-    var heading = el("div", "adm-support-heading");
-    heading.append(el("h2", "", "Mails"), refresh);
-    card.append(heading, el("p", "hint", "Boîte de réception"), status, list, detail);
+    var box = el("div", "sm-box");
+    var list = el("div", "sm-list");
+    var detail = el("div", "sm-detail");
+    var head = el("div", "staff-mails-head");
+    var titles = el("div");
+    titles.append(el("h2", "", "Boîte de réception"), status);
+    head.append(titles, refresh);
+    box.append(list, detail);
+    box.hidden = true;
+    card.append(head, box);
     root.replaceChildren(card);
-    function showMessage(message) {
-      detail.replaceChildren(
-        el("h3", "", message.subject || "Sans objet"),
-        el("p", "hint", message.from || "Expéditeur inconnu"),
-        el("p", "hint", dateLabel(message.date)),
-        el("pre", "staff-mails-body", message.body || "Aucun contenu disponible."),
-        replyBox(message)
+    function showMessage(message, row, open) {
+      list.querySelectorAll(".sm-row").forEach(function (r) { r.setAttribute("aria-current", String(r === row)); });
+      var sender = parseSender(message.from);
+      var back = el("button", "btn btn-ghost btn-sm sm-back", "Retour à la liste");
+      back.type = "button";
+      back.addEventListener("click", function () { box.classList.remove("open"); });
+      var who = el("div", "sm-sender");
+      var lines = el("div");
+      lines.append(el("strong", "", sender.name), el("small", "", sender.address + " · " + dateLabel(message.date)));
+      who.append(avatar(sender.name), lines);
+      var noReply = /no[-_.]?reply|ne[-_.]?pas[-_.]?repondre/i.test(sender.address);
+      detail.replaceChildren(back,
+        el("h3", "", message.subject || "Sans objet"), who,
+        el("div", "sm-body", clean(message.body) || "Aucun contenu disponible."),
+        noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message)
       );
+      detail.scrollTop = 0;
+      if (open) box.classList.add("open");
     }
     function replyBox(message) {
-      var box = el("div", "staff-mails-reply");
+      var box = el("div", "sm-reply");
       var input = el("textarea");
       input.rows = 6;
       input.maxLength = 10000;
       input.placeholder = "Votre réponse…";
       input.setAttribute("aria-label", "Votre réponse");
-      input.style.cssText = "width:100%;box-sizing:border-box;padding:10px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;margin:12px 0 8px";
       var button = el("button", "btn btn-primary btn-sm", "Envoyer la réponse");
       button.type = "button";
-      var info = el("p", "hint");
+      var info = el("p", "sm-note");
       info.setAttribute("role", "status");
       button.addEventListener("click", async function () {
         if (!input.value.trim()) { info.textContent = "Écrivez une réponse avant d’envoyer."; return; }
@@ -69,18 +103,25 @@
       return box;
     }
     function render(messages) {
+      box.hidden = !messages.length;
       if (!messages.length) {
-        status.textContent = "Aucun message dans la boîte de réception.";
+        status.textContent = "Aucun message pour le moment.";
         return;
       }
-      status.textContent = messages.length + " message(s) affiché(s).";
-      messages.forEach(function (message) {
-        var row = el("button", "staff-mails-row");
+      status.textContent = messages.length + (messages.length > 1 ? " messages" : " message");
+      messages.forEach(function (message, index) {
+        var sender = parseSender(message.from);
+        var row = el("button", "sm-row");
         row.type = "button";
-        row.append(el("strong", "", message.subject || "Sans objet"),
-          el("span", "hint", (message.from || "Expéditeur inconnu") + " · " + dateLabel(message.date)));
-        row.addEventListener("click", function () { showMessage(message); });
+        var text = el("span");
+        var top = el("span", "sm-top");
+        top.append(el("span", "", sender.name), el("time", "", shortDate(message.date)));
+        text.append(top, el("strong", "", message.subject || "Sans objet"),
+          el("span", "sm-snippet", clean(message.body).slice(0, 90).replace(/\s+/g, " ")));
+        row.append(avatar(sender.name), text);
+        row.addEventListener("click", function () { showMessage(message, row, true); });
         list.append(row);
+        if (!index) showMessage(message, row, false);
       });
     }
     async function load() {
@@ -88,6 +129,8 @@
       status.textContent = "Chargement des messages…";
       list.replaceChildren();
       detail.replaceChildren();
+      box.classList.remove("open");
+      box.hidden = true;
       try {
         var response = await fetch("/api/mails", { credentials: "same-origin", cache: "no-store" });
         if (!response.ok || !(response.headers.get("content-type") || "").includes("application/json")) {

@@ -1,0 +1,31 @@
+.staff-mails-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.staff-mails-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.sm-box{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);height:max(420px,calc(100vh - 240px));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sm-list{overflow-y:auto;border-right:1px solid var(--line)}
+.sm-row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;width:100%;padding:14px;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.sm-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.sm-row[aria-current="true"]{background:color-mix(in srgb,var(--text) 9%,transparent)}
+.sm-row:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.sm-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);font-weight:600;font-size:14px}
+.sm-row span,.sm-row strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-top{display:flex!important;justify-content:space-between;gap:8px;font-size:13px}
+.sm-top time{color:var(--muted);font-size:12px;flex:none}
+.sm-row strong{font-size:14px;font-weight:600;margin:2px 0}
+.sm-snippet{color:var(--muted);font-size:13px}
+.sm-detail{overflow-y:auto;padding:24px;min-width:0}
+.sm-detail h3{margin:0 0 16px;font-size:20px;overflow-wrap:anywhere}
+.sm-sender{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.sm-sender small{display:block;color:var(--muted)}
+.sm-body{max-width:72ch;padding:18px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}
+.sm-reply{border-top:1px solid var(--line);padding-top:16px}
+.sm-reply textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;padding:12px;margin-bottom:10px;font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line-strong);border-radius:10px}
+.sm-note{color:var(--muted);font-size:13px}
+.sm-back{display:none;margin-bottom:16px}
+@media (max-width:760px){
+  .sm-box{display:block;height:auto}
+  .sm-list{border:0}
+  .sm-detail,.sm-box.open .sm-list{display:none}
+  .sm-box.open .sm-detail{display:block;padding:16px}
+  .sm-back{display:inline-flex}
+}
+.sm-box[hidden]{display:none}
