@@ -1,7 +1,8 @@
+const config = require("./config");
 const store = require("./admindb");
 const notifications = require("./notifications");
 
-const founders = () => (process.env.ADMIN_OWNER_IDS || "").split(",").map((x) => x.trim()).filter((x) => /^\d{15,20}$/.test(x));
+const founders = () => config.ADMIN_OWNER_IDS;
 const now = () => Math.floor(Date.now() / 1000);
 
 async function roleOf(userId) {

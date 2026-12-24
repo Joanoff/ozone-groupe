@@ -2,11 +2,12 @@ const base = require("./turso");
 const session = require("./session");
 const access = require("./access");
 const admins = require("./admins");
+const config = require("./config");
 const discord = require("./discord");
 const { HttpError, send } = require("./http");
 
 const TOKEN_ENV = "DEVCENTER_BOT_TOKEN";
-const botId = () => (process.env.DEVCENTER_BOT_ID || "1584149702289661982").trim();
+const botId = () => config.DEVCENTER_BOT_ID;
 
 function database() {
   try {

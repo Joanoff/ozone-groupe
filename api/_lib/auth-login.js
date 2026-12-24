@@ -1,8 +1,9 @@
+const config = require("./config");
 const crypto = require("crypto");
 const { origin, cookie } = require("./http");
 
 module.exports = (req, res) => {
-  const clientId = (process.env.DISCORD_CLIENT_ID || "").trim();
+  const clientId = config.DISCORD_CLIENT_ID;
   if (!clientId) { res.statusCode = 500; return res.end("DISCORD_CLIENT_ID manquant"); }
   const state = crypto.randomBytes(16).toString("hex");
   const params = new URLSearchParams({

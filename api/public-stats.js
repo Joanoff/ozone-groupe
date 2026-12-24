@@ -1,3 +1,4 @@
+const config = require("./_lib/config");
 const discord = require("./_lib/discord");
 const db = require("./_lib/turso");
 const stats = require("./_lib/stats");
@@ -40,7 +41,7 @@ async function usageTotals() {
 
 let team = { at: 0, data: null };
 async function teamProfiles() {
-  const ids = (process.env.DEVELOPER_IDS || "").split(",").map((x) => x.trim()).filter((x) => /^\d{15,25}$/.test(x)).slice(0, 12);
+  const ids = config.DEVELOPER_IDS;
   const token = (process.env.DISCORD_BOT_TOKEN || "").trim();
   if (!ids.length || !token) return null;
   if (team.data && Date.now() - team.at < 60 * 60 * 1000) return team.data;

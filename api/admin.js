@@ -108,7 +108,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
     const uid = String(b.user_id || "").trim();
     if (!SNOW.test(uid)) throw new HttpError(400, "ID Discord invalide");
-    if (admins.founders().includes(uid)) throw new HttpError(409, "Un fondateur ne se gère que depuis Vercel.");
+    if (admins.founders().includes(uid)) throw new HttpError(409, "Un fondateur ne se gère que dans api/_lib/config.js.");
     const db = await store.db();
     if (b.action === "admin_add") {
       let username = null;
