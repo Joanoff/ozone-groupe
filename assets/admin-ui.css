@@ -229,3 +229,18 @@ html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-
 .adm-plot button:hover { background: var(--line); }
 .adm-dates { display: flex; justify-content: space-between; margin: 8px 0 0 38px; }
 .adm-kpis + .dash-card + .adm-cols { margin-top: 16px; }
+.adm-cols.even { align-items: stretch; }
+.adm-cols.even > .dash-card { display: flex; flex-direction: column; }
+.adm-grid2 { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.adm-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); }
+.adm-stat.wide { grid-column: 1 / -1; gap: 10px; }
+.adm-stat span { font-size: 13px; font-weight: 600; }
+.adm-stat strong { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.adm-stat small { color: var(--muted); font-size: 12px; }
+.adm-stat .adm-avg { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
+.adm-spark { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin-top: auto; }
+.adm-spark i { flex: 1; border-radius: 3px; background: var(--text); opacity: .55; }
+.adm-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.adm-split { height: 8px; border-radius: 4px; overflow: hidden; background: #e5484d; }
+.adm-split.empty { background: var(--line); }
+.adm-split i { display: block; height: 100%; background: #30a46c; }

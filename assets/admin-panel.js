@@ -100,23 +100,36 @@
   }
 
   function sumOf(days, key) { return Math.round(days.reduce(function (a, x) { return a + x[key]; }, 0) * 10) / 10; }
+  function spark(week, key) {
+    var max = Math.max.apply(null, week.map(function (x) { return x[key]; }).concat(1));
+    var box = h("div", { class: "adm-spark", "aria-hidden": "true" });
+    week.forEach(function (x) { var i = h("i", {}); i.style.height = Math.max(6, x[key] / max * 100) + "%"; box.append(i); });
+    return box;
+  }
   function community(days) {
-    var week = days.slice(7), net = sumOf(week, "joins") - sumOf(week, "leaves");
-    var c = card("Communauté sur 7 jours"), box = h("div", { class: "adm-tiles" });
-    [["Messages", num(sumOf(week, "messages"))], ["Arrivées", num(sumOf(week, "joins"))], ["Départs", num(sumOf(week, "leaves"))],
-      ["Solde de membres", (net > 0 ? "+" : "") + num(net)], ["Heures en vocal", num(sumOf(week, "voice"))]].forEach(function (i) { box.append(tile(i[0], i[1])); });
+    var week = days.slice(7), joins = sumOf(week, "joins"), leaves = sumOf(week, "leaves"), net = joins - leaves;
+    var c = card("Communauté sur 7 jours"), box = h("div", { class: "adm-grid2" });
+    [["Messages", "messages"], ["Heures en vocal", "voice"]].forEach(function (m) {
+      box.append(h("div", { class: "adm-stat" }, h("span", { text: m[0] }), h("strong", { text: num(sumOf(week, m[1])) }), spark(week, m[1])));
+    });
+    var part = h("i", {}); part.style.width = (joins + leaves ? joins / (joins + leaves) * 100 : 0) + "%";
+    box.append(h("div", { class: "adm-stat wide" },
+      h("div", { class: "adm-line" }, h("span", { text: "Solde de membres" }), h("strong", { text: (net > 0 ? "+" : "") + num(net) })),
+      h("div", { class: "adm-split" + (joins + leaves ? "" : " empty"), "aria-hidden": "true" }, part),
+      h("div", { class: "adm-line" }, h("small", { text: num(joins) + " arrivées" }), h("small", { text: num(leaves) + " départs" }))));
     c.append(box);
     return c;
   }
   function records(days) {
-    var c = card("Records sur 14 jours");
+    var c = card("Records sur 14 jours"), box = h("div", { class: "adm-grid2" });
     [["commands", "Commandes"], ["tracks", "Titres joués"], ["messages", "Messages"], ["voice", "Heures en vocal"]].forEach(function (m) {
       var best = days.reduce(function (a, x) { return x[m[0]] > a[m[0]] ? x : a; });
-      var date = new Date(best.day + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-      c.append(h("div", { class: "adm-row" },
-        h("div", { class: "grow" }, h("strong", { text: m[1] }), h("small", { text: "Moyenne : " + num(Math.round(sumOf(days, m[0]) / days.length * 10) / 10) + " par jour" })),
-        h("div", { class: "adm-bot-n" }, h("strong", { text: num(best[m[0]]) }), h("small", { text: best[m[0]] ? date : "Aucune activité" }))));
+      var date = new Date(best.day + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+      box.append(h("div", { class: "adm-stat" }, h("span", { text: m[1] }), h("strong", { text: num(best[m[0]]) }),
+        h("small", { text: best[m[0]] ? "Record le " + date : "Aucune activité" }),
+        h("small", { class: "adm-avg", text: "Moyenne : " + num(Math.round(sumOf(days, m[0]) / days.length * 10) / 10) + " par jour" })));
     });
+    c.append(box);
     return c;
   }
 
@@ -128,7 +141,7 @@
     }
     var activity = d.days ? chartCard(d.days) : card("Activité");
     if (!d.days) activity.append(h("p", { class: "staff-empty", text: "Statistiques indisponibles. Réessaie dans quelques minutes." }));
-    return d.days ? [kpis(items), activity, h("div", { class: "adm-cols" }, community(d.days), records(d.days))] : [kpis(items), activity];
+    return d.days ? [kpis(items), activity, h("div", { class: "adm-cols even" }, community(d.days), records(d.days))] : [kpis(items), activity];
   }
 
   function ticketForm(t, reload) {
