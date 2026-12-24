@@ -27,10 +27,29 @@
   function clean(body) {
     return (body || "").replace(/\[image:[^\]]*\]/g, "").replace(/\n{3,}/g, "\n\n").trim();
   }
-  function avatar(name) {
+  // L'initiale reste affichée tant qu'aucune image n'a pu être chargée.
+  function avatar(name, urls) {
     var node = el("span", "sm-avatar", Array.from(name)[0].toUpperCase());
     node.setAttribute("aria-hidden", "true");
+    var queue = (urls || []).slice();
+    (function next() {
+      if (!queue.length) return;
+      var img = new Image();
+      img.alt = "";
+      img.referrerPolicy = "no-referrer";
+      img.onload = function () { node.replaceChildren(img); };
+      img.onerror = next;
+      img.src = queue.shift();
+    })();
     return node;
+  }
+  function bubble(reply) {
+    var item = el("div", "sm-sent");
+    var lines = el("div");
+    lines.append(el("strong", "", "Ozone Groupe"), el("small", "", dateLabel(reply.date)),
+      el("p", "", reply.text));
+    item.append(avatar("Ozone Groupe", ["/assets/favicon.png"]), lines);
+    return item;
   }
   // Le mail reste dans un cadre isolé : aucun script, aucun formulaire.
   // Ne jamais ajouter allow-scripts au sandbox.
@@ -88,17 +107,19 @@
       var who = el("div", "sm-sender");
       var lines = el("div");
       lines.append(el("strong", "", sender.name), el("small", "", sender.address + " · " + dateLabel(message.date)));
-      who.append(avatar(sender.name), lines);
+      who.append(avatar(sender.name, message.avatars), lines);
+      var thread = el("div", "sm-thread");
+      (message.replies || []).forEach(function (r) { thread.append(bubble(r)); });
       var noReply = /no[-_.]?reply|ne[-_.]?pas[-_.]?repondre/i.test(sender.address);
       detail.replaceChildren(back,
         el("h3", "", message.subject || "Sans objet"), who, deleteButton(message),
-        mailView(message),
-        noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message)
+        mailView(message), thread,
+        noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message, thread)
       );
       detail.scrollTop = 0;
       if (open) box.classList.add("open");
     }
-    function replyBox(message) {
+    function replyBox(message, thread) {
       var box = el("div", "sm-reply");
       var input = el("textarea");
       input.rows = 6;
@@ -122,6 +143,9 @@
           var data = await response.json().catch(function () { return {}; });
           if (!response.ok) throw new Error(data.error || "L’envoi a échoué.");
           info.textContent = "Réponse envoyée à " + data.to + ".";
+          var sent = { date: new Date().toISOString(), text: input.value.trim() };
+          message.replies = (message.replies || []).concat(sent);
+          thread.append(bubble(sent));
           input.value = "";
         } catch (error) {
           info.textContent = error.message;
@@ -172,7 +196,7 @@
         top.append(el("span", "", sender.name), el("time", "", shortDate(message.date)));
         text.append(top, el("strong", "", message.subject || "Sans objet"),
           el("span", "sm-snippet", clean(message.body).slice(0, 90).replace(/\s+/g, " ")));
-        row.append(avatar(sender.name), text);
+        row.append(avatar(sender.name, message.avatars), text);
         row.addEventListener("click", function () { showMessage(message, row, true); });
         list.append(row);
         if (!index) showMessage(message, row, false);

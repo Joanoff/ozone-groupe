@@ -1,4 +1,5 @@
 // Boîte de réception Gmail : lecture en IMAP, réponses en SMTP.
+const { createHash } = require("crypto");
 const { ImapFlow } = require("imapflow");
 const { simpleParser } = require("mailparser");
 const nodemailer = require("nodemailer");
@@ -31,6 +32,40 @@ async function withInbox(fn, readOnly = true) {
   }
 }
 
+const FREE_MAIL = /^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|icloud|me|orange|wanadoo|free|sfr|laposte|proton|protonmail)\./;
+
+// Images publiques possibles : Gravatar de la personne, sinon icône du site de l'entreprise.
+function avatars(address) {
+  const email = String(address || "").trim().toLowerCase();
+  const domain = email.split("@")[1];
+  if (!domain) return [];
+  const list = [`https://gravatar.com/avatar/${createHash("sha256").update(email).digest("hex")}?s=72&d=404`];
+  if (!FREE_MAIL.test(domain)) list.push(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`);
+  return list;
+}
+
+// Retire le message cité sous les réponses écrites depuis Gmail.
+const unquote = (text) => String(text || "").split(/^(?:Le .+a écrit\s*:|On .+wrote:)\s*$/m)[0]
+  .replace(/^>.*$/gm, "").trim().slice(0, 10000);
+
+// Réponses envoyées, rangées par identifiant du mail auquel elles répondent.
+async function sentReplies(client) {
+  const found = new Map();
+  const folder = (await client.list()).find((b) => b.specialUse === "\\Sent");
+  if (!folder) return found;
+  const box = await client.mailboxOpen(folder.path, { readOnly: true });
+  if (!box.exists) return found;
+  const raw = [];
+  for await (const m of client.fetch(`${Math.max(1, box.exists - 49)}:*`, { source: { maxLength: 60000 } })) raw.push(m.source);
+  for (const source of raw) {
+    const m = await simpleParser(source, { maxHtmlLengthToParse: 100000 });
+    if (!m.inReplyTo) continue;
+    if (!found.has(m.inReplyTo)) found.set(m.inReplyTo, []);
+    found.get(m.inReplyTo).push({ date: m.date ? m.date.toISOString() : null, text: unquote(m.text) });
+  }
+  return found;
+}
+
 function inbox() {
   return withInbox(async (client, box) => {
     const raw = [];
@@ -39,10 +74,13 @@ function inbox() {
       // maxLength évite de télécharger les grosses pièces jointes.
       for await (const m of client.fetch(range, { uid: true, source: { maxLength: 200000 } })) raw.push(m);
     }
-    return Promise.all(raw.reverse().map(async ({ uid, source }) => {
+    const messages = await Promise.all(raw.reverse().map(async ({ uid, source }) => {
       const m = await simpleParser(source, { maxHtmlLengthToParse: 100000 });
+      const sender = m.from && m.from.value && m.from.value[0];
       return {
         uid,
+        id: m.messageId || "",
+        avatars: avatars(sender && sender.address),
         subject: m.subject || "",
         from: (m.from && m.from.text) || "",
         date: m.date ? m.date.toISOString() : null,
@@ -51,6 +89,9 @@ function inbox() {
         html: m.html ? m.html.slice(0, 120000) : "",
       };
     }));
+    // Si le dossier des envois pose problème, la boîte de réception reste affichée.
+    const replies = await sentReplies(client).catch((e) => { console.error("[mails]", e.message); return new Map(); });
+    return messages.map(({ id, ...m }) => ({ ...m, replies: (id && replies.get(id)) || [] }));
   });
 }
 
