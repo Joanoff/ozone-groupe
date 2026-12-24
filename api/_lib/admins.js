@@ -17,8 +17,13 @@ const SECTIONS = ["ressources", "vue-ensemble", "statistiques", "suivi", "assist
 // Accès d'un admin sans réglage enregistré.
 const DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
 
+// "mails" = voir et modifier, "mails:voir" = lecture seule.
+const canEdit = (perms, section) => perms.includes(section);
+const canView = (perms, section) => perms.includes(section) || perms.includes(`${section}:voir`);
+const clean = (perms) => SECTIONS.map((s) => (canEdit(perms, s) ? s : canView(perms, s) ? `${s}:voir` : null)).filter(Boolean);
+
 function parsePerms(text) {
-  try { return JSON.parse(text).map((s) => (s === "apercu" ? "vue-ensemble" : s)).filter((s) => SECTIONS.includes(s)); } catch { return []; }
+  try { return clean(JSON.parse(text).map((s) => (s === "apercu" ? "vue-ensemble" : s))); } catch { return []; }
 }
 
 async function permsOf(userId) {
@@ -39,10 +44,10 @@ async function accessList(userIds) {
 
 async function setPerms(userId, perms) {
   const db = await store.db();
-  const clean = SECTIONS.filter((s) => perms.includes(s));
+  const saved = clean(perms);
   await db.execute("INSERT INTO admin_access (user_id, perms) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET perms = excluded.perms",
-    [String(userId), JSON.stringify(clean)]);
-  return clean;
+    [String(userId), JSON.stringify(saved)]);
+  return saved;
 }
 
 async function assistanceAllowed(guildId) {
@@ -68,4 +73,4 @@ async function log(actor, guildId, action, detail) {
     await notifications.assistance(actor, guildId, action).catch((e) => console.error("[notif]", e.message));
 }
 
-module.exports = { founders, roleOf, permsOf, accessList, setPerms, assistanceAllowed, setAssistance, log };
+module.exports = { canView, canEdit, founders, roleOf, permsOf, accessList, setPerms, assistanceAllowed, setAssistance, log };

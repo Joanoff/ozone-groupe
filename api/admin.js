@@ -28,7 +28,7 @@ async function botGuilds() {
 }
 
 async function home(s, role, perms) {
-  const can = (section) => perms.includes(section);
+  const can = (section) => admins.canView(perms, section);
   const db = await store.db();
   const [list, logs, fiches, annonces] = await Promise.all([
     db.query("SELECT user_id, username, added_at FROM admins ORDER BY added_at"),
@@ -96,11 +96,14 @@ module.exports = route(["GET", "POST"], async (req, res) => {
 
   // Contrôle côté serveur : masquer un onglet ne suffit pas.
   const perms = await admins.permsOf(s.userId);
-  const need = (section) => { if (!perms.includes(section)) throw new HttpError(403, "Un fondateur ne t'a pas ouvert cet accès."); };
+  // Une action demande le droit de modifier, une consultation celui de voir.
   const section = b
-    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources" }[b.action]
-    : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi", resources: "ressources", resource_file: "ressources" }[q.get("view")];
-  if (section) need(section);
+    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources", mail_template_save: "ressources" }[b.action]
+    : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi", resources: "ressources", resource_file: "ressources", mail_template: "ressources" }[q.get("view")];
+  if (section && !(b ? admins.canEdit : admins.canView)(perms, section)) {
+    throw new HttpError(403, b && admins.canView(perms, section) ? "Tu as accès à cette rubrique en lecture seule." : "Un fondateur ne t'a pas ouvert cet accès.");
+  }
+  const editable = (name) => ({ canEdit: admins.canEdit(perms, name) });
 
   if (b && b.action === "access_save") {
     if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
@@ -116,10 +119,11 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     const view = q.get("view");
     if (view === "overview") return send(res, 200, await panel.overview(perms));
     if (view === "statistics") return send(res, 200, await panel.statistics());
-    if (view === "tickets") return send(res, 200, await panel.tickets());
-    if (view === "resources") return send(res, 200, await resources.list());
+    if (view === "tickets") return send(res, 200, { ...(await panel.tickets()), ...editable("suivi") });
+    if (view === "resources") return send(res, 200, { ...(await resources.list()), ...editable("ressources") });
+    if (view === "mail_template") return send(res, 200, { ...(await mails.getTemplate()), ...editable("ressources") });
     if (view === "resource_file") return resources.file(res, q.get("id"));
-    if (view === "mails") return send(res, 200, { messages: await mails.inbox() });
+    if (view === "mails") return send(res, 200, { messages: await mails.inbox(), ...editable("mails") });
     if (view === "bots") {
       if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
       return send(res, 200, await bots.status(q.get("bot"), Number(q.get("after"))));
@@ -184,6 +188,11 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   if (b.action === "resource_status") {
     const name = await resources.setStatus(b.id, b.status);
     await admins.log(s, null, "Statut d'une ressource modifié", { nom: name });
+    return send(res, 200, { ok: true });
+  }
+  if (b.action === "mail_template_save") {
+    await mails.saveTemplate(b.html);
+    await admins.log(s, null, b.html === null ? "Modèle de mail réinitialisé" : "Modèle de mail modifié");
     return send(res, 200, { ok: true });
   }
   if (b.action === "mail_reply") {

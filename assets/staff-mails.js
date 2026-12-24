@@ -99,6 +99,7 @@
     return button;
   }
   function mount(root) {
+    var canEdit = false;
     var card = el("section", "dash-card staff-mails");
     var refresh = iconButton("refresh", "Actualiser", "sm-icon sm-refresh");
     var status = el("p");
@@ -127,9 +128,10 @@
       (message.replies || []).forEach(function (r) { thread.append(bubble(r)); });
       var noReply = /no[-_.]?reply|ne[-_.]?pas[-_.]?repondre/i.test(sender.address);
       detail.replaceChildren(back,
-        el("h3", "", message.subject || "Sans objet"), who, deleteButton(message),
+        el("h3", "", message.subject || "Sans objet"), who, canEdit ? deleteButton(message) : "",
         mailView(message), thread,
-        noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message, thread)
+        !canEdit ? el("p", "sm-note", "Lecture seule : tu ne peux pas répondre ni supprimer.")
+          : noReply ? el("p", "sm-note", "Cette adresse n’accepte pas les réponses.") : replyBox(message, thread)
       );
       detail.scrollTop = 0;
       if (open) box.classList.add("open");
@@ -274,6 +276,7 @@
         }
         var data = await response.json();
         if (!Array.isArray(data.messages)) throw new Error("Format inattendu");
+        canEdit = data.canEdit === true;
         render(data.messages);
       } catch (error) {
         status.textContent = "Messagerie indisponible. " + error.message;

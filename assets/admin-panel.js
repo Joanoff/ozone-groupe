@@ -171,6 +171,16 @@
   }
 
   function followUp(d, reload) {
+    if (!d.canEdit) {
+      var read = card("Demandes");
+      d.tickets.forEach(function (t) {
+        read.append(h("details", { class: "adm-ticket" },
+          h("summary", {}, h("strong", { text: t.title }), h("span", { class: "staff-tag", text: STATUS[t.status] }), h("small", { text: t.assignee || "Non attribuée" })),
+          h("p", { class: "hint", text: (t.guild_id ? "Serveur " + t.guild_id + ". " : "") + (t.note || "Aucune note.") })));
+      });
+      if (!d.tickets.length) read.append(h("p", { class: "staff-empty", text: "Aucune demande pour le moment." }));
+      return [read];
+    }
     var add = card("Nouvelle demande"); add.append(ticketForm({}, reload));
     var list = card("Demandes");
     d.tickets.forEach(function (t) {
@@ -190,6 +200,59 @@
   function options(select, list) { list.forEach(function (o) { select.append(h("option", { value: o[0], text: o[1] })); }); return select; }
   function same() { return CATEGORIES.map(function (c) { return [c, c]; }); }
   function field(label, el, cls) { return h("label", { class: "res-field " + (cls || "") }, h("span", { text: label }), el); }
+
+  var mailEditor = null;
+  function templateEditor() {
+    var root = h("section", { class: "dash-card adm-mailtpl" }, h("p", { class: "hint", text: "Chargement du modèle de mail…" }));
+    var SAMPLE = "Bonjour,<br><br>Merci pour ton message, nous revenons vers toi très vite.<br><br>À bientôt";
+    api("/api/admin?view=mail_template").then(function (d) {
+      var saved = d.html;
+      var code = h("textarea", { class: "adm-code", spellcheck: "false", maxlength: 50000, "aria-label": "Code HTML du mail de réponse" });
+      var frame = h("iframe", { class: "adm-mailframe", sandbox: "", title: "Aperçu du mail de réponse" });
+      var status = h("p", { class: "adm-access-status", role: "status" });
+      var save = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enregistrer", onclick: function () { send(code.value); } });
+      var undo = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Annuler les changements", onclick: function () { code.value = saved; paint(); } });
+      var reset = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modèle d’origine", onclick: function () {
+        if (confirm("Remplacer ton HTML par le modèle d’origine ?")) send(null);
+      } });
+      var custom = d.custom;
+      code.value = saved;
+      if (!d.canEdit) code.readOnly = true;
+      function buttons(busy) {
+        var changed = code.value !== saved.replace(/\r\n?/g, "\n");
+        save.disabled = undo.disabled = busy || !changed;
+        reset.disabled = busy || (!custom && !changed);
+        return changed;
+      }
+      function paint() {
+        frame.srcdoc = code.value.split("{{site}}").join(d.site).split("{{message}}").join(SAMPLE);
+        var changed = buttons(false);
+        status.textContent = changed ? "Changements non enregistrés." : "";
+      }
+      function send(html) {
+        buttons(true); status.textContent = "Enregistrement…";
+        api("/api/admin", { action: "mail_template_save", html: html }).then(function () {
+          saved = html === null ? d.original : html;
+          custom = html !== null;
+          if (html === null) code.value = saved;
+          paint();
+          status.textContent = "Enregistré. Les prochaines réponses utiliseront ce modèle.";
+        }, function (e) { buttons(false); status.textContent = e.message; });
+      }
+      code.addEventListener("input", paint);
+      root.replaceChildren(
+        h("h2", { text: "Mail de réponse" }),
+        h("p", { class: "hint", text: "Le HTML des réponses envoyées depuis la page Mails. {{message}} est remplacé par ta réponse, {{site}} par l’adresse du site." }),
+        h("div", { class: "adm-mailtpl-grid" }, code, frame),
+        d.canEdit ? h("div", { class: "staff-actions" }, save, undo, reset) : h("p", { class: "hint", text: "Lecture seule." }),
+        status);
+      paint();
+    }, function (e) {
+      mailEditor = null;
+      root.replaceChildren(h("p", { class: "staff-empty", text: e.message }));
+    });
+    return root;
+  }
 
   function resources(d, reload) {
     var msg = h("p", { class: "adm-access-status", role: "status" });
@@ -244,6 +307,7 @@
     var search = h("input", { type: "search", placeholder: "Titre, tag…" });
     var categoryField = field("Catégorie", filter);
     var body = h("tbody", {});
+    var editorSlot = h("div", {});
     function extension(r) {
       var ext = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif", "application/pdf": ".pdf", "application/zip": ".zip" }[r.mime] || "";
       return r.name.toLowerCase().slice(-ext.length) === ext ? r.name : r.name + ext;
@@ -251,6 +315,9 @@
     function draw() {
       var q = search.value.trim().toLocaleLowerCase("fr"), wanted = view === "charter" ? "Charte graphique" : category;
       categoryField.hidden = view === "charter";
+      editorSlot.hidden = view !== "charter";
+      // Chargé une seule fois : un texte non enregistré survit à l'actualisation.
+      if (view === "charter") editorSlot.replaceChildren(mailEditor || (mailEditor = templateEditor()));
       var shown = d.resources.filter(function (r) { return (!wanted || r.category === wanted) && (r.name + " " + r.description).toLocaleLowerCase("fr").indexOf(q) >= 0; });
       body.replaceChildren.apply(body, shown.map(function (r) {
         var published = r.status !== "brouillon";
@@ -258,17 +325,17 @@
           h("td", { class: "res-name" }, h("strong", { text: r.name }), r.description ? h("small", { text: r.description }) : null),
           h("td", {}, h("span", { class: "res-pill", text: typeOf(r) })),
           h("td", { text: weight(r) }),
-          h("td", {}, h("button", { class: "res-pill " + (published ? "on" : ""), type: "button", title: "Changer le statut", text: published ? "Publié" : "Brouillon", onclick: function () {
+          h("td", {}, h(d.canEdit ? "button" : "span", { class: "res-pill " + (published ? "on" : ""), type: d.canEdit ? "button" : null, title: d.canEdit ? "Changer le statut" : null, text: published ? "Publié" : "Brouillon", onclick: !d.canEdit ? null : function () {
             post({ action: "resource_status", id: r.id, status: published ? "brouillon" : "publie" });
           } })),
           h("td", { text: new Date(r.added_at * 1000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }).replace(",", "") }),
           h("td", { class: "res-actions" },
             h("a", { class: "res-btn", href: fileUrl(r), target: r.url ? "_blank" : null, rel: r.url ? "noopener noreferrer" : null, download: r.url ? null : extension(r), text: r.url ? "↗ Ouvrir" : "⤓ Télécharger" }),
-            h("button", { class: "res-btn icon", type: "button", "aria-label": "Supprimer " + r.name, title: "Supprimer", text: "✕", onclick: function () {
+            !d.canEdit ? null : h("button", { class: "res-btn icon", type: "button", "aria-label": "Supprimer " + r.name, title: "Supprimer", text: "✕", onclick: function () {
               if (confirm("Supprimer « " + r.name + " » ?")) post({ action: "resource_delete", id: r.id });
             } })));
       }));
-      if (!shown.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "res-empty", text: view === "charter" ? "Ajoute une ressource dans la catégorie Charte graphique." : "Aucune ressource à afficher." })));
+      if (!shown.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "res-empty", text: view === "charter" && d.canEdit ? "Ajoute une ressource dans la catégorie Charte graphique." : "Aucune ressource à afficher." })));
       [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-pressed", String(b.value === view)); });
     }
     [["library", "Bibliothèque"], ["charter", "Charte graphique"]].forEach(function (t) {
@@ -279,11 +346,12 @@
     var head = h("tr", {});
     ["Ressource", "Type", "Taille", "Statut", "Ajouté", ""].forEach(function (t) { head.append(h("th", { scope: "col", text: t })); });
     var root = h("div", { class: "res" },
-      h("header", { class: "res-head" }, h("div", {}, h("small", { text: "Organisation" }), h("h2", { text: "Ressources" }), h("p", { text: "Visuels, documents et charte graphique Ozone Groupe." })), addBtn),
+      h("header", { class: "res-head" }, h("div", {}, h("small", { text: "Organisation" }), h("h2", { text: "Ressources" }), h("p", { text: "Visuels, documents et charte graphique Ozone Groupe." })), d.canEdit ? addBtn : null),
       modal, tabs,
       h("div", { class: "res-filters" }, categoryField, field("Recherche", search, "grow"), h("button", { class: "res-btn ghost", type: "button", text: "Actualiser", onclick: reload })),
       msg,
-      h("div", { class: "res-table" }, h("table", {}, h("thead", {}, head), body)));
+      h("div", { class: "res-table" }, h("table", {}, h("thead", {}, head), body)),
+      editorSlot);
     draw();
     return [root];
   }

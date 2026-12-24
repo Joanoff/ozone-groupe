@@ -1,5 +1,6 @@
 const store = require("./admindb");
 const main = require("./turso");
+const admins = require("./admins");
 const stats = require("./stats");
 const discord = require("./discord");
 const { HttpError } = require("./http");
@@ -47,8 +48,8 @@ async function overview(perms) {
   const c = await db();
   return {
     bots: await servers(),
-    tickets: perms.includes("suivi") ? await c.query("SELECT status, COUNT(*) AS n FROM support_tickets GROUP BY status") : null,
-    logs: perms.includes("journal") ? await c.query("SELECT at, actor_name, action FROM admin_logs ORDER BY id DESC LIMIT 5") : null,
+    tickets: admins.canView(perms, "suivi") ? await c.query("SELECT status, COUNT(*) AS n FROM support_tickets GROUP BY status") : null,
+    logs: admins.canView(perms, "journal") ? await c.query("SELECT at, actor_name, action FROM admin_logs ORDER BY id DESC LIMIT 5") : null,
   };
 }
 

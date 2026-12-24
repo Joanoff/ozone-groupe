@@ -193,6 +193,18 @@
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #333333; }
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #9f9f9f; }
 
+.adm-access-item { flex-wrap: wrap; cursor: default; }
+.adm-access-item .grow { flex: 1 1 140px; }
+.adm-access-item .adm-seg { flex: none; margin: 0; }
+.adm-access-item .adm-seg button { padding: 5px 10px; font-size: 12px; }
+
+/* Modèle du mail de réponse */
+.adm-mailtpl { margin-top: 16px; }
+.adm-mailtpl[hidden] { display: none; }
+.adm-mailtpl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
+.dash-page .staff-panel .adm-mailtpl textarea.adm-code { height: 520px; resize: vertical; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; }
+.adm-mailframe { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+
 /* Suivi */
 .adm-ticket { border-top: 1px solid var(--line); padding: 14px 0; }
 .adm-ticket summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }

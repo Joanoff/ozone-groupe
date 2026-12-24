@@ -86,7 +86,8 @@
     return b;
   }
 
-  var allowed = null, mailsMounted = false;
+  var allowed = null, mailsMounted = false, granted = [], readTag;
+  function canEdit(k) { return granted.indexOf(k) >= 0; }
   function show() {
     var tab = location.pathname.split("/")[2];
     var open = allowed || Object.keys(TITLES);
@@ -99,6 +100,7 @@
       panels[k].hidden = k !== tab || (allowed !== null && allowed.indexOf(k) < 0);
     });
     title.textContent = TITLES[tab];
+    readTag.hidden = granted.indexOf(tab + ":voir") < 0;
     if (allowed && allowed.indexOf(tab) >= 0) window.OzonePanel.show(tab, panels[tab]);
     setNav(false);
     if (window.OzoneBots) window.OzoneBots.route();
@@ -193,10 +195,11 @@
     side.appendChild(resize);
     burger = h("button", { class: "dash-burger", type: "button", "aria-label": "Ouvrir le menu", "aria-controls": "staffSide", "aria-expanded": "false", onclick: function () { setNav(true); } }, icon("menu"));
     title = h("h2", { class: "dash-top-title" });
+    readTag = h("span", { class: "staff-tag", text: "Lecture seule", hidden: true });
     var top = h("header", { class: "dash-top" }, burger,
       h("button", { class: "dash-toggle top", type: "button", "aria-label": "Réduire ou ouvrir le menu", onclick: collapse }, icon("panel")),
       h("div", { class: "dash-top-t" }, title),
-      h("div", { class: "dash-top-r" }, roleTag, themeButton()));
+      h("div", { class: "dash-top-r" }, readTag, roleTag, themeButton()));
     var collapsed = false;
     try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) {   }
     shell = h("div", { class: "dash-shell" + (collapsed ? " collapsed" : "") }, side,
@@ -233,7 +236,7 @@
                 h("span", { class: "adm-support-avatar", "aria-hidden": "true", text: (g.name || "?").charAt(0).toUpperCase() }),
                 h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: "ID " + g.id }))),
               h("div", { class: "adm-support-bots" }, ...bots.map(function (bot) { return h("span", { class: "staff-tag", text: bot }); })),
-              g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
+              g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: canEdit("assistance") ? "Ouvrir la configuration" : "Voir la configuration" })
                 : h("span", { class: "staff-tag off", text: "Assistance refusée par le propriétaire" }));
           }));
         }, function (e) {
@@ -285,8 +288,8 @@
         p.logo ? h("img", { class: "staff-logo", src: p.logo, alt: "", referrerpolicy: "no-referrer" }) : h("span", { class: "staff-logo", text: p.name.charAt(0).toUpperCase() }),
         h("div", { class: "grow" }, h("strong", { text: p.name }), h("small", { text: TYPES[p.type] })),
         p.visible ? null : h("span", { class: "staff-tag", text: "Masqué" }),
-        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modifier", onclick: function () { edit(p); } }),
-        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
+        !canEdit("partenariats") ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modifier", onclick: function () { edit(p); } }),
+        !canEdit("partenariats") ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
           if (confirm("Supprimer « " + p.name + " » ?")) act({ action: "partner_delete", id: p.id }, "Fiche supprimée");
         } }));
     });
@@ -323,13 +326,13 @@
       previewCard, previewToggle);
     var formCard = h("section", { class: "dash-card adm-editor" }, title,
       h("div", { class: "adm-editor-layout" }, form, preview));
-    var listCard = card("Fiches partenaires", "Gère les fiches visibles sur la page publique.");
+    var listCard = card("Fiches partenaires", "Les fiches de la page publique.");
     listCard.classList.add("adm-list-card");
     if (!rows.length) listCard.append(h("p", { class: "staff-empty", text: "Aucune fiche pour le moment." }));
     listCard.append.apply(listCard, rows);
     listCard.append(h("p", { class: "staff-foot" }, h("a", { href: "/partenaires", text: "Voir la page publique" })));
     renderPreview();
-    return [formCard, listCard];
+    return canEdit("partenariats") ? [formCard, listCard] : [listCard];
   }
 
   function teamCard(d) {
@@ -416,20 +419,21 @@
     } },
       h("div", { class: "adm-form" }, field("Titre", title), field("Message", message), field("Lien (facultatif)", url)),
       h("div", { class: "staff-actions" }, h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Envoyer" })));
-    var sent = card("Annonces envoyées", "Supprimer une annonce la retire de la cloche de tout le monde.");
+    var sent = card("Annonces envoyées", canEdit("annonces") ? "Supprimer une annonce la retire de la cloche de tout le monde." : "");
     list.forEach(function (n) {
       sent.append(h("div", { class: "adm-row" },
         h("div", { class: "grow" }, h("strong", { text: n.title }), h("small", { text: when(n.at) })),
-        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
+        !canEdit("annonces") ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
           if (confirm("Supprimer « " + n.title + " » ?")) act({ action: "announce_delete", id: n.id }, "Annonce supprimée");
         } })));
     });
     if (!list.length) sent.append(h("p", { class: "staff-empty", text: "Aucune annonce pour le moment." }));
-    return [card("Nouvelle annonce", "Envoyée dans la cloche de tous les membres connectés.", form), sent];
+    return canEdit("annonces") ? [card("Nouvelle annonce", "Envoyée dans la cloche de tous les membres connectés.", form), sent] : [sent];
   }
 
   function applyAccess(d) {
-    allowed = d.perms.slice();
+    granted = d.perms;
+    allowed = d.perms.map(function (k) { return k.split(":")[0]; });
     if (d.role === "founder") allowed.push("bots", "acces");
     // Même ordre que le menu, pour ouvrir la première rubrique autorisée.
     allowed = Object.keys(TITLES).filter(function (k) { return allowed.indexOf(k) >= 0; });
@@ -449,8 +453,11 @@
     ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
   ];
   var ACCESS_KEYS = ["ressources", "vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+  // Rubriques où l'on peut agir ; les autres ne font qu'afficher.
+  var EDITABLE = ["ressources", "suivi", "assistance", "mails", "partenariats", "annonces"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
   var ACCESS_DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
+  var ACCESS_READ = ACCESS_KEYS.map(function (k) { return EDITABLE.indexOf(k) < 0 ? k : k + ":voir"; });
   var accessQuery = "";
 
   function accessAvatar(name, url) {
@@ -465,7 +472,7 @@
     var uid = String(a.user_id);
     var info = (d.profiles || {})[uid] || {};
     var name = info.name || a.username || uid;
-    var inputs = {}, busy = false;
+    var choices = {}, busy = false;
     var count = h("span", { class: "staff-tag" });
     var status = h("p", { class: "adm-access-status", role: "status" });
 
@@ -473,12 +480,16 @@
     function same(list) { var c = current(); return c.length === list.length && list.every(function (k) { return c.indexOf(k) >= 0; }); }
     function paint() {
       var n = current().length;
-      ACCESS_KEYS.forEach(function (k) { inputs[k].checked = current().indexOf(k) >= 0; inputs[k].disabled = busy; });
+      ACCESS_KEYS.forEach(function (k) {
+        choices[k].forEach(function (b) { b.setAttribute("aria-pressed", String(b.value === level(k))); b.disabled = busy; });
+      });
       count.textContent = n ? n + " accès sur " + ACCESS_KEYS.length : "Aucun accès";
       all.disabled = busy || same(ACCESS_KEYS);
+      read.disabled = busy || same(ACCESS_READ);
       defaults.disabled = busy || same(ACCESS_DEFAULTS);
       none.disabled = busy || same([]);
     }
+    function level(k) { var c = current(); return c.indexOf(k + ":voir") >= 0 ? "voir" : c.indexOf(k) < 0 ? "" : EDITABLE.indexOf(k) < 0 ? "voir" : "modifier"; }
     function report(text, err) { status.textContent = text; status.classList.toggle("err", !!err); }
     function save(perms, focus) {
       busy = true;
@@ -506,19 +517,25 @@
       } });
     }
     var all = quick("Tout activer", ACCESS_KEYS, "Donner tous les accès à " + name + ", boîte mail comprise ?");
+    var read = quick("Tout en lecture", ACCESS_READ, "Laisser " + name + " voir toutes les rubriques sans rien modifier, boîte mail comprise ?");
     var defaults = quick("Par défaut", ACCESS_DEFAULTS);
     var none = quick("Tout retirer", [], "Retirer tous les accès de " + name + " ?");
 
     var groups = ACCESS_GROUPS.map(function (group) {
       return h.apply(null, ["fieldset", { class: "adm-access-group" }, h("legend", { text: group[0] })].concat(group[1].map(function (item) {
-        var input = h("input", { type: "checkbox", role: "switch", "aria-label": item[1] + " pour " + name, onchange: function () {
-          var perms = ACCESS_KEYS.filter(function (k) { return inputs[k].checked; });
-          save(perms, input);
-        } });
-        inputs[item[0]] = input;
-        return h("label", { class: "adm-access-item" },
+        var key = item[0], editable = EDITABLE.indexOf(key) >= 0;
+        var options = editable ? [["", "Aucun"], ["voir", "Voir"], ["modifier", "Modifier"]] : [["", "Aucun"], ["voir", "Voir"]];
+        choices[key] = options.map(function (o) {
+          return h("button", { type: "button", value: o[0], text: o[1], onclick: function () {
+            if (o[0] === level(key)) return;
+            var perms = current().filter(function (p) { return p.split(":")[0] !== key; });
+            if (o[0]) perms.push(o[0] === "voir" && editable ? key + ":voir" : key);
+            save(perms, this);
+          } });
+        });
+        return h("div", { class: "adm-access-item" },
           h("span", { class: "grow" }, h("strong", { text: item[1] }), h("small", { text: item[2] })),
-          h("span", { class: "pt-sw" }, input, h("span", { class: "pt-knob", "aria-hidden": "true" })));
+          h.apply(null, ["div", { class: "adm-seg", role: "group", "aria-label": item[1] + " pour " + name }].concat(choices[key])));
       })));
     });
 
@@ -528,13 +545,13 @@
           h("div", {}, h("h3", { text: name }), h("small", { text: "ID " + uid }))),
         count),
       h.apply(null, ["div", { class: "adm-access-grid" }].concat(groups)),
-      h("footer", { class: "adm-access-foot" }, status, h("div", { class: "adm-access-actions" }, all, defaults, none)));
+      h("footer", { class: "adm-access-foot" }, status, h("div", { class: "adm-access-actions" }, all, read, defaults, none)));
     paint();
     return { node: node, text: (name + " " + uid).toLocaleLowerCase("fr") };
   }
 
   function accessCards(d) {
-    var box = card("Accès des admins", "Choisis les rubriques que chaque admin peut utiliser. Chaque changement est enregistré immédiatement.");
+    var box = card("Accès des admins", "Choisis les rubriques que chaque admin peut utiliser. « Voir » affiche la rubrique sans permettre de modifier. Chaque changement est enregistré immédiatement.");
     box.classList.add("adm-access");
     var founders = d.founders.map(function (f) { return ((d.profiles || {})[String(f)] || {}).name || f; });
     box.append(h("p", { class: "adm-access-note", text: "Les fondateurs" + (founders.length ? " (" + founders.join(", ") + ")" : "") + " ont tous les accès. Les rubriques Bots et Accès leur sont réservées." }));
@@ -565,9 +582,10 @@
 
   function load(done) {
     return api("/api/admin").then(function (d) {
-      panels.assistance.replaceChildren(search);
+      granted = d.perms;
       panels.partenariats.replaceChildren.apply(panels.partenariats, partnersCards(d.partners));
       panels.annonces.replaceChildren.apply(panels.annonces, announceCards(d.announcements));
+      panels.assistance.replaceChildren(search);
       window.OzoneBots.mount(panels.bots, d.role);
       if (d.role === "founder") panels.acces.replaceChildren(accessCards(d));
       applyAccess(d);

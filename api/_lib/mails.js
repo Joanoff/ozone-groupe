@@ -4,6 +4,7 @@ const { ImapFlow } = require("imapflow");
 const { simpleParser } = require("mailparser");
 const nodemailer = require("nodemailer");
 const { HttpError } = require("./http");
+const store = require("./admindb");
 
 function credentials() {
   const user = String(process.env.GMAIL_USER || "").trim();
@@ -110,18 +111,40 @@ function remove(uid) {
   }, false);
 }
 
-const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// HTML des réponses, modifiable dans Ressources > Charte graphique.
+const TEMPLATE_KEY = "mail_template";
+const TEMPLATE_SITE = "https://ozone-groupe.vercel.app";
+const TEMPLATE_MAX = 50000;
 
 // Tableaux et styles en ligne : les messageries ignorent souvent le CSS moderne.
-function template(content) {
-  const site = "https://ozone-groupe.vercel.app";
-  return `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#f4f4f5">
+const DEFAULT_TEMPLATE = `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#f4f4f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
-<tr><td style="background:#0a0a0a;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:bold"><img src="${site}/assets/favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:12px;border-radius:8px">Ozone Groupe</td></tr>
-<tr><td style="padding:28px;color:#1f1f1f;font-size:15px;line-height:1.6">${escapeHtml(content).replace(/\r?\n/g, "<br>")}</td></tr>
-<tr><td style="padding:18px 28px;border-top:1px solid #e8e8e8;color:#717171;font-size:12px">L'équipe Ozone Groupe · <a href="${site}" style="color:#1f1f1f">ozone-groupe.vercel.app</a></td></tr>
+<tr><td style="background:#0a0a0a;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:bold"><img src="{{site}}/assets/favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:12px;border-radius:8px">Ozone Groupe</td></tr>
+<tr><td style="padding:28px;color:#1f1f1f;font-size:15px;line-height:1.6">{{message}}</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #e8e8e8;color:#717171;font-size:12px">L'équipe Ozone Groupe · <a href="{{site}}" style="color:#1f1f1f">ozone-groupe.vercel.app</a></td></tr>
 </table></td></tr></table></body></html>`;
+
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// {{site}} d'abord : le texte tapé dans la réponse n'est jamais réinterprété.
+function render(html, content) {
+  return html.split("{{site}}").join(TEMPLATE_SITE).split("{{message}}").join(escapeHtml(content).replace(/\r?\n/g, "<br>"));
+}
+
+async function getTemplate() {
+  const db = await store.db();
+  const [r] = await db.query("SELECT value FROM settings WHERE key = ?", [TEMPLATE_KEY]);
+  return { html: r ? r.value : DEFAULT_TEMPLATE, original: DEFAULT_TEMPLATE, custom: !!r, site: TEMPLATE_SITE };
+}
+
+// html = null revient au modèle d'origine.
+async function saveTemplate(html) {
+  const db = await store.db();
+  if (html === null) return db.execute("DELETE FROM settings WHERE key = ?", [TEMPLATE_KEY]);
+  if (typeof html !== "string" || !html.trim() || html.length > TEMPLATE_MAX) throw new HttpError(400, "Le HTML doit faire entre 1 et 50 000 caractères.");
+  if (!html.includes("{{message}}")) throw new HttpError(400, "Garde {{message}} : c'est là que s'insère ta réponse.");
+  await db.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [TEMPLATE_KEY, html]);
 }
 
 // Vercel limite la requête à 4,5 Mo et le base64 alourdit les fichiers d'un tiers : 3 Mo au total.
@@ -157,12 +180,13 @@ async function reply(uid, text, files) {
   if (!to) throw new HttpError(422, "Ce mail n'a pas d'adresse de réponse.");
   const subject = /^re\s*:/i.test(original.subject || "") ? original.subject : `Re: ${original.subject || ""}`;
 
+  const html = render((await getTemplate()).html, content);
   const { user, pass } = credentials();
   const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true,
     auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000 });
   try {
     await transport.sendMail({
-      from: { name: "Ozone Groupe", address: user }, to, subject, text: content, html: template(content), attachments,
+      from: { name: "Ozone Groupe", address: user }, to, subject, text: content, html, attachments,
       inReplyTo: original.messageId,
       references: [].concat(original.references || [], original.messageId || []),
     });
@@ -173,4 +197,4 @@ async function reply(uid, text, files) {
   return { to, subject };
 }
 
-module.exports = { inbox, reply, remove };
+module.exports = { inbox, reply, remove, getTemplate, saveTemplate, render };
