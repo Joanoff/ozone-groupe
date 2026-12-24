@@ -52,3 +52,8 @@
 .staff-mails .sm-detail .sm-back{display:none}
 @media (max-width:760px){.staff-mails .sm-detail .sm-back{display:inline-grid}}
 @media (prefers-reduced-motion:reduce){.sm-icon svg{transition:none;animation:none!important}}
+.sm-actions{display:flex;gap:8px}
+.sm-files{display:flex;flex-wrap:wrap;gap:8px}
+.sm-files:not(:empty){margin-bottom:10px}
+.sm-file{max-width:100%;overflow-wrap:anywhere;padding:6px 10px;font:inherit;font-size:13px;color:var(--text);background:transparent;border:1px solid var(--line-strong);border-radius:8px;cursor:pointer}
+.sm-clip:hover:enabled svg{transform:rotate(-20deg)}

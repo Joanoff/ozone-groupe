@@ -127,7 +127,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     return send(res, 200, { ok: true });
   }
   if (b.action === "mail_reply") {
-    const sent = await mails.reply(b.uid, b.text);
+    const sent = await mails.reply(b.uid, b.text, b.files);
     await admins.log(s, null, "Réponse à un mail", { à: sent.to, sujet: sent.subject }).catch((e) => console.error("[mails]", e.message));
     return send(res, 200, { ok: true, to: sent.to });
   }

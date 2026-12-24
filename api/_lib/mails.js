@@ -61,7 +61,8 @@ async function sentReplies(client) {
     const m = await simpleParser(source, { maxHtmlLengthToParse: 100000 });
     if (!m.inReplyTo) continue;
     if (!found.has(m.inReplyTo)) found.set(m.inReplyTo, []);
-    found.get(m.inReplyTo).push({ date: m.date ? m.date.toISOString() : null, text: unquote(m.text) });
+    found.get(m.inReplyTo).push({ date: m.date ? m.date.toISOString() : null, text: unquote(m.text),
+      files: (m.attachments || []).map((a) => a.filename).filter(Boolean) });
   }
   return found;
 }
@@ -123,8 +124,24 @@ function template(content) {
 </table></td></tr></table></body></html>`;
 }
 
+// Vercel limite la requête à 4,5 Mo et le base64 alourdit les fichiers d'un tiers : 3 Mo au total.
+function readFiles(files) {
+  if (files === undefined) return [];
+  if (!Array.isArray(files) || files.length > 5) throw new HttpError(400, "5 fichiers maximum.");
+  let total = 0;
+  return files.map((f) => {
+    if (!f || typeof f.name !== "string" || typeof f.data !== "string") throw new HttpError(400, "Fichier invalide");
+    // Seul le contenu envoyé est joint : jamais de chemin ni d'adresse fournis par le navigateur.
+    const content = Buffer.from(f.data, "base64");
+    total += content.length;
+    if (total > 3 * 1024 * 1024) throw new HttpError(413, "Les fichiers dépassent 3 Mo au total.");
+    return { filename: f.name.replace(/[\x00-\x1f\\/]/g, "_").slice(0, 150) || "fichier", content };
+  });
+}
+
 // Le destinataire est relu dans le mail d'origine, jamais fourni par le navigateur.
-async function reply(uid, text) {
+async function reply(uid, text, files) {
+  const attachments = readFiles(files);
   const content = String(text || "").trim();
   if (!Number.isInteger(uid) || uid < 1) throw new HttpError(400, "Message invalide");
   if (!content || content.length > 10000) throw new HttpError(400, "La réponse doit faire entre 1 et 10 000 caractères.");
@@ -145,7 +162,7 @@ async function reply(uid, text) {
     auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 8000 });
   try {
     await transport.sendMail({
-      from: { name: "Ozone Groupe", address: user }, to, subject, text: content, html: template(content),
+      from: { name: "Ozone Groupe", address: user }, to, subject, text: content, html: template(content), attachments,
       inReplyTo: original.messageId,
       references: [].concat(original.references || [], original.messageId || []),
     });

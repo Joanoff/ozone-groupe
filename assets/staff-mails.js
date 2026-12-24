@@ -48,6 +48,7 @@
     var lines = el("div");
     lines.append(el("strong", "", "Ozone Groupe"), el("small", "", dateLabel(reply.date)),
       el("p", "", reply.text));
+    if (reply.files && reply.files.length) lines.append(el("p", "sm-note", "Pièces jointes : " + reply.files.join(", ")));
     item.append(avatar("Ozone Groupe", ["/assets/favicon.png"]), lines);
     return item;
   }
@@ -82,6 +83,7 @@
     return wrap;
   }
   var ICONS = {
+    clip: '<path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
     back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
@@ -142,20 +144,61 @@
       var button = iconButton("send", "Envoyer la réponse", "sm-icon sm-send");
       var info = el("p", "sm-note");
       info.setAttribute("role", "status");
+      var picker = el("input");
+      picker.type = "file";
+      picker.multiple = true;
+      picker.hidden = true;
+      var clip = iconButton("clip", "Joindre des fichiers", "sm-icon sm-clip");
+      var chosen = el("div", "sm-files");
+      var files = [];
+      function listFiles() {
+        chosen.replaceChildren();
+        files.forEach(function (file, i) {
+          var chip = el("button", "sm-file", file.name + " ×");
+          chip.type = "button";
+          chip.title = "Retirer ce fichier";
+          chip.addEventListener("click", function () { files.splice(i, 1); listFiles(); });
+          chosen.append(chip);
+        });
+      }
+      clip.addEventListener("click", function () { picker.click(); });
+      picker.addEventListener("change", function () {
+        var next = files.concat(Array.from(picker.files));
+        picker.value = "";
+        var size = next.reduce(function (sum, file) { return sum + file.size; }, 0);
+        if (next.length > 5 || size > 3 * 1024 * 1024) { info.textContent = "5 fichiers et 3 Mo au total maximum."; return; }
+        info.textContent = "";
+        files = next;
+        listFiles();
+      });
+      function encode(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve({ name: file.name, data: reader.result.split(",")[1] || "" }); };
+          reader.onerror = function () { reject(new Error("Impossible de lire " + file.name + ".")); };
+          reader.readAsDataURL(file);
+        });
+      }
       button.addEventListener("click", async function () {
         if (!input.value.trim()) { info.textContent = "Écrivez une réponse avant d’envoyer."; return; }
         button.disabled = true;
+        clip.disabled = true;
+        chosen.inert = true;
         info.textContent = "Envoi en cours…";
         try {
           var response = await fetch("/api/admin", {
             method: "POST", credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "mail_reply", uid: message.uid, text: input.value })
+            body: JSON.stringify({ action: "mail_reply", uid: message.uid, text: input.value,
+              files: await Promise.all(files.map(encode)) })
           });
           var data = await response.json().catch(function () { return {}; });
           if (!response.ok) throw new Error(data.error || "L’envoi a échoué.");
           info.textContent = "Réponse envoyée à " + data.to + ".";
-          var sent = { date: new Date().toISOString(), text: input.value.trim() };
+          var sent = { date: new Date().toISOString(), text: input.value.trim(),
+            files: files.map(function (file) { return file.name; }) };
+          files = [];
+          listFiles();
           message.replies = (message.replies || []).concat(sent);
           thread.append(bubble(sent));
           input.value = "";
@@ -163,9 +206,13 @@
           info.textContent = error.message;
         } finally {
           button.disabled = false;
+          clip.disabled = false;
+          chosen.inert = false;
         }
       });
-      box.append(input, button, info);
+      var actions = el("div", "sm-actions");
+      actions.append(clip, button);
+      box.append(input, chosen, picker, actions, info);
       return box;
     }
     function deleteButton(message) {
