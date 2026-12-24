@@ -437,31 +437,123 @@
     show();
   }
 
-  function accessCards(d) {
-    var labels = { assistance: "Assistance", mails: "Mails", partenariats: "Partenariats", annonces: "Annonces", equipe: "Équipe", journal: "Journal" };
-    var box = card("Accès des admins", "Cochez ce que chaque admin peut voir et modifier. Les fondateurs ont tous les accès.");
-    d.admins.forEach(function (a) {
-      var uid = String(a.user_id);
-      var name = ((d.profiles || {})[uid] || {}).name || a.username || uid;
-      var checks = Object.keys(labels).map(function (key) {
-        var input = h("input", { type: "checkbox", value: key });
-        input.checked = (d.access[uid] || []).indexOf(key) >= 0;
-        return input;
+  var ACCESS_GROUPS = [
+    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["mails", "Mails", "Lire, répondre et mettre à la corbeille."]]],
+    ["Site", [["partenariats", "Partenariats", "Ajouter, modifier et supprimer les fiches."], ["annonces", "Annonces", "Envoyer et supprimer des notifications."]]],
+    ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
+  ];
+  var ACCESS_KEYS = ["assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+  // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
+  var ACCESS_DEFAULTS = ACCESS_KEYS.filter(function (k) { return k !== "mails"; });
+  var accessQuery = "";
+
+  function accessAvatar(name, url) {
+    var fallback = h("span", { class: "adm-profile-avatar", "aria-hidden": "true", text: String(name).charAt(0).toUpperCase() });
+    if (typeof url !== "string" || !/^https:\/\/cdn\.discordapp\.com\//.test(url)) return fallback;
+    var img = h("img", { class: "adm-profile-avatar", alt: "", referrerpolicy: "no-referrer", src: url });
+    img.addEventListener("error", function () { img.replaceWith(fallback); }, { once: true });
+    return img;
+  }
+
+  function accessMember(d, a) {
+    var uid = String(a.user_id);
+    var info = (d.profiles || {})[uid] || {};
+    var name = info.name || a.username || uid;
+    var inputs = {}, busy = false;
+    var count = h("span", { class: "staff-tag" });
+    var status = h("p", { class: "adm-access-status", role: "status" });
+
+    function current() { return d.access[uid] || []; }
+    function same(list) { var c = current(); return c.length === list.length && list.every(function (k) { return c.indexOf(k) >= 0; }); }
+    function paint() {
+      var n = current().length;
+      ACCESS_KEYS.forEach(function (k) { inputs[k].checked = current().indexOf(k) >= 0; inputs[k].disabled = busy; });
+      count.textContent = n ? n + " accès sur " + ACCESS_KEYS.length : "Aucun accès";
+      all.disabled = busy || same(ACCESS_KEYS);
+      defaults.disabled = busy || same(ACCESS_DEFAULTS);
+      none.disabled = busy || same([]);
+    }
+    function report(text, err) { status.textContent = text; status.classList.toggle("err", !!err); }
+    function save(perms, focus) {
+      busy = true;
+      var request = api("/api/admin", { action: "access_save", user_id: uid, perms: perms });
+      paint();
+      report("Enregistrement…");
+      request.then(function () {
+        d.access[uid] = perms;
+        busy = false;
+        paint();
+        report("Enregistré à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
+        if (focus) focus.focus({ preventScroll: true });
+        // Seul le journal change : inutile de reconstruire tout le panel.
+        api("/api/admin").then(function (n) { panels.journal.replaceChildren(logCard(n.logs)); }, function () {});
+      }, function (e) {
+        busy = false;
+        paint(); // revient à l'état réellement enregistré
+        if (e.status === 401) return fail(e);
+        report("Non enregistré : " + e.message, true);
       });
-      var row = h("fieldset", { onchange: function () {
-        row.disabled = true;
-        act({ action: "access_save", user_id: uid, perms: checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) }, "Accès enregistrés")
-          .then(function () { row.disabled = false; });
-      } }, h("legend", { text: name }));
-      row.style.cssText = "border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 22px";
-      checks.forEach(function (input) {
-        var label = h("label", {}, input, " " + labels[input.value]);
-        label.style.cursor = "pointer";
-        row.append(label);
-      });
-      box.append(row);
+    }
+    function quick(label, list, question) {
+      return h("button", { class: "btn btn-ghost btn-sm", type: "button", text: label, onclick: function () {
+        if (!question || confirm(question)) save(list.slice());
+      } });
+    }
+    var all = quick("Tout activer", ACCESS_KEYS, "Donner tous les accès à " + name + ", boîte mail comprise ?");
+    var defaults = quick("Par défaut", ACCESS_DEFAULTS);
+    var none = quick("Tout retirer", [], "Retirer tous les accès de " + name + " ?");
+
+    var groups = ACCESS_GROUPS.map(function (group) {
+      return h.apply(null, ["fieldset", { class: "adm-access-group" }, h("legend", { text: group[0] })].concat(group[1].map(function (item) {
+        var input = h("input", { type: "checkbox", role: "switch", "aria-label": item[1] + " pour " + name, onchange: function () {
+          var perms = ACCESS_KEYS.filter(function (k) { return inputs[k].checked; });
+          save(perms, input);
+        } });
+        inputs[item[0]] = input;
+        return h("label", { class: "adm-access-item" },
+          h("span", { class: "grow" }, h("strong", { text: item[1] }), h("small", { text: item[2] })),
+          h("span", { class: "pt-sw" }, input, h("span", { class: "pt-knob", "aria-hidden": "true" })));
+      })));
     });
-    if (!d.admins.length) box.append(h("p", { class: "staff-empty", text: "Aucun admin pour le moment. Ajoutez-en un dans l’onglet Équipe." }));
+
+    var node = h("article", { class: "adm-access-member" },
+      h("header", { class: "adm-access-head" },
+        h("div", { class: "adm-profile" }, accessAvatar(name, info.logo),
+          h("div", {}, h("h3", { text: name }), h("small", { text: "ID " + uid }))),
+        count),
+      h.apply(null, ["div", { class: "adm-access-grid" }].concat(groups)),
+      h("footer", { class: "adm-access-foot" }, status, h("div", { class: "adm-access-actions" }, all, defaults, none)));
+    paint();
+    return { node: node, text: (name + " " + uid).toLocaleLowerCase("fr") };
+  }
+
+  function accessCards(d) {
+    var box = card("Accès des admins", "Choisis les rubriques que chaque admin peut utiliser. Chaque changement est enregistré immédiatement.");
+    box.classList.add("adm-access");
+    var founders = d.founders.map(function (f) { return ((d.profiles || {})[String(f)] || {}).name || f; });
+    box.append(h("p", { class: "adm-access-note", text: "Les fondateurs" + (founders.length ? " (" + founders.join(", ") + ")" : "") + " ont tous les accès. Les rubriques Bots et Accès leur sont réservées." }));
+    if (!d.admins.length) {
+      box.append(h("p", { class: "staff-empty", text: "Aucun admin pour le moment." }),
+        h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Ajouter un admin", onclick: function () {
+          history.pushState(null, "", "/admin/equipe"); show();
+        } }));
+      return box;
+    }
+    var members = d.admins.map(function (a) { return accessMember(d, a); });
+    var empty = h("p", { class: "staff-empty", text: "Aucun admin ne correspond à cette recherche." });
+    function filter() {
+      var q = accessQuery.trim().toLocaleLowerCase("fr"), found = 0;
+      members.forEach(function (m) { m.node.hidden = m.text.indexOf(q) < 0; if (!m.node.hidden) found++; });
+      empty.hidden = found > 0;
+    }
+    if (members.length > 1) {
+      var search = h("input", { type: "search", class: "staff-search", placeholder: "Nom ou ID d’un admin…", "aria-label": "Chercher un admin", value: accessQuery,
+        oninput: function () { accessQuery = search.value; filter(); } });
+      box.append(search);
+    } else accessQuery = "";
+    members.forEach(function (m) { box.append(m.node); });
+    box.append(empty);
+    filter();
     return box;
   }
 

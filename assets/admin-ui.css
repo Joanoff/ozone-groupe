@@ -170,3 +170,25 @@
 .staff-mails-row .hint { margin: 0; }
 .staff-mails-detail:not(:empty) { margin-top: 1rem; border-top: 1px solid currentColor; padding-top: 1rem; }
 .staff-mails-body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+/* Page Accès */
+.adm-access-note { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 13px; }
+.adm-access-member { margin-top: 16px; border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; }
+.adm-access-head, .adm-access-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.adm-access-head .adm-profile { overflow-wrap: anywhere; }
+.adm-access-head h3 { margin: 0; font-size: 16px; }
+.adm-access-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1px; background: var(--line); border-block: 1px solid var(--line); }
+/* La grille dessine les séparateurs : chaque colonne repeint son propre fond. */
+.adm-access-group { min-width: 0; margin: 0; padding: 14px 18px; border: 0; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.adm-access-group legend { float: left; width: 100%; padding: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.adm-access-item { clear: both; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; cursor: pointer; }
+.adm-access-item .grow { min-width: 0; }
+.adm-access-item strong { display: block; font-size: 14px; }
+.adm-access-item small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.adm-access-status { margin: 0; color: var(--muted); font-size: 13px; }
+.adm-access-status.err { color: #e5484d; font-weight: 600; }
+.adm-access-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.adm-access-actions .btn:disabled { opacity: .4; cursor: default; }
+/* En sombre, un interrupteur éteint doit se distinguer d'un interrupteur allumé. */
+html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #333333; }
+html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #9f9f9f; }
