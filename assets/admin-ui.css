@@ -228,3 +228,4 @@ html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-
 .adm-plot button:hover i, .adm-plot button:focus-visible i { opacity: 1; }
 .adm-plot button:hover { background: var(--line); }
 .adm-dates { display: flex; justify-content: space-between; margin: 8px 0 0 38px; }
+.adm-kpis + .dash-card + .adm-cols { margin-top: 16px; }

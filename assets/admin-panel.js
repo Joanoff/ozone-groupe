@@ -76,7 +76,7 @@
   var metric = "commands";
   function chartCard(days) {
     var c = card("Activité sur 14 jours"), tabs = h("div", { class: "adm-seg", role: "group", "aria-label": "Donnée affichée" }), body = h("div", {});
-    var names = { commands: "Commandes", tracks: "Titres joués" };
+    var names = { commands: "Commandes", tracks: "Titres joués", messages: "Messages", joins: "Arrivées", voice: "Heures en vocal" };
     function label(x) { return new Date(x.day + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); }
     function draw() {
       var peak = Math.max.apply(null, days.map(function (x) { return x[metric]; }));
@@ -99,6 +99,27 @@
     return c;
   }
 
+  function sumOf(days, key) { return Math.round(days.reduce(function (a, x) { return a + x[key]; }, 0) * 10) / 10; }
+  function community(days) {
+    var week = days.slice(7), net = sumOf(week, "joins") - sumOf(week, "leaves");
+    var c = card("Communauté sur 7 jours"), box = h("div", { class: "adm-tiles" });
+    [["Messages", num(sumOf(week, "messages"))], ["Arrivées", num(sumOf(week, "joins"))], ["Départs", num(sumOf(week, "leaves"))],
+      ["Solde de membres", (net > 0 ? "+" : "") + num(net)], ["Heures en vocal", num(sumOf(week, "voice"))]].forEach(function (i) { box.append(tile(i[0], i[1])); });
+    c.append(box);
+    return c;
+  }
+  function records(days) {
+    var c = card("Records sur 14 jours");
+    [["commands", "Commandes"], ["tracks", "Titres joués"], ["messages", "Messages"], ["voice", "Heures en vocal"]].forEach(function (m) {
+      var best = days.reduce(function (a, x) { return x[m[0]] > a[m[0]] ? x : a; });
+      var date = new Date(best.day + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      c.append(h("div", { class: "adm-row" },
+        h("div", { class: "grow" }, h("strong", { text: m[1] }), h("small", { text: "Moyenne : " + num(Math.round(sumOf(days, m[0]) / days.length * 10) / 10) + " par jour" })),
+        h("div", { class: "adm-bot-n" }, h("strong", { text: num(best[m[0]]) }), h("small", { text: best[m[0]] ? date : "Aucune activité" }))));
+    });
+    return c;
+  }
+
   function statistics(d) {
     var items = [["Serveurs", num(total(d.bots, "servers")), "Tous bots confondus"]];
     if (d.days) {
@@ -107,7 +128,7 @@
     }
     var activity = d.days ? chartCard(d.days) : card("Activité");
     if (!d.days) activity.append(h("p", { class: "staff-empty", text: "Statistiques indisponibles. Réessaie dans quelques minutes." }));
-    return [kpis(items), activity, botList(d.bots)];
+    return d.days ? [kpis(items), activity, h("div", { class: "adm-cols" }, community(d.days), records(d.days))] : [kpis(items), activity];
   }
 
   function ticketForm(t, reload) {

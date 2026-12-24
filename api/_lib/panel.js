@@ -29,9 +29,13 @@ async function usage() {
   try {
     await stats.ensure();
     const days = Array.from({ length: 14 }, (_, i) => stats.dayKey(now() - (13 - i) * 86400));
-    const rows = await main.query("SELECT day, SUM(tracks) AS tracks, SUM(commands) AS commands FROM stats_daily WHERE day >= ? GROUP BY day", [days[0]]);
+    const rows = await main.query("SELECT day, SUM(tracks) AS tracks, SUM(commands) AS commands, SUM(messages) AS messages, SUM(joins) AS joins, SUM(leaves) AS leaves, SUM(voice_seconds) AS voice FROM stats_daily WHERE day >= ? GROUP BY day", [days[0]]);
     const byDay = new Map(rows.map((r) => [r.day, r]));
-    return days.map((day) => ({ day, tracks: Number((byDay.get(day) || {}).tracks || 0), commands: Number((byDay.get(day) || {}).commands || 0) }));
+    return days.map((day) => {
+      const r = byDay.get(day) || {};
+      const n = (k) => Number(r[k] || 0);
+      return { day, tracks: n("tracks"), commands: n("commands"), messages: n("messages"), joins: n("joins"), leaves: n("leaves"), voice: Math.round(n("voice") / 360) / 10 };
+    });
   } catch (e) {
     console.error("[panel] statistiques :", e.message);
     return null;
