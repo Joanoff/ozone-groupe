@@ -1,4 +1,5 @@
 const readToken = require("./tokens");
+const db = require("./turso");
 const API = "https://discord.com/api/v10";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -71,17 +72,57 @@ async function botGuildList(envName) {
 }
 
 const statCaches = {};
+const STATS_TTL = 10 * 60 * 1000;
+
+// Les statistiques sont gardées dans Turso : toutes les instances Vercel les partagent.
+let statsTable = null;
+function ensureStatsTable() {
+  if (!statsTable) {
+    statsTable = db.execute(`CREATE TABLE IF NOT EXISTS bot_stats_cache (
+      name TEXT PRIMARY KEY, servers INTEGER NOT NULL, members INTEGER NOT NULL, updated_at INTEGER NOT NULL)`)
+      .catch((e) => { statsTable = null; throw e; });
+  }
+  return statsTable;
+}
+
+async function loadStats(name) {
+  try {
+    await ensureStatsTable();
+    const [row] = await db.query("SELECT servers, members, updated_at FROM bot_stats_cache WHERE name = ?", [name]);
+    return row ? { at: row.updated_at, data: { servers: row.servers, members: row.members } } : null;
+  } catch (e) {
+    console.warn("[API] cache des statistiques illisible :", e.message);
+    return null;
+  }
+}
+
+async function saveStats(name, { at, data }) {
+  try {
+    await ensureStatsTable();
+    await db.execute(`INSERT INTO bot_stats_cache (name, servers, members, updated_at) VALUES (?, ?, ?, ?)
+      ON CONFLICT(name) DO UPDATE SET servers = excluded.servers, members = excluded.members, updated_at = excluded.updated_at`,
+      [name, data.servers, data.members, at]);
+  } catch (e) {
+    console.warn("[API] cache des statistiques non enregistré :", e.message);
+  }
+}
+
 async function botGuildStats(envName) {
   const token = readToken(envName);
   if (!token) return null;
   const cache = statCaches[envName] || (statCaches[envName] = { at: 0, data: null });
-  if (cache.data && Date.now() - cache.at < 5 * 60 * 1000) return cache.data;
-  // Les appels simultanés partagent la même requête au lieu d'en lancer une chacun.
-  if (!cache.pending) cache.pending = fetchGuildStats(token, cache).finally(() => { cache.pending = null; });
+  if (cache.data && Date.now() - cache.at < STATS_TTL) return cache.data;
+  // Les appels simultanés d'une même instance partagent la même actualisation.
+  if (!cache.pending) cache.pending = refreshGuildStats(envName, token, cache).finally(() => { cache.pending = null; });
   return cache.pending;
 }
 
-async function fetchGuildStats(token, cache) {
+async function refreshGuildStats(envName, token, cache) {
+  const saved = await loadStats(envName);
+  if (saved) {
+    Object.assign(cache, saved);
+    if (Date.now() - saved.at < STATS_TTL) return saved.data;
+  }
   try {
     let servers = 0, members = 0, after = "0";
     for (let i = 0; i < 25; i++) {
@@ -92,9 +133,11 @@ async function fetchGuildStats(token, cache) {
       after = page[page.length - 1].id;
     }
     cache.at = Date.now(); cache.data = { servers, members };
+    await saveStats(envName, cache);
     return cache.data;
   } catch (e) {
-    console.error("[API] statistiques du bot indisponibles :", e.message);
+    // Avec d'anciens chiffres à afficher, ce n'est qu'un avertissement.
+    (cache.data ? console.warn : console.error)("[API] statistiques du bot indisponibles :", e.message);
     return cache.data;
   }
 }
@@ -104,7 +147,6 @@ async function botIn(guildId, envName = "DISCORD_BOT_TOKEN") {
   return ids ? ids.has(String(guildId)) : null;
 }
 
-const db = require("./turso");
 const catalogs = new Map();
 
 function orderChannels(channels) {
