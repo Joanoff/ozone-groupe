@@ -15,6 +15,7 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, type TEXT NOT NULL,
      title TEXT NOT NULL, message TEXT NOT NULL DEFAULT '', url TEXT, guild_id TEXT, actor_id TEXT, ref TEXT)`,
   "CREATE INDEX IF NOT EXISTS idx_notifications_guild ON notifications (guild_id, id)",
+  `CREATE TABLE IF NOT EXISTS notification_hidden (user_id TEXT NOT NULL, notif_id INTEGER NOT NULL, PRIMARY KEY (user_id, notif_id))`,
   `CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT PRIMARY KEY, last_id INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS bot_agents (bot TEXT PRIMARY KEY, state TEXT NOT NULL, exit_code INTEGER, seen_at INTEGER NOT NULL,
      cmd TEXT, cmd_id INTEGER, watched_at INTEGER)`,

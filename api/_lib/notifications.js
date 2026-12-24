@@ -46,8 +46,10 @@ async function list(session) {
   const scope = managed.length ? `guild_id IS NULL OR guild_id IN (${managed.map(() => "?").join(",")})` : "guild_id IS NULL";
   const rows = await db.query(
     `SELECT id, at, type, title, message, url, guild_id FROM notifications
-     WHERE (${scope}) AND (actor_id IS NULL OR actor_id != ?) AND at > ? ORDER BY id DESC LIMIT 30`,
-    [...managed, String(session.userId), now() - KEEP]);
+     WHERE (${scope}) AND (actor_id IS NULL OR actor_id != ?) AND at > ?
+       AND id NOT IN (SELECT notif_id FROM notification_hidden WHERE user_id = ?)
+     ORDER BY id DESC LIMIT 30`,
+    [...managed, String(session.userId), now() - KEEP, String(session.userId)]);
   const [read] = await db.query("SELECT last_id FROM notification_reads WHERE user_id = ?", [String(session.userId)]);
   const last = read ? Number(read.last_id) : 0;
   const names = new Map(session.guilds.map((g) => [g.id, g.name]));
