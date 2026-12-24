@@ -418,7 +418,7 @@
   DCX.modules.forEach(function (m) { TITLES[m.tab] = m.tab === "dc" ? "Devcenter" : "Devcenter · " + m.title; });
   var mobileQ = window.matchMedia("(max-width: 960px)");
   var collapsed = false;
-  try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) {   }
+  // Start with the module panel visible on each page load.
 
   function setNav(open) {
     var sh = document.querySelector(".dash-shell");
@@ -512,7 +512,10 @@
         if (mobileQ.matches) { setNav(false); return; }
         collapsed = !collapsed;
         shell().classList.toggle("collapsed", collapsed);
-        try { localStorage.setItem("ozone_side", collapsed ? "1" : "0"); } catch (e) {   }
+        document.querySelectorAll(".dash-toggle").forEach(function (button) {
+          button.setAttribute("aria-expanded", String(!collapsed));
+          button.setAttribute("title", collapsed ? "Afficher le menu" : "Masquer le menu");
+        });
       }
     }, icon(IC.panel));
 
@@ -598,6 +601,7 @@
       activePointer = e.pointerId;
       startX = e.clientX;
       startWidth = currentWidth();
+      selectedWidth = startWidth;
       resize.setPointerCapture(e.pointerId);
       resize.classList.add("dragging");
       document.documentElement.classList.add("dash-resizing");
