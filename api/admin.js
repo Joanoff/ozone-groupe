@@ -98,8 +98,8 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const perms = await admins.permsOf(s.userId);
   // Une action demande le droit de modifier, une consultation celui de voir.
   const section = b
-    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources", charter_save: "ressources", mail_template_save: "mails" }[b.action]
-    : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi", resources: "ressources", resource_file: "ressources", mail_template: "ressources", charter: "ressources" }[q.get("view")];
+    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources", mail_template_save: "mails", mail_preview: "mails", mail_test: "mails" }[b.action]
+    : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi", resources: "ressources", resource_file: "ressources", mail_template: "ressources" }[q.get("view")];
   if (section && !(b ? admins.canEdit : admins.canView)(perms, section)) {
     throw new HttpError(403, b && admins.canView(perms, section) ? "Tu as accès à cette rubrique en lecture seule." : "Un fondateur ne t'a pas ouvert cet accès.");
   }
@@ -121,8 +121,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     if (view === "statistics") return send(res, 200, await panel.statistics());
     if (view === "tickets") return send(res, 200, { ...(await panel.tickets()), ...editable("suivi") });
     if (view === "resources") return send(res, 200, { ...(await resources.list()), ...editable("ressources") });
-    if (view === "charter") return send(res, 200, { ...(await resources.charter()), ...editable("ressources") });
-    if (view === "mail_template") return send(res, 200, { ...(await mails.getTemplate()), ...editable("mails") });
+    if (view === "mail_template") return send(res, 200, { ...(await mails.templateInfo()), ...editable("mails") });
     if (view === "resource_file") return resources.file(res, q.get("id"));
     if (view === "mails") return send(res, 200, { messages: await mails.inbox(), ...editable("mails") });
     if (view === "bots") {
@@ -191,15 +190,16 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     await admins.log(s, null, "Statut d'une ressource modifié", { nom: name });
     return send(res, 200, { ok: true });
   }
-  if (b.action === "charter_save") {
-    await resources.saveCharter(b.charter);
-    await admins.log(s, null, "Charte graphique modifiée");
+  if (b.action === "mail_preview") return send(res, 200, mails.preview(b.design || {}));
+  if (b.action === "mail_template_save") {
+    await mails.saveDesign(b.design);
+    await admins.log(s, null, b.design === null ? "Mail de réponse réinitialisé" : "Mail de réponse modifié");
     return send(res, 200, { ok: true });
   }
-  if (b.action === "mail_template_save") {
-    await mails.saveTemplate(b.html);
-    await admins.log(s, null, b.html === null ? "Modèle de mail réinitialisé" : "Modèle de mail modifié");
-    return send(res, 200, { ok: true });
+  if (b.action === "mail_test") {
+    const to = await mails.sendTest(b.design);
+    await admins.log(s, null, "Mail de test envoyé");
+    return send(res, 200, { ok: true, to });
   }
   if (b.action === "mail_reply") {
     const sent = await mails.reply(b.uid, b.text, b.files);

@@ -78,31 +78,4 @@ async function remove(id) {
   return r.name;
 }
 
-// Identité visuelle affichée dans l'onglet Charte graphique.
-const CHARTER = {
-  name: "Ozone Groupe", tagline: "Le minimalisme, en mieux.", primary: "#0a0a0a", accent: "#ed8068",
-  titleFont: "Space Grotesk", bodyFont: "Inter",
-  rules: "Utilisez le corail (#ed8068) pour les accents. Ne déformez pas le logo.", guide: "",
-};
-const LIMITS = { name: 60, tagline: 120, titleFont: 60, bodyFont: 60, rules: 2000, guide: 20000 };
-
-async function charter() {
-  const c = await store.db();
-  const [r] = await c.query("SELECT value FROM settings WHERE key = 'charter'");
-  return { charter: { ...CHARTER, ...(r ? JSON.parse(r.value) : {}) } };
-}
-
-async function saveCharter(input) {
-  const out = {};
-  for (const key of Object.keys(CHARTER)) {
-    const value = String((input || {})[key] ?? "").trim();
-    if ((key === "primary" || key === "accent") && !/^#[0-9a-f]{6}$/i.test(value)) throw new HttpError(400, "Couleur invalide.");
-    if (value.length > LIMITS[key]) throw new HttpError(400, "Un des textes est trop long.");
-    out[key] = value;
-  }
-  if (!out.name) throw new HttpError(400, "Donne un nom de marque.");
-  const c = await store.db();
-  await c.execute("INSERT INTO settings (key, value) VALUES ('charter', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(out)]);
-}
-
-module.exports = { list, add, setStatus, file, remove, charter, saveCharter };
+module.exports = { list, add, setStatus, file, remove };

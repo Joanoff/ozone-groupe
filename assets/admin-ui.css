@@ -201,24 +201,21 @@ html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-
 /* Modèle du mail de réponse */
 .dash-page .staff-panel .adm-mailtpl { margin-top: 16px; }
 .adm-mailtpl[hidden] { display: none; }
-.adm-mailtpl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
-.dash-page .staff-panel .adm-mailtpl textarea.adm-code { height: 520px; resize: vertical; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; }
-.adm-mailframe { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-
-/* Identité visuelle */
-.adm-brand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 16px; }
-.adm-brand h2 { font-size: 16px; }
-.adm-brand-side { display: flex; flex-direction: column; gap: 14px; }
-.adm-brand-side h3 { margin: 0; font-size: 13px; color: var(--muted); }
-.adm-brand-side img { align-self: center; padding: 10px; border-radius: 14px; background: #0a0a0a; object-fit: contain; }
-.adm-brand-sample { display: grid; justify-items: start; gap: 8px; padding: 18px; border: 1px solid var(--line-strong); border-radius: 12px; overflow-wrap: anywhere; }
-.adm-brand-sample strong { font-size: 22px; }
-.adm-brand-sample p { margin: 0; font-size: 13px; }
-.adm-brand-btn { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; }
-.adm-brand-guide { width: 100%; height: 220px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-.adm-brand-guide[hidden] { display: none; }
-.dash-page .staff-panel .adm-brand input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
-@media (max-width: 900px) { .adm-brand { grid-template-columns: minmax(0, 1fr); } }
+.adm-mailtpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 8px 0 16px; align-items: start; }
+.adm-mailcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.adm-mailcol .adm-seg { align-self: flex-start; }
+.adm-mailcol [hidden], .adm-vars[hidden], .adm-vars [hidden] { display: none; }
+.adm-vars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-vars .hint { margin: 0; }
+.adm-mailgroup { border-top: 1px solid var(--line); padding: 12px 0; }
+.adm-mailgroup summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.adm-mailgroup .adm-form { margin: 12px 0 0; }
+.adm-check { display: flex !important; flex-direction: row; align-items: center; gap: 8px !important; grid-column: 1 / -1; }
+.dash-page .staff-panel .adm-mailtpl input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
+.adm-mail-actions { flex-wrap: wrap; }
+@media (max-width: 1100px) { .adm-mailtpl-grid { grid-template-columns: minmax(0, 1fr); } }
+.dash-page .staff-panel .adm-mailtpl textarea.adm-code { height: 460px; margin-bottom: 10px; resize: vertical; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; }
+.adm-mailframe { align-self: center; max-width: 100%; width: 100%; height: 600px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 
 /* Suivi */
 .adm-ticket { border-top: 1px solid var(--line); padding: 14px 0; }

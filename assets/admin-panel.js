@@ -201,118 +201,160 @@
   function same() { return CATEGORIES.map(function (c) { return [c, c]; }); }
   function field(label, el, cls) { return h("label", { class: "res-field " + (cls || "") }, h("span", { text: label }), el); }
 
-  var mailEditor = null, charterEditor = null;
-  // Texte noir ou blanc selon la couleur de fond, pour rester lisible.
-  function ink(hex) {
-    var n = parseInt(hex.slice(1), 16);
-    return (n >> 16) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114 > 150 ? "#111111" : "#ffffff";
-  }
-  function charterForm() {
-    var root = h("div", {}, h("p", { class: "hint", text: "Chargement de la charte…" }));
-    api("/api/admin?view=charter").then(function (d) {
-      var inputs = {};
-      function input(key, label, tag, attrs, wide) {
-        var el = inputs[key] = h(tag, attrs);
-        el.value = d.charter[key];
-        if (!d.canEdit) el.disabled = true;
-        return h("label", { class: wide ? "wide" : "" }, label, el);
-      }
-      var title = h("strong", {}), tagline = h("p", {}), accent = h("span", { class: "adm-brand-btn", text: "Bouton accent" });
-      var sample = h("div", { class: "adm-brand-sample" }, title, tagline, accent);
-      var guide = h("iframe", { class: "adm-brand-guide", sandbox: "", title: "Aperçu du guide détaillé" });
-      var status = h("p", { class: "adm-access-status", role: "status" });
-      var save = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Enregistrer" });
-      function values() {
-        var out = {};
-        Object.keys(inputs).forEach(function (k) { out[k] = inputs[k].value; });
-        return out;
-      }
-      function font(name) { return '"' + name.replace(/["\\;<>{}]/g, "") + '", sans-serif'; }
-      function paint() {
-        var v = values();
-        title.textContent = v.name; tagline.textContent = v.tagline;
-        sample.style.background = v.primary; sample.style.color = ink(v.primary);
-        sample.style.fontFamily = font(v.bodyFont); title.style.fontFamily = font(v.titleFont);
-        accent.style.background = v.accent; accent.style.color = ink(v.accent);
-        guide.hidden = !v.guide.trim();
-        guide.srcdoc = '<meta charset="utf-8"><body style="margin:0;padding:12px;font:13px/1.6 sans-serif;color:#111;background:#fff">' + v.guide;
-      }
-      var form = h("form", { class: "adm-brand", oninput: function () { status.textContent = "Changements non enregistrés."; paint(); }, onsubmit: function (ev) {
-        ev.preventDefault();
-        save.disabled = true; status.textContent = "Enregistrement…";
-        api("/api/admin", { action: "charter_save", charter: values() }).then(function () {
-          save.disabled = false; status.textContent = "Charte enregistrée.";
-        }, function (e) { save.disabled = false; status.textContent = e.message; });
-      } },
-        h("section", { class: "dash-card" }, h("h2", { text: "Identité visuelle" }),
-          h("div", { class: "adm-form" },
-            input("name", "Nom de marque", "input", { type: "text", maxlength: 60, required: "" }),
-            input("tagline", "Accroche", "input", { type: "text", maxlength: 120 }),
-            input("primary", "Couleur principale", "input", { type: "color" }),
-            input("accent", "Couleur accent", "input", { type: "color" }),
-            input("titleFont", "Police titres", "input", { type: "text", maxlength: 60 }),
-            input("bodyFont", "Police corps", "input", { type: "text", maxlength: 60 }),
-            input("rules", "Règles d’usage (résumé)", "textarea", { rows: 3, maxlength: 2000 }, true),
-            input("guide", "Guide détaillé (HTML autorisé)", "textarea", { rows: 7, maxlength: 20000 }, true)),
-          d.canEdit ? h("div", { class: "staff-actions" }, save) : h("p", { class: "hint", text: "Lecture seule." }),
-          status),
-        h("aside", { class: "dash-card adm-brand-side" }, h("h3", { text: "Aperçu" }), sample,
-          h("img", { src: "/assets/logo.png", alt: "Logo Ozone Groupe", width: 56, height: 56 }),
-          guide,
-          h("p", { class: "hint", text: "Les fichiers sources (SVG, PNG) sont disponibles dans la bibliothèque ressources." })));
-      root.replaceChildren(form);
-      paint();
-    }, function (e) {
-      charterEditor = null;
-      root.replaceChildren(h("p", { class: "staff-empty", text: e.message }));
-    });
-    return root;
-  }
+  var mailEditor = null;
   function templateEditor() {
-    var root = h("section", { class: "dash-card adm-mailtpl" }, h("p", { class: "hint", text: "Chargement du modèle de mail…" }));
-    var SAMPLE = "Bonjour,<br><br>Merci pour ton message, nous revenons vers toi très vite.<br><br>À bientôt";
+    var root = h("section", { class: "dash-card adm-mailtpl" }, h("p", { class: "hint", text: "Chargement du mail de réponse…" }));
     api("/api/admin?view=mail_template").then(function (d) {
-      var saved = d.html;
-      var code = h("textarea", { class: "adm-code", spellcheck: "false", maxlength: 50000, "aria-label": "Code HTML du mail de réponse" });
+      var design = JSON.parse(JSON.stringify(d.design)), saved = JSON.stringify(design), source = d.source;
+      var inputs = {}, last = null, timer, seq = 0, busy = false;
       var frame = h("iframe", { class: "adm-mailframe", sandbox: "", title: "Aperçu du mail de réponse" });
       var status = h("p", { class: "adm-access-status", role: "status" });
-      var save = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enregistrer", onclick: function () { send(code.value); } });
-      var undo = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Annuler les changements", onclick: function () { code.value = saved; paint(); } });
-      var reset = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modèle d’origine", onclick: function () {
-        if (confirm("Remplacer ton HTML par le modèle d’origine ?")) send(null);
+      var code = h("textarea", { class: "adm-code", spellcheck: "false", maxlength: 50000, "aria-label": "Code HTML du mail" });
+
+      function lock(el) { if (!d.canEdit) el.disabled = true; return el; }
+      function field(key, label, tag, attrs, wide) {
+        var el = lock(inputs[key] = h(tag, attrs));
+        if (tag === "input" && attrs.type !== "color") el.addEventListener("focus", function () { last = el; });
+        if (tag === "textarea") el.addEventListener("focus", function () { last = el; });
+        el.addEventListener("input", function () { design.simple[key] = el.value; changed(); });
+        return h("label", { class: wide ? "wide" : "" }, label, el);
+      }
+      function select(key, label, options) {
+        var el = field(key, label, "select", {});
+        options.forEach(function (o) { inputs[key].append(h("option", { value: o[0], text: o[1] })); });
+        return el;
+      }
+      function check(key, label) {
+        var el = lock(inputs[key] = h("input", { type: "checkbox" }));
+        el.addEventListener("change", function () { design.simple[key] = el.checked; changed(); });
+        return h("label", { class: "adm-check" }, el, label);
+      }
+      function group(title, open) {
+        var box = h("details", { class: "adm-mailgroup" }, h("summary", { text: title }), h("div", { class: "adm-form" }));
+        box.open = !!open;
+        [].slice.call(arguments, 2).forEach(function (x) { box.lastChild.append(x); });
+        return box;
+      }
+      var simple = h("div", {},
+        group("En-tête", true,
+          field("title", "Titre", "input", { type: "text", maxlength: 80 }),
+          select("align", "Position", [["left", "À gauche"], ["center", "Au centre"]]),
+          field("logo", "Logo (lien https, vide = logo du site)", "input", { type: "url", maxlength: 500, placeholder: "https://…" }, true),
+          check("showLogo", "Afficher le logo")),
+        group("Couleurs et taille", false,
+          field("headerColor", "En-tête", "input", { type: "color" }),
+          field("accent", "Accent et bouton", "input", { type: "color" }),
+          field("background", "Fond du mail", "input", { type: "color" }),
+          select("width", "Largeur", [["480", "Étroit"], ["560", "Normal"], ["640", "Large"]])),
+        group("Texte automatique", true,
+          field("greeting", "Salutation, avant ta réponse", "input", { type: "text", maxlength: 300, placeholder: "Bonjour {{prenom}}," }, true),
+          field("signature", "Signature, après ta réponse", "textarea", { rows: 3, maxlength: 600, placeholder: "Bonne journée,\nL’équipe Ozone Groupe" }, true)),
+        group("Bouton", false,
+          field("buttonText", "Texte du bouton", "input", { type: "text", maxlength: 60, placeholder: "Rejoindre le support" }),
+          field("buttonUrl", "Lien du bouton", "input", { type: "url", maxlength: 500, placeholder: "https://…" })),
+        group("Pied de page", false,
+          field("footer", "Texte", "textarea", { rows: 2, maxlength: 300 }, true),
+          check("showSite", "Afficher le lien du site")));
+
+      var restart = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Repartir du design simple", onclick: function () {
+        if (code.value && !confirm("Remplacer ton HTML par celui du design simple ?")) return;
+        code.value = design.html = source; changed();
       } });
-      var custom = d.custom;
-      code.value = saved;
-      if (!d.canEdit) code.readOnly = true;
-      function buttons(busy) {
-        var changed = code.value !== saved.replace(/\r\n?/g, "\n");
-        save.disabled = undo.disabled = busy || !changed;
-        reset.disabled = busy || (!custom && !changed);
-        return changed;
+      restart.hidden = !d.canEdit;
+      var advanced = h("div", {}, code, restart);
+      code.readOnly = !d.canEdit;
+      code.addEventListener("focus", function () { last = code; });
+      code.addEventListener("input", function () { design.html = code.value; changed(); });
+
+      var variables = h("div", { class: "adm-vars" }, h("span", { class: "hint", text: "Insérer :" }));
+      [["{{prenom}}", "Prénom"], ["{{sujet}}", "Sujet"], ["{{date}}", "Date"], ["{{site}}", "Adresse du site"], ["{{message}}", "Ta réponse"]].forEach(function (v) {
+        var chip = h("button", { type: "button", class: "adm-preview-toggle", text: v[1], title: v[0], onclick: function () {
+          // {{message}} n'a de sens que dans le HTML.
+          var el = design.mode === "html" ? code : last;
+          if (!el || el === code && design.mode !== "html" || v[0] === "{{message}}" && el !== code) {
+            status.textContent = v[0] === "{{message}}" ? "Ta réponse se place automatiquement en mode simple." : "Clique d’abord dans un champ de texte.";
+            return;
+          }
+          el.setRangeText(v[0], el.selectionStart == null ? el.value.length : el.selectionStart, el.selectionEnd == null ? el.value.length : el.selectionEnd, "end");
+          el.focus(); el.dispatchEvent(new Event("input", { bubbles: true }));
+        } });
+        variables.append(chip);
+      });
+      variables.hidden = !d.canEdit;
+
+      function toggle(options, pick) {
+        var box = h("div", { class: "adm-seg", role: "group" });
+        options.forEach(function (o) {
+          box.append(h("button", { type: "button", value: o[0], text: o[1], onclick: function () { pick(o[0]); } }));
+        });
+        box.press = function (value) { [].forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", String(b.value === value)); }); };
+        return box;
       }
-      function paint() {
-        frame.srcdoc = code.value.split("{{site}}").join(d.site).split("{{message}}").join(SAMPLE);
-        var changed = buttons(false);
-        status.textContent = changed ? "Changements non enregistrés." : "";
+      var modes = toggle([["simple", "Simple"], ["html", "HTML"]], function (mode) {
+        if (mode === design.mode) return;
+        design.mode = mode; last = null;
+        if (mode === "html" && !design.html) code.value = design.html = source;
+        show(); changed();
+      });
+      var screens = toggle([["100%", "Ordinateur"], ["375px", "Mobile"]], function (width) { frame.style.width = width; screens.press(width); });
+
+      var save = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enregistrer", onclick: function () { send(design); } });
+      var test = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "M’envoyer un test", title: d.testTo, onclick: function () {
+        busy = true; buttons(); status.textContent = "Envoi du test…";
+        api("/api/admin", { action: "mail_test", design: design }).then(function (r) { done("Test envoyé à " + r.to + "."); }, function (e) { done(e.message); });
+      } });
+      var undo = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Annuler les changements", onclick: function () {
+        design = JSON.parse(saved); fill(); refresh(); status.textContent = "";
+      } });
+      var reset = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modèle d’origine", onclick: function () {
+        if (confirm("Revenir au mail d’origine ? Tes réglages seront effacés.")) send(null);
+      } });
+
+      function buttons() {
+        save.disabled = undo.disabled = busy || JSON.stringify(design) === saved;
+        test.disabled = reset.disabled = busy;
       }
-      function send(html) {
-        buttons(true); status.textContent = "Enregistrement…";
-        api("/api/admin", { action: "mail_template_save", html: html }).then(function () {
-          saved = html === null ? d.original : html;
-          custom = html !== null;
-          if (html === null) code.value = saved;
-          paint();
-          status.textContent = "Enregistré. Les prochaines réponses utiliseront ce modèle.";
-        }, function (e) { buttons(false); status.textContent = e.message; });
+      function done(text) { busy = false; buttons(); status.textContent = text; }
+      function send(value) {
+        busy = true; buttons(); status.textContent = "Enregistrement…";
+        api("/api/admin", { action: "mail_template_save", design: value }).then(function () {
+          if (value === null) { design = JSON.parse(JSON.stringify(d.defaults)); fill(); }
+          saved = JSON.stringify(design); refresh();
+          done("Enregistré. Les prochaines réponses utiliseront ce mail.");
+        }, function (e) { done(e.message); });
       }
-      code.addEventListener("input", paint);
+      // L'aperçu est construit par le serveur : il est identique au mail envoyé.
+      function refresh() {
+        buttons(); clearTimeout(timer);
+        if (!d.canEdit) return;
+        var n = ++seq;
+        timer = setTimeout(function () {
+          api("/api/admin", { action: "mail_preview", design: design }).then(function (r) {
+            if (n !== seq) return;
+            frame.srcdoc = r.html; source = r.source;
+          }, function (e) { if (n === seq) status.textContent = e.message; });
+        }, 300);
+      }
+      function changed() { status.textContent = JSON.stringify(design) === saved ? "" : "Changements non enregistrés."; refresh(); }
+      function show() { variables.lastChild.hidden = design.mode !== "html"; simple.hidden = design.mode !== "simple"; advanced.hidden = design.mode !== "html"; modes.press(design.mode); }
+      function fill() {
+        Object.keys(inputs).forEach(function (k) {
+          if (inputs[k].type === "checkbox") inputs[k].checked = design.simple[k]; else inputs[k].value = design.simple[k];
+        });
+        code.value = design.html; show();
+      }
+      [].forEach.call(modes.children, function (b) { lock(b); });
       root.replaceChildren(
         h("h2", { text: "Mail de réponse" }),
-        h("p", { class: "hint", text: "Le HTML des réponses envoyées depuis la page Mails. {{message}} est remplacé par ta réponse, {{site}} par l’adresse du site." }),
-        h("div", { class: "adm-mailtpl-grid" }, code, frame),
-        d.canEdit ? h("div", { class: "staff-actions" }, save, undo, reset) : h("p", { class: "hint", text: "Lecture seule : il faut « Modifier » sur Mails pour changer ce modèle." }),
+        h("p", { class: "hint", text: "La présentation des réponses envoyées depuis la page Mails." }),
+        h("div", { class: "adm-mailtpl-grid" },
+          h("div", { class: "adm-mailcol" }, modes, variables, simple, advanced),
+          h("div", { class: "adm-mailcol" }, screens, frame)),
+        d.canEdit ? h("div", { class: "staff-actions adm-mail-actions" }, save, test, undo, reset)
+          : h("p", { class: "hint", text: "Lecture seule : il faut « Modifier » sur Mails pour changer ce mail." }),
         status);
-      paint();
+      fill(); buttons(); screens.press("100%");
+      frame.srcdoc = d.preview;
     }, function (e) {
       mailEditor = null;
       root.replaceChildren(h("p", { class: "staff-empty", text: e.message }));
@@ -384,7 +426,7 @@
       // Chargé une seule fois : un texte non enregistré survit à l'actualisation.
       filters.hidden = table.hidden = view === "charter";
       if (addBtn) addBtn.hidden = view === "charter";
-      if (view === "charter") editorSlot.replaceChildren(charterEditor || (charterEditor = charterForm()), mailEditor || (mailEditor = templateEditor()));
+      if (view === "charter") editorSlot.replaceChildren(mailEditor || (mailEditor = templateEditor()));
       var shown = d.resources.filter(function (r) { return (!wanted || r.category === wanted) && (r.name + " " + r.description).toLocaleLowerCase("fr").indexOf(q) >= 0; });
       body.replaceChildren.apply(body, shown.map(function (r) {
         var published = r.status !== "brouillon";
