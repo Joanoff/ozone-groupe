@@ -543,10 +543,13 @@
     rail.appendChild(h("a", { class: "dash-rail-home", href: "/", title: "Accueil Ozone", "aria-label": "Accueil Ozone" },
       h("img", { src: "/assets/logo.svg", alt: "" })));
     rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
+    var installed = [], missing = [];
     state.me.guilds.forEach(function (server) {
       var available = server.bot !== false || server.p2 === true || (server.manage && (server.protect !== false || server.dc !== false));
-      if (!available && server.id !== g.id) return;
-      var btn = h("button", {
+      (available || server.id === g.id ? installed : missing).push(server);
+    });
+    installed.forEach(function (server) {
+      rail.appendChild(h("button", {
         class: "dash-server-btn", type: "button", title: server.name,
         "aria-label": server.name, "aria-current": server.id === g.id ? "true" : "false",
         onclick: function () {
@@ -555,13 +558,60 @@
           setNav(false);
           openGuild(server);
         }
-      }, avatar("icons", server.id, server.icon, server.name, true));
-      rail.appendChild(btn);
+      }, avatar("icons", server.id, server.icon, server.name, true)));
     });
     rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
+    missing.forEach(function (server) {
+      rail.appendChild(h("a", {
+        class: "dash-server-btn missing", href: "/ajouter",
+        title: server.name + " · Ajouter un bot", "aria-label": server.name + " · Ajouter un bot",
+        onclick: function (e) {
+          if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter quand même ?")) e.preventDefault();
+        }
+      }, avatar("icons", server.id, server.icon, server.name, true)));
+    });
+    if (missing.length) rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
     rail.appendChild(h("a", { class: "dash-rail-add", href: "/ajouter", title: "Ajouter un bot", "aria-label": "Ajouter un bot" }, icon(IC.plus)));
     side.appendChild(rail);
     side.appendChild(inner);
+    var resize = h("div", {
+      class: "dash-side-resize", role: "separator", tabindex: "0",
+      "aria-label": "Largeur du menu", "aria-orientation": "vertical",
+      "aria-valuemin": "260", "aria-valuemax": "560"
+    });
+    function currentWidth() { return side.getBoundingClientRect().width; }
+    function setWidth(width, save) {
+      width = Math.round(Math.max(260, Math.min(560, window.innerWidth - 360, width)));
+      document.documentElement.style.setProperty("--dash-side-width", width + "px");
+      resize.setAttribute("aria-valuenow", String(width));
+      if (save) { try { localStorage.setItem("ozone_side_width", String(width)); } catch (e) {} }
+    }
+    try {
+      var savedWidth = Number(localStorage.getItem("ozone_side_width"));
+      if (savedWidth >= 260 && savedWidth <= 560) document.documentElement.style.setProperty("--dash-side-width", savedWidth + "px");
+    } catch (e) {}
+    resize.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || mobileQ.matches) return;
+      e.preventDefault();
+      resize.setPointerCapture(e.pointerId);
+      resize.classList.add("dragging");
+    });
+    resize.addEventListener("pointermove", function (e) {
+      if (resize.hasPointerCapture(e.pointerId)) setWidth(e.clientX, false);
+    });
+    function finishResize() {
+      if (!resize.classList.contains("dragging")) return;
+      resize.classList.remove("dragging");
+      setWidth(currentWidth(), true);
+    }
+    resize.addEventListener("pointerup", finishResize);
+    resize.addEventListener("lostpointercapture", finishResize);
+    resize.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      setWidth(currentWidth() + (e.key === "ArrowRight" ? 16 : -16), true);
+    });
+    side.appendChild(resize);
     return side;
   }
 
