@@ -5498,3 +5498,36 @@ html[data-theme="dark"] .dash-page .dash-side {
     width: 100%;
   }
 }
+
+/* Keep the selected server marker attached to its icon. */
+.dash-page .dash-server-btn[aria-current="true"]::before {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 36px;
+  pointer-events: none;
+}
+.dash-page .dash-server-rail {
+  position: relative;
+  min-height: 0;
+  overflow-x: hidden;
+}
+/* Continue the sidebar background behind the footer. */
+@media (min-width: 961px) {
+  .dash-page .dash.in-guild ~ .site-footer {
+    margin-left: 0;
+    width: 100%;
+    padding-left: var(--dash-side-width, 350px);
+    background: linear-gradient(to right,
+      #222528 0, #222528 72px,
+      #303438 72px, #303438 var(--dash-side-width, 350px),
+      var(--dsb, #101010) var(--dash-side-width, 350px), var(--dsb, #101010) 100%);
+  }
+  .dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer {
+    margin-left: 0;
+    padding-left: 0;
+    background: var(--dsb, #101010);
+  }
+}
