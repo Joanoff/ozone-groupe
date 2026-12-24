@@ -14,7 +14,7 @@ function database() {
   try {
     return base.forEnv("DEVCENTER_TURSO_DATABASE_URL", "DEVCENTER_TURSO_AUTH_TOKEN");
   } catch (e) {
-    throw new HttpError(503, "Devcenter n'est pas encore relié au site : ajoute DEVCENTER_TURSO_DATABASE_URL et DEVCENTER_TURSO_AUTH_TOKEN (la base du bot) dans les variables d'environnement.");
+    throw new HttpError(503, "Devcenter n'est pas encore relié au site : ajoute l'entrée \"devcenter\": { \"url\", \"token\" } (la base du bot) dans la variable d'environnement TURSO.");
   }
 }
 
@@ -27,10 +27,24 @@ async function authorize(req, id) {
 
 async function safe(db, sql, args) {
   try { return await db.query(sql, args); }
-  catch (e) { if (/no such (table|column)/i.test(e.message)) return null; throw e; }
+  catch (e) {
+    if (!/no such (table|column)/i.test(e.message)) throw e;
+    console.error("[devcenter]", e.message, "|", sql);
+    return null;
+  }
 }
 const one = async (db, sql, args) => { const r = await safe(db, sql, args); return r && r[0] ? r[0] : null; };
 const count = async (db, sql, args) => { const r = await one(db, sql, args); return r ? Number(r.n) || 0 : 0; };
+// Lit toutes les colonnes puis garde celles demandées : une colonne absente de la base
+// ne doit pas faire passer un module configuré pour « Non configuré ».
+async function rows(db, table, cols, where, args) {
+  const found = (await safe(db, `SELECT * FROM ${table} WHERE ${where}`, args)) || [];
+  if (found.length) {
+    const missing = cols.filter((c) => !(c in found[0]));
+    if (missing.length) console.error("[devcenter] colonnes absentes de", table, ":", missing.join(", "));
+  }
+  return found.map((r) => Object.fromEntries(cols.filter((c) => c in r).map((c) => [c, r[c]])));
+}
 const flags = (row, keys) => { if (!row) return null; const o = { ...row }; keys.forEach((k) => { o[k] = !!o[k]; }); return o; };
 const str = (v) => (v == null ? null : String(v));
 
@@ -52,7 +66,7 @@ async function get(req, res) {
   const id = new URL(req.url, "http://x").searchParams.get("id");
   const { gid, db, bot } = await authorize(req, id);
   const w = [bot, gid];
-  const cfg = (table, cols) => one(db, `SELECT ${cols} FROM ${table} WHERE bot_id = ? AND guild_id = ?`, w);
+  const cfg = async (table, cols) => (await rows(db, table, cols.split(", "), "bot_id = ? AND guild_id = ?", w))[0] || null;
   const has = async (table) => !!(await one(db, `SELECT 1 AS ok FROM ${table} WHERE bot_id = ? AND guild_id = ?`, w));
   const n = (table, extra = "") => count(db, `SELECT COUNT(*) AS n FROM ${table} WHERE bot_id = ? AND guild_id = ?${extra}`, w);
 
@@ -228,7 +242,7 @@ async function readRich(db, w) {
   const out = {};
   for (const [key, spec] of Object.entries(RICH)) {
     const cols = [...new Set(Object.keys(spec.paths).map((p) => p.split(".")[0]))].concat(spec.id ? ["id"] : [], spec.entry ? ["entries"] : [], spec.read || []);
-    out[key] = ((await safe(db, `SELECT ${cols.join(", ")} FROM ${spec.table} WHERE bot_id = ? AND guild_id = ?`, w)) || []).map(decode);
+    out[key] = (await rows(db, spec.table, cols, "bot_id = ? AND guild_id = ?", w)).map(decode);
   }
   return out;
 }
@@ -630,7 +644,7 @@ function panelPayload(cfg, names) {
   return { flags: 32768, components: [panelContainer(cfg.embed, components)], allowed_mentions: { parse: [] } };
 }
 async function publishPanel(ctx, requested, editOnly) {
-  const row = await one(ctx.db, `SELECT ${TK_COLS} FROM tickets_configs WHERE bot_id = ? AND guild_id = ?`, [ctx.bot, ctx.gid]);
+  const row = (await rows(ctx.db, "tickets_configs", TK_COLS.split(", "), "bot_id = ? AND guild_id = ?", [ctx.bot, ctx.gid]))[0] || null;
   const cfg = ticketsFromRow(row);
   if (!cfg.categories.length) bad("Ajoute et enregistre au moins une catégorie avant d'envoyer le panneau.");
   const target = needSnow(requested || cfg.panelChannelId, "Salon du panneau");
