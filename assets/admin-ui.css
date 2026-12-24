@@ -164,3 +164,9 @@
 .bot-console span { white-space: pre-wrap; overflow-wrap: anywhere; }
 .bot-console .err span { color: #ff8589; }
 .bot-console .empty { color: #767676; }
+
+.staff-mails-list { display: grid; gap: .5rem; }
+.staff-mails-row { display: grid; gap: .25rem; text-align: left; padding: .8rem; border: 1px solid currentColor; border-radius: .65rem; background: transparent; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.staff-mails-row .hint { margin: 0; }
+.staff-mails-detail:not(:empty) { margin-top: 1rem; border-top: 1px solid currentColor; padding-top: 1rem; }
+.staff-mails-body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
