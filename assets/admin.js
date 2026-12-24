@@ -128,6 +128,9 @@
           action("back", "Retour au dashboard", function () { location.href = "/dashboard"; }),
           action("logout", "Se déconnecter", function () { api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem("ozone-seen"); } catch (e) {   } location.href = "/login"; }, fail); })),
         h("div", { class: "dash-side-foot" }, userSlot = h("div", { class: "dash-user", hidden: true }))));
+    var inner = h("div", { class: "dash-side-inner" });
+    while (side.firstChild) inner.appendChild(side.firstChild);
+    side.appendChild(inner);
     burger = h("button", { class: "dash-burger", type: "button", "aria-label": "Ouvrir le menu", "aria-controls": "staffSide", "aria-expanded": "false", onclick: function () { setNav(true); } }, icon("menu"));
     title = h("h2", { class: "dash-top-title" });
     var top = h("header", { class: "dash-top" }, burger,

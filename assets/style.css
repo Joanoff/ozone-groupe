@@ -2724,13 +2724,13 @@ body.dash-page {
 .dash-page .site-footer { border-top: 0; padding: 20px 0 28px; margin-top: 0; }
 .dash-page .site-footer .footer-bottom { justify-content: center; text-align: center; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted-soft); }
 .dash-page .site-footer a:hover { color: var(--g-dark); }
-.dash-page .dash.in-guild ~ .site-footer { margin-left: 248px; width: calc(100% - 248px); }
-.dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
+.dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 248px; width: calc(100% - 248px); }
+.dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
 
 @media (max-width: 960px) {
   .dash-page .dash-shell, .dash-page .dash-shell.collapsed { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .dash-page .dash-main { padding: 18px 16px 40px; }
-  .dash-page .dash.in-guild ~ .site-footer, .dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer { margin-left: 0; width: 100%; }
+  .dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer, .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 0; width: 100%; }
 }
 
 .dash-page .dash.in-login { max-width: none; padding: 0 24px; }
@@ -5369,8 +5369,8 @@ a.notif-item:hover { background: var(--bg-soft); }
   .dash-page .dash-side-body { display: flex; max-height: none; }
 }
 .dash-page .dash-toggle.top { display: grid; }
-.dash-page .dash.in-guild ~ .site-footer { margin-left: 310px; width: calc(100% - 310px); }
-.dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
+.dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 310px; width: calc(100% - 310px); }
+.dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
 .dash-page .dash-server-btn:focus-visible, .dash-rail-home:focus-visible,
 .dash-rail-add:focus-visible, .dash-page .dash-navbtn:focus-visible {
   outline: 2px solid #ed8068;
@@ -5383,8 +5383,8 @@ a.notif-item:hover { background: var(--bg-soft); }
   }
   .dash-page .dash-close { color: #c8c9ca; }
   .dash-page .dash-toggle.top { display: none; }
-  .dash-page .dash.in-guild ~ .site-footer,
-  .dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer { margin-left: 0; width: 100%; }
+  .dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer,
+  .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 0; width: 100%; }
 }
 html[data-theme="dark"] .dash-page .dash-side {
   background: #303438;
@@ -5395,8 +5395,8 @@ html[data-theme="dark"] .dash-page .dash-side {
 @media (min-width: 961px) {
   .dash-page .dash-shell { grid-template-columns: var(--dash-side-width) minmax(0, 1fr); }
   .dash-page .dash-shell.collapsed { grid-template-columns: 72px minmax(0, 1fr); }
-  .dash-page .dash.in-guild ~ .site-footer { margin-left: var(--dash-side-width); width: calc(100% - var(--dash-side-width)); }
-  .dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
+  .dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: var(--dash-side-width); width: calc(100% - var(--dash-side-width)); }
+  .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
   .dash-side-resize {
     position: absolute;
     top: 0;
@@ -5493,7 +5493,7 @@ html[data-theme="dark"] .dash-page .dash-side {
   .dash-page .dash-shell.collapsed .dash-side { display: none; }
   .dash-page .dash-col { min-width: 0; }
   .dash-page .dash-shell.collapsed ~ .site-footer { margin-left: 0; width: 100%; }
-  .dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer {
+  .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer {
     margin-left: 0;
     width: 100%;
   }
@@ -5516,7 +5516,7 @@ html[data-theme="dark"] .dash-page .dash-side {
 }
 /* Continue the sidebar background behind the footer. */
 @media (min-width: 961px) {
-  .dash-page .dash.in-guild ~ .site-footer {
+  .dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer {
     margin-left: 0;
     width: 100%;
     padding-left: var(--dash-side-width, 350px);
@@ -5525,9 +5525,14 @@ html[data-theme="dark"] .dash-page .dash-side {
       #303438 72px, #303438 var(--dash-side-width, 350px),
       var(--dsb, #101010) var(--dash-side-width, 350px), var(--dsb, #101010) 100%);
   }
-  .dash-page:has(.dash-shell.collapsed) .dash.in-guild ~ .site-footer {
+  .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer {
     margin-left: 0;
     padding-left: 0;
     background: var(--dsb, #101010);
   }
 }
+
+/* Recherche du menu latéral */
+.dash-page .dash-search input:focus, .dash-page .dash-search input:focus-visible { outline: none; box-shadow: none; }
+.dash-page .dash-search:focus-within { box-shadow: 0 0 0 2px #ed8068; }
+.dash-page .dash-search-empty { padding: 10px 8px; font-size: 13px; color: #a0a3a5; }

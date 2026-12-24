@@ -440,17 +440,25 @@
 
   function sidebar() {
     var g = state.guild, u = state.me.user;
-    var items = [];
-
     var search = h("input", { type: "search", id: "dashSearch", placeholder: "Rechercher…", autocomplete: "off", "aria-label": "Rechercher dans le menu" });
     var searchBox = h("label", { class: "dash-search", for: "dashSearch" }, icon(IC.search), search, h("kbd", { text: "Ctrl K" }));
+    function plain(t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    var noResult = h("p", { class: "dash-search-empty", role: "status", text: "Aucun résultat.", hidden: true });
     search.addEventListener("input", function () {
-      var q = search.value.trim().toLowerCase();
-      items.forEach(function (it) { it[0].hidden = !!q && it[1].toLowerCase().indexOf(q) === -1; });
-      [].forEach.call(nav.querySelectorAll(".dash-group"), function (grp) {
-        grp.hidden = !grp.querySelector("li:not([hidden])");
-        if (q) { grp.querySelector(".dash-ghead").setAttribute("aria-expanded", "true"); grp.querySelector("ul").hidden = false; }
+      var q = plain(search.value.trim()), total = 0;
+      groups.forEach(function (grp) {
+        var titleHit = !!q && plain(grp.title).indexOf(q) !== -1, shown = 0;
+        grp.items.forEach(function (it) {
+          it.li.hidden = !!q && !titleHit && plain(it.label).indexOf(q) === -1;
+          if (!it.li.hidden) shown++;
+        });
+        var open = q ? true : grp.open;
+        grp.box.hidden = !shown;
+        grp.head.setAttribute("aria-expanded", String(open));
+        grp.list.hidden = !open;
+        total += shown;
       });
+      noResult.hidden = !q || total > 0;
     });
     search.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { var first = nav.querySelector("li:not([hidden]) .dash-navbtn"); if (first) first.click(); }
@@ -463,18 +471,20 @@
       var list = h("ul", {});
       var head = h("button", { class: "dash-ghead", type: "button", "aria-expanded": String(open) }, h("span", { text: title }), icon(IC.chevron, "chev"));
       var box = h("div", { class: "dash-group" }, head, list);
+      var grp = { title: title, head: head, list: list, box: box, open: open, items: [] };
       head.addEventListener("click", function () {
         var ex = head.getAttribute("aria-expanded") === "true";
         navOpen = ex ? "" : title;
         head.setAttribute("aria-expanded", String(!ex)); list.hidden = ex;
+        if (!search.value.trim()) grp.open = !ex;
       });
       list.hidden = !open;
       entries.forEach(function (e) {
         var li = h("li", {}, e[2]);
-        list.appendChild(li); items.push([li, e[1]]);
+        list.appendChild(li); grp.items.push({ li: li, label: e[1] });
         e[2].addEventListener("click", function () { navOpen = title; });
       });
-      groups.push({ head: head, list: list });
+      groups.push(grp);
       return box;
     }
     function tabBtn(key, label) {
@@ -535,7 +545,7 @@
         h("div", { class: "txt" }, h("strong", { text: g.name }), h("span", { class: "role" + (g.manage ? " mgr" : ""), text: g.assist ? "Assistance" : g.manage ? "Gestionnaire" : "Membre" })),
         toggle),
       h("div", { class: "dash-side-body" },
-        searchBox, nav, account,
+        searchBox, noResult, nav, account,
         h("div", { class: "dash-side-foot" }, pill,
           h("div", { class: "dash-user" }, avatar("avatars", u.id, u.avatar, u.username),
             h("div", { class: "txt" }, h("strong", { text: u.username }), h("span", { text: g.manage ? "Gestionnaire" : "Membre" })),
