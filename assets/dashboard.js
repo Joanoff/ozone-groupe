@@ -282,13 +282,15 @@
     );
   }
 
-  function renderGuilds() {
+  function renderGuilds(autoOpen) {
     stopLive();
     setHero(true);
     state.guild = null; state.data = null;
     sub.textContent = "Choisis un serveur.";
     history.replaceState(null, "", "/dashboard");
     var gs = state.me.guilds;
+    var first = gs.find(function (g) { return g.bot !== false || g.p2 === true || (g.manage && (g.protect !== false || g.dc !== false)); });
+    if (autoOpen === true && first) return openGuild(first, state.want, true);
 
     function guildCard(g, kind) {
       var p1 = kind === "p1", name = KINDS[kind].name, invite = KINDS[kind].invite;
@@ -457,13 +459,12 @@
 
     var groups = [];
     function group(title, entries) {
-      var open = navOpen ? navOpen === title : entries.some(function (e) { return e[0] === state.tab; });
+      var open = true;
       var list = h("ul", {});
       var head = h("button", { class: "dash-ghead", type: "button", "aria-expanded": String(open) }, h("span", { text: title }), icon(IC.chevron, "chev"));
       var box = h("div", { class: "dash-group" }, head, list);
       head.addEventListener("click", function () {
         var ex = head.getAttribute("aria-expanded") === "true";
-        groups.forEach(function (g) { g.head.setAttribute("aria-expanded", "false"); g.list.hidden = true; });
         navOpen = ex ? "" : title;
         head.setAttribute("aria-expanded", String(!ex)); list.hidden = ex;
       });
@@ -536,6 +537,31 @@
           h("div", { class: "dash-user" }, avatar("avatars", u.id, u.avatar, u.username),
             h("div", { class: "txt" }, h("strong", { text: u.username }), h("span", { text: g.manage ? "Gestionnaire" : "Membre" })),
             icon(IC.updown, "chev")))));
+    var inner = h("div", { class: "dash-side-inner" });
+    while (side.firstChild) inner.appendChild(side.firstChild);
+    var rail = h("nav", { class: "dash-server-rail", "aria-label": "Serveurs" });
+    rail.appendChild(h("a", { class: "dash-rail-home", href: "/", title: "Accueil Ozone", "aria-label": "Accueil Ozone" },
+      h("img", { src: "/assets/logo.svg", alt: "" })));
+    rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
+    state.me.guilds.forEach(function (server) {
+      var available = server.bot !== false || server.p2 === true || (server.manage && (server.protect !== false || server.dc !== false));
+      if (!available && server.id !== g.id) return;
+      var btn = h("button", {
+        class: "dash-server-btn", type: "button", title: server.name,
+        "aria-label": server.name, "aria-current": server.id === g.id ? "true" : "false",
+        onclick: function () {
+          if (server.id === g.id) { setNav(false); return; }
+          if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Changer de serveur quand même ?")) return;
+          setNav(false);
+          openGuild(server);
+        }
+      }, avatar("icons", server.id, server.icon, server.name, true));
+      rail.appendChild(btn);
+    });
+    rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
+    rail.appendChild(h("a", { class: "dash-rail-add", href: "/ajouter", title: "Ajouter un bot", "aria-label": "Ajouter un bot" }, icon(IC.plus)));
+    side.appendChild(rail);
+    side.appendChild(inner);
     return side;
   }
 
@@ -1987,7 +2013,7 @@
     var tab = TAB_OF[parts[2]], id = /^\d+$/.test(parts[3] || "") ? parts[3] : location.hash.replace("#", "");
     if (state.me.admin && id && new URLSearchParams(location.search).get("assist") === "1") return routeAssist(tab, id);
     var g = state.me.guilds.filter(function (x) { return x.id === id && (x.bot !== false || x.protect === true || x.p2 === true || x.dc === true); })[0];
-    if (!g) { state.want = tab || null; return renderGuilds(); }
+    if (!g) { state.want = tab || null; return renderGuilds(true); }
     if (state.guild && state.guild.id === g.id && state.data) {
       state.tab = allowed(g, tab) ? tab : state.tab;
       return renderGuild();
