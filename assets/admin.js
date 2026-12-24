@@ -36,6 +36,7 @@
   }
 
   var PATHS = {
+    ressources: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "vue-ensemble": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     statistiques: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     suivi: '<path d="m4 7 2 2 3-4M4 17l2 2 3-4M13 7h8M13 17h8"/>',
@@ -61,7 +62,7 @@
     return s;
   }
 
-  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
+  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"], ["ressources", "Ressources"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
@@ -442,12 +443,12 @@
   }
 
   var ACCESS_GROUPS = [
-    ["Pilotage", [["vue-ensemble", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."]]],
+    ["Pilotage", [["vue-ensemble", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."], ["ressources", "Ressources", "Ajouter, télécharger et supprimer des fichiers et des liens."]]],
     ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes."], ["mails", "Mails", "Lire, répondre et mettre à la corbeille."]]],
     ["Site", [["partenariats", "Partenariats", "Ajouter, modifier et supprimer les fiches."], ["annonces", "Annonces", "Envoyer et supprimer des notifications."]]],
     ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
   ];
-  var ACCESS_KEYS = ["vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+  var ACCESS_KEYS = ["ressources", "vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
   var ACCESS_DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
   var accessQuery = "";

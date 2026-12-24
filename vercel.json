@@ -43,7 +43,7 @@
       "destination": "/admin"
     },
     {
-      "source": "/admin/:tab(vue-ensemble|statistiques|suivi|assistance|mails|partenariats|annonces|bots|equipe|acces|journal)",
+      "source": "/admin/:tab(ressources|vue-ensemble|statistiques|suivi|assistance|mails|partenariats|annonces|bots|equipe|acces|journal)",
       "destination": "/admin"
     },
     {

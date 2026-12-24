@@ -13,7 +13,7 @@ async function roleOf(userId) {
   return rows.length ? "admin" : null;
 }
 
-const SECTIONS = ["vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+const SECTIONS = ["ressources", "vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
 // Accès d'un admin sans réglage enregistré.
 const DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
 

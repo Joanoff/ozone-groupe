@@ -182,7 +182,68 @@
     return [add, list];
   }
 
-  var VIEWS = { "vue-ensemble": ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };
+  var kind = "all";
+  function fileUrl(r) { return r.url || "/api/admin?view=resource_file&id=" + r.id; }
+  function typeOf(r) { return r.url ? "link" : /^image\/(png|jpeg|gif|webp)$/.test(r.mime) ? "image" : "file"; }
+  function weight(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " Ko" : num(Math.round(n / 104857.6) / 10) + " Mo"; }
+
+  function resources(d, reload) {
+    var file = h("input", { type: "file" }), url = h("input", { type: "url", placeholder: "https://…" });
+    var name = h("input", { type: "text", maxlength: 120, placeholder: "Nom affiché" });
+    var msg = h("p", { class: "adm-access-status", role: "status" });
+    var submit = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Ajouter" });
+    function fail(text) { msg.textContent = text; submit.disabled = false; }
+    function send(body) {
+      submit.disabled = true; msg.textContent = "Envoi en cours…";
+      api("/api/admin", body).then(reload, function (e) { fail(e.message); });
+    }
+    file.addEventListener("change", function () { if (file.files[0] && !name.value) name.value = file.files[0].name; });
+    var form = h("form", { onsubmit: function (ev) {
+      ev.preventDefault();
+      var f = file.files[0], link = url.value.trim();
+      if (!f === !link) return fail("Choisis un fichier ou saisis un lien, pas les deux.");
+      if (link) return send({ action: "resource_add", name: name.value || link, url: link });
+      if (f.size > 3 * 1024 * 1024) return fail("Fichier trop lourd : 3 Mo maximum.");
+      var reader = new FileReader();
+      reader.onerror = function () { fail("Lecture du fichier impossible."); };
+      reader.onload = function () { var ext = f.name.indexOf(".") >= 0 ? f.name.slice(f.name.lastIndexOf(".")) : "", label = name.value.trim() || f.name;
+        if (ext && label.slice(-ext.length).toLowerCase() !== ext.toLowerCase()) label = label.slice(0, 120 - ext.length) + ext;
+        send({ action: "resource_add", name: label, mime: f.type, data: reader.result.split(",")[1] }); };
+      reader.readAsDataURL(f);
+    } },
+      h("div", { class: "adm-form" }, h("label", {}, "Fichier ou image (3 Mo max)", file), h("label", {}, "Ou un lien", url), h("label", { class: "wide" }, "Nom", name)),
+      h("div", { class: "staff-actions" }, submit), msg);
+    var add = card("Ajouter une ressource"); add.append(form);
+
+    var list = card("Bibliothèque"), tabs = h("div", { class: "adm-seg", role: "group", "aria-label": "Type de ressource" });
+    var search = h("input", { type: "search", class: "staff-search", placeholder: "Rechercher…", "aria-label": "Rechercher une ressource" });
+    var grid = h("div", { class: "adm-library" });
+    var kinds = { all: "Tout", image: "Images", file: "Fichiers", link: "Liens" };
+    function draw() {
+      var q = search.value.trim().toLocaleLowerCase("fr");
+      var shown = d.resources.filter(function (r) { return (kind === "all" || typeOf(r) === kind) && r.name.toLocaleLowerCase("fr").indexOf(q) >= 0; });
+      grid.replaceChildren.apply(grid, shown.map(function (r) {
+        var type = typeOf(r), ext = type === "link" ? "Lien" : (r.name.indexOf(".") >= 0 ? r.name.split(".").pop().slice(0, 5).toUpperCase() : "Fichier");
+        return h("article", { class: "adm-resource" },
+          h("div", { class: "adm-thumb" }, type === "image" ? h("img", { src: fileUrl(r), alt: "", loading: "lazy" }) : h("span", { text: ext })),
+          h("strong", { text: r.name }),
+          h("small", { text: (r.url ? "Lien" : weight(r.size)) + ", ajouté par " + (r.added_by || "Inconnu") }),
+          h("div", { class: "staff-actions" },
+            h("a", { class: "btn btn-ghost btn-sm", href: fileUrl(r), target: r.url ? "_blank" : null, rel: r.url ? "noopener noreferrer" : null, download: r.url ? null : r.name, text: r.url ? "Ouvrir" : "Télécharger" }),
+            h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
+              if (confirm("Supprimer « " + r.name + " » ?")) api("/api/admin", { action: "resource_delete", id: r.id }).then(reload, function (e) { msg.textContent = e.message; });
+            } })));
+      }));
+      if (!shown.length) grid.append(h("p", { class: "staff-empty", text: d.resources.length ? "Aucune ressource ne correspond." : "Ajoute ta première ressource avec le formulaire." }));
+      [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-pressed", String(b.value === kind)); });
+    }
+    Object.keys(kinds).forEach(function (k) { tabs.append(h("button", { type: "button", value: k, text: kinds[k], onclick: function () { kind = k; draw(); } })); });
+    search.addEventListener("input", draw);
+    list.append(tabs, search, grid); draw();
+    return [add, list];
+  }
+
+  var VIEWS = { ressources: ["resources", resources], "vue-ensemble": ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };
   var seq = {};
   window.OzonePanel = {
     show: function (tab, panel) {
