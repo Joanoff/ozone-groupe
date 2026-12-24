@@ -47,7 +47,7 @@
 .as-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .as-help .hint { margin: 4px 0 0; }
 
-.staff-panel { display: grid; gap: 16px; max-width: 1080px; }
+.staff-panel { display: grid; gap: 16px; }
 .staff-panel[hidden] { display: none; }
 .dash-page .staff-panel .dash-card { margin-top: 0; min-width: 0; }
 .staff-panel h2 { margin: 0; }
