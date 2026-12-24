@@ -14,8 +14,8 @@ async function roleOf(userId) {
 }
 
 const SECTIONS = ["vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
-// Sans réglage enregistré, un admin a tout sauf la boîte mail.
-const DEFAULTS = SECTIONS.filter((s) => s !== "mails");
+// Accès d'un admin sans réglage enregistré.
+const DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
 
 function parsePerms(text) {
   try { return JSON.parse(text).map((s) => (s === "apercu" ? "vue-ensemble" : s)).filter((s) => SECTIONS.includes(s)); } catch { return []; }

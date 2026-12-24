@@ -449,7 +449,7 @@
   ];
   var ACCESS_KEYS = ["vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
-  var ACCESS_DEFAULTS = ACCESS_KEYS.filter(function (k) { return k !== "mails"; });
+  var ACCESS_DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
   var accessQuery = "";
 
   function accessAvatar(name, url) {
