@@ -580,31 +580,40 @@
       "aria-valuemin": "260", "aria-valuemax": "560"
     });
     function currentWidth() { return side.getBoundingClientRect().width; }
+    var selectedWidth = currentWidth(), activePointer = null, startX = 0, startWidth = 0;
     function setWidth(width, save) {
-      width = Math.round(Math.max(260, Math.min(560, window.innerWidth - 360, width)));
-      document.documentElement.style.setProperty("--dash-side-width", width + "px");
-      resize.setAttribute("aria-valuenow", String(width));
-      if (save) { try { localStorage.setItem("ozone_side_width", String(width)); } catch (e) {} }
+      selectedWidth = Math.round(Math.max(260, Math.min(560, window.innerWidth - 360, width)));
+      document.documentElement.style.setProperty("--dash-side-width", selectedWidth + "px");
+      resize.setAttribute("aria-valuenow", String(selectedWidth));
+      if (save) { try { localStorage.setItem("ozone_side_width", String(selectedWidth)); } catch (e) {} }
     }
     try {
       var savedWidth = Number(localStorage.getItem("ozone_side_width"));
-      if (savedWidth >= 260 && savedWidth <= 560) document.documentElement.style.setProperty("--dash-side-width", savedWidth + "px");
+      if (savedWidth >= 260 && savedWidth <= 560) setWidth(savedWidth, false);
     } catch (e) {}
+    resize.setAttribute("aria-valuenow", String(Math.round(currentWidth())));
     resize.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 || mobileQ.matches) return;
       e.preventDefault();
+      activePointer = e.pointerId;
+      startX = e.clientX;
+      startWidth = currentWidth();
       resize.setPointerCapture(e.pointerId);
       resize.classList.add("dragging");
+      document.documentElement.classList.add("dash-resizing");
     });
     resize.addEventListener("pointermove", function (e) {
-      if (resize.hasPointerCapture(e.pointerId)) setWidth(e.clientX, false);
+      if (e.pointerId === activePointer) setWidth(startWidth + e.clientX - startX, false);
     });
     function finishResize() {
-      if (!resize.classList.contains("dragging")) return;
+      if (activePointer === null) return;
+      activePointer = null;
       resize.classList.remove("dragging");
-      setWidth(currentWidth(), true);
+      document.documentElement.classList.remove("dash-resizing");
+      setWidth(selectedWidth, true);
     }
     resize.addEventListener("pointerup", finishResize);
+    resize.addEventListener("pointercancel", finishResize);
     resize.addEventListener("lostpointercapture", finishResize);
     resize.addEventListener("keydown", function (e) {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;

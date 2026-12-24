@@ -173,3 +173,44 @@ html[data-theme="dark"] .dash-page .dash-side {
 .dash-server-btn.missing .dash-avatar { filter: grayscale(1); opacity: .46; }
 .dash-server-btn.missing:hover, .dash-server-btn.missing:focus-visible { border-radius: 16px; }
 .dash-server-btn.missing:hover .dash-avatar, .dash-server-btn.missing:focus-visible .dash-avatar { opacity: .8; }
+/* Keep the fixed sidebar and the content offset in sync while dragging. */
+@media (min-width: 961px) {
+  .dash-page .dash-shell {
+    display: block;
+    padding-left: var(--dash-side-width);
+    transition: none;
+  }
+  .dash-page .dash-shell.collapsed { padding-left: 72px; }
+  .dash-page .dash-side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--dash-side-width);
+    transition: none;
+  }
+  .dash-page .dash-shell.collapsed .dash-side { width: 72px; }
+  .dash-side-resize {
+    width: 10px;
+    background: transparent;
+    outline: none;
+    z-index: 10;
+  }
+  .dash-side-resize::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 2px;
+    background: transparent;
+  }
+  .dash-side-resize:hover, .dash-side-resize.dragging, .dash-side-resize:focus-visible {
+    background: transparent;
+  }
+  .dash-side-resize:hover::after, .dash-side-resize.dragging::after,
+  .dash-side-resize:focus-visible::after { background: #ed8068; }
+  html.dash-resizing, html.dash-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+  }
+}
