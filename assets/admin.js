@@ -288,8 +288,8 @@
         p.logo ? h("img", { class: "staff-logo", src: p.logo, alt: "", referrerpolicy: "no-referrer" }) : h("span", { class: "staff-logo", text: p.name.charAt(0).toUpperCase() }),
         h("div", { class: "grow" }, h("strong", { text: p.name }), h("small", { text: TYPES[p.type] })),
         p.visible ? null : h("span", { class: "staff-tag", text: "Masqué" }),
-        !canEdit("partenariats") ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modifier", onclick: function () { edit(p); } }),
-        !canEdit("partenariats") ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
+        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Modifier", onclick: function () { edit(p); } }),
+        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
           if (confirm("Supprimer « " + p.name + " » ?")) act({ action: "partner_delete", id: p.id }, "Fiche supprimée");
         } }));
     });
@@ -326,13 +326,13 @@
       previewCard, previewToggle);
     var formCard = h("section", { class: "dash-card adm-editor" }, title,
       h("div", { class: "adm-editor-layout" }, form, preview));
-    var listCard = card("Fiches partenaires", "Les fiches de la page publique.");
+    var listCard = card("Fiches partenaires", "Gère les fiches visibles sur la page publique.");
     listCard.classList.add("adm-list-card");
     if (!rows.length) listCard.append(h("p", { class: "staff-empty", text: "Aucune fiche pour le moment." }));
     listCard.append.apply(listCard, rows);
     listCard.append(h("p", { class: "staff-foot" }, h("a", { href: "/partenaires", text: "Voir la page publique" })));
     renderPreview();
-    return canEdit("partenariats") ? [formCard, listCard] : [listCard];
+    return [formCard, listCard];
   }
 
   function teamCard(d) {
@@ -419,16 +419,16 @@
     } },
       h("div", { class: "adm-form" }, field("Titre", title), field("Message", message), field("Lien (facultatif)", url)),
       h("div", { class: "staff-actions" }, h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Envoyer" })));
-    var sent = card("Annonces envoyées", canEdit("annonces") ? "Supprimer une annonce la retire de la cloche de tout le monde." : "");
+    var sent = card("Annonces envoyées", "Supprimer une annonce la retire de la cloche de tout le monde.");
     list.forEach(function (n) {
       sent.append(h("div", { class: "adm-row" },
         h("div", { class: "grow" }, h("strong", { text: n.title }), h("small", { text: when(n.at) })),
-        !canEdit("annonces") ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
+        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
           if (confirm("Supprimer « " + n.title + " » ?")) act({ action: "announce_delete", id: n.id }, "Annonce supprimée");
         } })));
     });
     if (!list.length) sent.append(h("p", { class: "staff-empty", text: "Aucune annonce pour le moment." }));
-    return canEdit("annonces") ? [card("Nouvelle annonce", "Envoyée dans la cloche de tous les membres connectés.", form), sent] : [sent];
+    return [card("Nouvelle annonce", "Envoyée dans la cloche de tous les membres connectés.", form), sent];
   }
 
   function applyAccess(d) {
@@ -448,16 +448,18 @@
 
   var ACCESS_GROUPS = [
     ["Pilotage", [["vue-ensemble", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."], ["ressources", "Ressources", "Ajouter, télécharger et supprimer des fichiers et des liens."]]],
-    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes."], ["mails", "Mails", "Lire, répondre et mettre à la corbeille."]]],
+    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes."], ["mails", "Mails", "Lire, répondre, supprimer et modifier le HTML des réponses."]]],
     ["Site", [["partenariats", "Partenariats", "Ajouter, modifier et supprimer les fiches."], ["annonces", "Annonces", "Envoyer et supprimer des notifications."]]],
     ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
   ];
   var ACCESS_KEYS = ["ressources", "vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
   // Rubriques où l'on peut agir ; les autres ne font qu'afficher.
   var EDITABLE = ["ressources", "suivi", "assistance", "mails", "partenariats", "annonces"];
+  // Tout ou rien : la lecture seule n’y apporterait rien.
+  var NO_READ = ["assistance", "partenariats", "annonces"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
   var ACCESS_DEFAULTS = ["vue-ensemble", "statistiques", "assistance", "suivi", "equipe", "journal"];
-  var ACCESS_READ = ACCESS_KEYS.filter(function (k) { return k !== "assistance"; }).map(function (k) { return EDITABLE.indexOf(k) < 0 ? k : k + ":voir"; });
+  var ACCESS_READ = ACCESS_KEYS.filter(function (k) { return NO_READ.indexOf(k) < 0; }).map(function (k) { return EDITABLE.indexOf(k) < 0 ? k : k + ":voir"; });
   var accessQuery = "";
 
   function accessAvatar(name, url) {
@@ -517,14 +519,14 @@
       } });
     }
     var all = quick("Tout activer", ACCESS_KEYS, "Donner tous les accès à " + name + ", boîte mail comprise ?");
-    var read = quick("Tout en lecture", ACCESS_READ, "Laisser " + name + " voir toutes les rubriques sans rien modifier, boîte mail comprise ?");
+    var read = quick("Tout en lecture", ACCESS_READ, "Laisser " + name + " consulter les rubriques sans rien modifier, boîte mail comprise ?");
     var defaults = quick("Par défaut", ACCESS_DEFAULTS);
     var none = quick("Tout retirer", [], "Retirer tous les accès de " + name + " ?");
 
     var groups = ACCESS_GROUPS.map(function (group) {
       return h.apply(null, ["fieldset", { class: "adm-access-group" }, h("legend", { text: group[0] })].concat(group[1].map(function (item) {
         var key = item[0], editable = EDITABLE.indexOf(key) >= 0;
-        var options = key === "assistance" ? [["", "Aucun"], ["modifier", "Activé"]] : editable ? [["", "Aucun"], ["voir", "Voir"], ["modifier", "Modifier"]] : [["", "Aucun"], ["voir", "Voir"]];
+        var options = key === "assistance" ? [["", "Aucun"], ["modifier", "Activé"]] : NO_READ.indexOf(key) >= 0 ? [["", "Aucun"], ["modifier", "Modifier"]] : editable ? [["", "Aucun"], ["voir", "Voir"], ["modifier", "Modifier"]] : [["", "Aucun"], ["voir", "Voir"]];
         choices[key] = options.map(function (o) {
           return h("button", { type: "button", value: o[0], text: o[1], onclick: function () {
             if (o[0] === level(key)) return;

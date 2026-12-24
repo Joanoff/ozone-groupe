@@ -244,7 +244,7 @@
         h("h2", { text: "Mail de réponse" }),
         h("p", { class: "hint", text: "Le HTML des réponses envoyées depuis la page Mails. {{message}} est remplacé par ta réponse, {{site}} par l’adresse du site." }),
         h("div", { class: "adm-mailtpl-grid" }, code, frame),
-        d.canEdit ? h("div", { class: "staff-actions" }, save, undo, reset) : h("p", { class: "hint", text: "Lecture seule." }),
+        d.canEdit ? h("div", { class: "staff-actions" }, save, undo, reset) : h("p", { class: "hint", text: "Lecture seule : il faut « Modifier » sur Mails pour changer ce modèle." }),
         status);
       paint();
     }, function (e) {
