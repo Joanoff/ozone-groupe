@@ -1,8 +1,18 @@
 const readToken = require("./tokens");
 const API = "https://discord.com/api/v10";
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Sur un 429, attend le délai demandé par Discord puis réessaie (3 fois au plus, 5 s au plus par attente).
 async function call(path, opts = {}) {
-  const res = await fetch(API + path, { signal: AbortSignal.timeout(10000), ...opts });
+  let res;
+  for (let attempt = 0; ; attempt++) {
+    res = await fetch(API + path, { signal: AbortSignal.timeout(10000), ...opts });
+    if (res.status !== 429 || attempt >= 3) break;
+    const wait = Number(res.headers.get("retry-after") || 1);
+    if (!(wait <= 5)) break;
+    await sleep(wait * 1000 + Math.random() * 500);
+  }
   if (!res.ok) throw new Error(`Discord ${res.status} sur ${path}`);
   return res.json();
 }
@@ -66,6 +76,12 @@ async function botGuildStats(envName) {
   if (!token) return null;
   const cache = statCaches[envName] || (statCaches[envName] = { at: 0, data: null });
   if (cache.data && Date.now() - cache.at < 5 * 60 * 1000) return cache.data;
+  // Les appels simultanés partagent la même requête au lieu d'en lancer une chacun.
+  if (!cache.pending) cache.pending = fetchGuildStats(token, cache).finally(() => { cache.pending = null; });
+  return cache.pending;
+}
+
+async function fetchGuildStats(token, cache) {
   try {
     let servers = 0, members = 0, after = "0";
     for (let i = 0; i < 25; i++) {
