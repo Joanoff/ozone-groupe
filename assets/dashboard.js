@@ -286,7 +286,7 @@
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {   }
-    [].forEach.call(document.querySelectorAll(".theme-btn"), paintThemeBtn);
+    [].forEach.call(document.querySelectorAll(".theme-btn:not(.notif-btn)"), paintThemeBtn);
     if (changed && state.page !== "account" && state.guild && state.data) renderGuild(true);
   }
   function themeBtn() {

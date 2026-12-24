@@ -110,7 +110,7 @@
         confirm.addEventListener("input", function () { del.disabled = confirm.value !== "SUPPRIMER"; });
         content.replaceChildren(
           h("h2", { text: "Exporter mes données" }),
-          h("p", { class: "ac-muted", text: "Télécharge un fichier JSON : compte, serveurs, playlists, appareils et activité." }),
+          h("p", { class: "ac-muted", text: "Télécharge un fichier JSON : compte, serveurs, playlists, appareils, activité et données Devcenter." }),
           h("button", { class: "ac-btn", type: "button", text: "Exporter", onclick: function () {
             post({ action: "export" }).then(function (d) {
               var a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" })), download: "mes-donnees-ozone.json" });

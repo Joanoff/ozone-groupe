@@ -16,7 +16,7 @@
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
     if (persist) { try { localStorage.setItem(KEY, t); localStorage.removeItem(KEY + "-mode"); } catch (e) {   } }
-    [].forEach.call(document.querySelectorAll(".theme-btn"), paint);
+    [].forEach.call(document.querySelectorAll(".theme-btn:not(.notif-btn)"), paint);
   }
 
   apply(saved(), false);

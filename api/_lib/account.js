@@ -2,6 +2,7 @@ const base = require("./turso");
 const store = require("./admindb");
 const session = require("./session");
 const admins = require("./admins");
+const devcenter = require("./devcenter-export");
 const { HttpError, send, body, cookie } = require("./http");
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -63,6 +64,7 @@ async function exportData(s) {
     exportedAt: new Date().toISOString(),
     discord: { id: uid, username: s.username, avatar: s.avatar, guilds: s.guilds },
     role: await admins.roleOf(uid), profile: p, sessions, activity, notificationReads: reads, journal: logs,
+    devcenter: await devcenter.exportUser(uid),
     playlists: playlists.map((pl) => ({ ...pl, tracks: tracks.filter((t) => t.playlist_id === pl.id) })),
   };
 }
