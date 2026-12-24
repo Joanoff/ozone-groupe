@@ -126,6 +126,11 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     }
     return send(res, 200, { ok: true });
   }
+  if (b.action === "mail_reply") {
+    const sent = await mails.reply(b.uid, b.text);
+    await admins.log(s, null, "Réponse à un mail", { à: sent.to, sujet: sent.subject }).catch((e) => console.error("[mails]", e.message));
+    return send(res, 200, { ok: true, to: sent.to });
+  }
   if (b.action === "bot_command") {
     if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
     const done = await bots.command(b.bot, b.command);

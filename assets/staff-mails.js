@@ -29,8 +29,44 @@
         el("h3", "", message.subject || "Sans objet"),
         el("p", "hint", message.from || "Expéditeur inconnu"),
         el("p", "hint", dateLabel(message.date)),
-        el("pre", "staff-mails-body", message.body || "Aucun contenu disponible.")
+        el("pre", "staff-mails-body", message.body || "Aucun contenu disponible."),
+        replyBox(message)
       );
+    }
+    function replyBox(message) {
+      var box = el("div", "staff-mails-reply");
+      var input = el("textarea");
+      input.rows = 6;
+      input.maxLength = 10000;
+      input.placeholder = "Votre réponse…";
+      input.setAttribute("aria-label", "Votre réponse");
+      input.style.cssText = "width:100%;box-sizing:border-box;padding:10px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;margin:12px 0 8px";
+      var button = el("button", "btn btn-primary btn-sm", "Envoyer la réponse");
+      button.type = "button";
+      var info = el("p", "hint");
+      info.setAttribute("role", "status");
+      button.addEventListener("click", async function () {
+        if (!input.value.trim()) { info.textContent = "Écrivez une réponse avant d’envoyer."; return; }
+        button.disabled = true;
+        info.textContent = "Envoi en cours…";
+        try {
+          var response = await fetch("/api/admin", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "mail_reply", uid: message.uid, text: input.value })
+          });
+          var data = await response.json().catch(function () { return {}; });
+          if (!response.ok) throw new Error(data.error || "L’envoi a échoué.");
+          info.textContent = "Réponse envoyée à " + data.to + ".";
+          input.value = "";
+        } catch (error) {
+          info.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+      box.append(input, button, info);
+      return box;
     }
     function render(messages) {
       if (!messages.length) {
