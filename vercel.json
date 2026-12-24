@@ -43,7 +43,7 @@
       "destination": "/admin"
     },
     {
-      "source": "/admin/:tab(apercu|statistiques|suivi|assistance|mails|partenariats|annonces|bots|equipe|acces|journal)",
+      "source": "/admin/:tab(vue-ensemble|statistiques|suivi|assistance|mails|partenariats|annonces|bots|equipe|acces|journal)",
       "destination": "/admin"
     },
     {
@@ -64,6 +64,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/admin/apercu",
+      "destination": "/admin/vue-ensemble",
+      "permanent": false
+    },
     {
       "source": "/dashboard/login",
       "destination": "/login",

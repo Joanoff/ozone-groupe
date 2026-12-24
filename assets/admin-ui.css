@@ -193,14 +193,38 @@
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #333333; }
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #9f9f9f; }
 
-/* Vue d'ensemble, statistiques, suivi */
-.adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
-.adm-tile { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
-.adm-tile strong { font-size: 26px; }
-.adm-tile small, .adm-chart small, .adm-ticket small { color: var(--muted); font-size: 12px; }
-.adm-chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; margin-top: 14px; text-align: center; }
-.adm-chart span { display: flex; align-items: flex-end; height: 130px; }
-.adm-chart i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--text); }
+/* Suivi */
 .adm-ticket { border-top: 1px solid var(--line); padding: 14px 0; }
 .adm-ticket summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.adm-ticket small { color: var(--muted); font-size: 12px; }
 .adm-ticket form { margin-top: 14px; }
+
+/* Vue d'ensemble et statistiques */
+.adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
+.adm-kpi { display: grid; gap: 6px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.adm-kpi span { font-size: 14px; font-weight: 600; }
+.adm-kpi strong { font-size: 40px; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.adm-kpi small, .adm-bot small, .adm-event small, .adm-axis, .adm-dates, .adm-readout { color: var(--muted); font-size: 12px; }
+.adm-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 16px; align-items: start; }
+.adm-cols .dash-card + .dash-card { margin-top: 0; }
+.adm-kpis + .dash-card { margin-top: 0; }
+.adm-bot { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.adm-bot:first-of-type, .adm-event:first-of-type { margin-top: 12px; }
+.adm-bot img { border-radius: 50%; flex: none; object-fit: cover; }
+.adm-bot .grow { flex: 1; min-width: 0; }
+.adm-meter { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: var(--line); }
+.adm-meter i { display: block; height: 100%; border-radius: 3px; background: var(--text); }
+.adm-bot-n { display: grid; text-align: right; font-size: 13px; }
+.adm-event { display: grid; gap: 2px; padding: 11px 0 11px 14px; border-left: 2px solid var(--line-strong); font-size: 14px; }
+.adm-seg { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 10px; background: var(--line); }
+.adm-seg button { border: 0; border-radius: 7px; padding: 7px 14px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.adm-seg button[aria-pressed="true"] { background: var(--card); color: var(--text); }
+.adm-readout { margin: 14px 0; }
+.adm-graph { display: flex; gap: 10px; height: 220px; }
+.adm-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; min-width: 28px; }
+.adm-plot { flex: 1; display: flex; gap: 6px; min-width: 0; border-bottom: 1px solid var(--line-strong); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 50%; }
+.adm-plot button { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.adm-plot i { display: block; width: 100%; max-width: 30px; border-radius: 5px 5px 0 0; background: var(--text); opacity: .8; }
+.adm-plot button:hover i, .adm-plot button:focus-visible i { opacity: 1; }
+.adm-plot button:hover { background: var(--line); }
+.adm-dates { display: flex; justify-content: space-between; margin: 8px 0 0 38px; }

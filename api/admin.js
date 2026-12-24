@@ -98,7 +98,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const need = (section) => { if (!perms.includes(section)) throw new HttpError(403, "Un fondateur ne t'a pas ouvert cet accès."); };
   const section = b
     ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi" }[b.action]
-    : { mails: "mails", search: "assistance", guild: "assistance", overview: "apercu", statistics: "statistiques", tickets: "suivi" }[q.get("view")];
+    : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi" }[q.get("view")];
   if (section) need(section);
 
   if (b && b.action === "access_save") {

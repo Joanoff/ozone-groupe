@@ -22,52 +22,92 @@
   function card(title) { return h("section", { class: "dash-card" }, h("h2", { text: title })); }
   function num(n) { return n == null ? "—" : Number(n).toLocaleString("fr-FR"); }
   function tile(label, value, sub) { return h("div", { class: "adm-tile" }, h("small", { text: label }), h("strong", { text: value }), sub ? h("small", { text: sub }) : null); }
-  function botTiles(bots) {
-    var box = h("div", { class: "adm-tiles" });
-    bots.forEach(function (b) { box.append(tile(b.name, num(b.servers), "serveurs · " + num(b.members) + " membres")); });
+  var IMAGES = { "Player 1": "player-1", "Player 2": "player-2", "Devcenter": "devcenter", "Protect": "protect" };
+  function total(list, key) {
+    var known = list.filter(function (x) { return x[key] != null; });
+    return known.length ? known.reduce(function (a, x) { return a + x[key]; }, 0) : null;
+  }
+  function kpis(items) {
+    var box = h("div", { class: "adm-kpis" });
+    items.forEach(function (i) { box.append(h("div", { class: "adm-kpi" }, h("span", { text: i[0] }), h("strong", { text: i[1] }), h("small", { text: i[2] }))); });
     return box;
+  }
+  function botList(bots) {
+    var c = card("Tes bots"), max = Math.max.apply(null, bots.map(function (b) { return b.servers || 0; }).concat(1));
+    bots.forEach(function (b) {
+      var fill = h("i", {}); fill.style.width = ((b.servers || 0) / max * 100) + "%";
+      c.append(h("div", { class: "adm-bot" },
+        h("img", { src: "/assets/bots/" + IMAGES[b.name] + ".webp", alt: "", width: 40, height: 40 }),
+        h("div", { class: "grow" }, h("strong", { text: b.name }), h("span", { class: "adm-meter" }, fill)),
+        h("div", { class: "adm-bot-n" }, h("strong", { text: num(b.servers) + " serveurs" }), h("small", { text: b.servers == null ? "Indisponible" : num(b.members) + " membres" }))));
+    });
+    return c;
   }
 
   function overview(d) {
-    var nodes = [card("Vue d’ensemble")];
-    nodes[0].append(botTiles(d.bots));
+    var open = null;
     if (d.tickets) {
-      var c = card("Suivi du support"), box = h("div", { class: "adm-tiles" });
-      Object.keys(STATUS).forEach(function (k) {
-        var row = d.tickets.filter(function (t) { return t.status === k; })[0];
-        box.append(tile(STATUS[k], num(row ? row.n : 0)));
-      });
-      c.append(box); nodes.push(c);
+      var counts = {};
+      d.tickets.forEach(function (t) { counts[t.status] = Number(t.n); });
+      open = (counts.ouvert || 0) + (counts.en_cours || 0);
     }
+    var items = [["Serveurs", num(total(d.bots, "servers")), "Tous bots confondus"], ["Membres", num(total(d.bots, "members")), "Cumulés par bot"]];
+    if (d.tickets) items.push(["Demandes à traiter", num(open), num(counts.en_cours || 0) + " en cours"]);
+    var cols = h("div", { class: "adm-cols" }, botList(d.bots));
     if (d.logs) {
       var l = card("Dernières actions");
-      d.logs.forEach(function (x) { l.append(h("div", { class: "adm-row" }, h("div", { class: "grow" }, h("strong", { text: x.action }), h("small", { text: (x.actor_name || "Inconnu") + " · " + new Date(x.at * 1000).toLocaleString("fr-FR") })))); });
+      d.logs.forEach(function (x) {
+        l.append(h("div", { class: "adm-event" }, h("strong", { text: x.action }),
+          h("small", { text: (x.actor_name || "Inconnu") + ", " + new Date(x.at * 1000).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })));
+      });
       if (!d.logs.length) l.append(h("p", { class: "staff-empty", text: "Aucune action pour le moment." }));
-      nodes.push(l);
+      cols.append(l);
     }
-    return nodes;
+    return [kpis(items), cols];
+  }
+
+  function trend(days, key) {
+    var sum = function (list) { return list.reduce(function (a, x) { return a + x[key]; }, 0); };
+    var now = sum(days.slice(7)), before = sum(days.slice(0, 7));
+    var diff = before ? Math.round((now - before) / before * 100) : null;
+    return [now, diff == null ? "Pas de comparaison possible" : (diff > 0 ? "+" : "") + diff + " % par rapport aux 7 jours précédents"];
+  }
+
+  var metric = "commands";
+  function chartCard(days) {
+    var c = card("Activité sur 14 jours"), tabs = h("div", { class: "adm-seg", role: "group", "aria-label": "Donnée affichée" }), body = h("div", {});
+    var names = { commands: "Commandes", tracks: "Titres joués" };
+    function label(x) { return new Date(x.day + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); }
+    function draw() {
+      var peak = Math.max.apply(null, days.map(function (x) { return x[metric]; }));
+      var step = Math.pow(10, Math.floor(Math.log10(peak || 1))), top = Math.max(4, Math.ceil(peak / step) * step);
+      var readout = h("p", { class: "adm-readout", "aria-live": "polite", text: "Survole ou touche une barre pour voir le détail." });
+      var plot = h("div", { class: "adm-plot" });
+      days.forEach(function (x) {
+        var text = label(x) + " : " + num(x[metric]) + " " + names[metric].toLowerCase();
+        var bar = h("i", {}); bar.style.height = (x[metric] / top * 100) + "%";
+        function read() { readout.textContent = text; }
+        plot.append(h("button", { type: "button", "aria-label": text, onmouseenter: read, onfocus: read, onclick: read }, bar));
+      });
+      body.replaceChildren(readout,
+        h("div", { class: "adm-graph" }, h("div", { class: "adm-axis" }, h("span", { text: num(top) }), h("span", { text: num(top / 2) }), h("span", { text: "0" })), plot),
+        h("div", { class: "adm-dates" }, h("span", { text: label(days[0]) }), h("span", { text: label(days[7]) }), h("span", { text: label(days[13]) })));
+      [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-pressed", String(b.value === metric)); });
+    }
+    Object.keys(names).forEach(function (k) { tabs.append(h("button", { type: "button", value: k, text: names[k], onclick: function () { metric = k; draw(); } })); });
+    c.append(tabs, body); draw();
+    return c;
   }
 
   function statistics(d) {
-    var servers = card("Serveurs par bot");
-    servers.append(botTiles(d.bots));
-    var nodes = [servers];
-    [["commands", "Commandes"], ["tracks", "Titres joués"]].forEach(function (m) {
-      var c = card(m[1] + " sur 14 jours");
-      if (!d.days) c.append(h("p", { class: "staff-empty", text: "Statistiques indisponibles pour le moment." }));
-      else {
-        var max = Math.max.apply(null, d.days.map(function (x) { return x[m[0]]; }).concat(1));
-        var chart = h("div", { class: "adm-chart" });
-        d.days.forEach(function (x) {
-          var label = x.day.slice(8) + "/" + x.day.slice(5, 7);
-          var bar = h("i", {}); bar.style.height = (x[m[0]] / max * 100) + "%";
-          chart.append(h("div", { title: label + " : " + num(x[m[0]]) }, h("span", {}, bar), h("small", { text: x.day.slice(8) })));
-        });
-        c.append(h("p", { class: "hint", text: "Total : " + num(d.days.reduce(function (a, x) { return a + x[m[0]]; }, 0)) + " · maximum par jour : " + num(max === 1 && !d.days.some(function (x) { return x[m[0]]; }) ? 0 : max) }), chart);
-      }
-      nodes.push(c);
-    });
-    return nodes;
+    var items = [["Serveurs", num(total(d.bots, "servers")), "Tous bots confondus"]];
+    if (d.days) {
+      var a = trend(d.days, "commands"), b = trend(d.days, "tracks");
+      items.push(["Commandes, 7 jours", num(a[0]), a[1]], ["Titres joués, 7 jours", num(b[0]), b[1]]);
+    }
+    var activity = d.days ? chartCard(d.days) : card("Activité");
+    if (!d.days) activity.append(h("p", { class: "staff-empty", text: "Statistiques indisponibles. Réessaie dans quelques minutes." }));
+    return [kpis(items), activity, botList(d.bots)];
   }
 
   function ticketForm(t, reload) {
@@ -108,7 +148,7 @@
     return [add, list];
   }
 
-  var VIEWS = { apercu: ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };
+  var VIEWS = { "vue-ensemble": ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };
   var seq = {};
   window.OzonePanel = {
     show: function (tab, panel) {

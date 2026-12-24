@@ -36,7 +36,7 @@
   }
 
   var PATHS = {
-    apercu: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    "vue-ensemble": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     statistiques: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     suivi: '<path d="m4 7 2 2 3-4M4 17l2 2 3-4M13 7h8M13 17h8"/>',
     assistance: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/>',
@@ -61,7 +61,7 @@
     return s;
   }
 
-  var TABS = [["Pilotage", [["apercu", "Vue d’ensemble"], ["statistiques", "Statistiques"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
+  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
@@ -442,12 +442,12 @@
   }
 
   var ACCESS_GROUPS = [
-    ["Pilotage", [["apercu", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."]]],
+    ["Pilotage", [["vue-ensemble", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."]]],
     ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes."], ["mails", "Mails", "Lire, répondre et mettre à la corbeille."]]],
     ["Site", [["partenariats", "Partenariats", "Ajouter, modifier et supprimer les fiches."], ["annonces", "Annonces", "Envoyer et supprimer des notifications."]]],
     ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
   ];
-  var ACCESS_KEYS = ["apercu", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+  var ACCESS_KEYS = ["vue-ensemble", "statistiques", "suivi", "assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
   // Doit rester identique à DEFAULTS dans api/_lib/admins.js.
   var ACCESS_DEFAULTS = ACCESS_KEYS.filter(function (k) { return k !== "mails"; });
   var accessQuery = "";
