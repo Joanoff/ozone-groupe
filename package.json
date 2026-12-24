@@ -7,5 +7,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "imapflow": "2.12.2",
+    "mailparser": "3.15.4"
   }
 }

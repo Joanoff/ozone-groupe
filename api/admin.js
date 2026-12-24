@@ -7,6 +7,7 @@ const partners = require("./_lib/partners");
 const discord = require("./_lib/discord");
 const notifications = require("./_lib/notifications");
 const bots = require("./_lib/bots");
+const mails = require("./_lib/mails");
 const { route, send, body, HttpError } = require("./_lib/http");
 
 const SNOW = /^\d{15,20}$/;
@@ -84,6 +85,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
 
   if (!b) {
     const view = q.get("view");
+    if (view === "mails") return send(res, 200, { messages: await mails.inbox() });
     if (view === "bots") {
       if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
       return send(res, 200, await bots.status(q.get("bot"), Number(q.get("after"))));

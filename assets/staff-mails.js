@@ -55,13 +55,14 @@
       try {
         var response = await fetch("/api/mails", { credentials: "same-origin", cache: "no-store" });
         if (!response.ok || !(response.headers.get("content-type") || "").includes("application/json")) {
-          throw new Error("Source indisponible");
+          var failure = await response.json().catch(function () { return {}; });
+          throw new Error(failure.error || "La source de messages ne répond pas.");
         }
         var data = await response.json();
         if (!Array.isArray(data.messages)) throw new Error("Format inattendu");
         render(data.messages);
       } catch (error) {
-        status.textContent = "Messagerie indisponible. La source de messages n’est pas encore connectée.";
+        status.textContent = "Messagerie indisponible. " + error.message;
       } finally {
         refresh.disabled = false;
       }

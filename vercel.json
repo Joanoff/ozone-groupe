@@ -35,6 +35,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/mails",
+      "destination": "/api/admin?view=mails"
+    },
+    {
       "source": "/admin/bots/console/:bot",
       "destination": "/admin"
     },
