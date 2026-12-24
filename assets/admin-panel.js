@@ -201,7 +201,73 @@
   function same() { return CATEGORIES.map(function (c) { return [c, c]; }); }
   function field(label, el, cls) { return h("label", { class: "res-field " + (cls || "") }, h("span", { text: label }), el); }
 
-  var mailEditor = null;
+  var mailEditor = null, charterEditor = null;
+  // Texte noir ou blanc selon la couleur de fond, pour rester lisible.
+  function ink(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return (n >> 16) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114 > 150 ? "#111111" : "#ffffff";
+  }
+  function charterForm() {
+    var root = h("div", {}, h("p", { class: "hint", text: "Chargement de la charte…" }));
+    api("/api/admin?view=charter").then(function (d) {
+      var inputs = {};
+      function input(key, label, tag, attrs, wide) {
+        var el = inputs[key] = h(tag, attrs);
+        el.value = d.charter[key];
+        if (!d.canEdit) el.disabled = true;
+        return h("label", { class: wide ? "wide" : "" }, label, el);
+      }
+      var title = h("strong", {}), tagline = h("p", {}), accent = h("span", { class: "adm-brand-btn", text: "Bouton accent" });
+      var sample = h("div", { class: "adm-brand-sample" }, title, tagline, accent);
+      var guide = h("iframe", { class: "adm-brand-guide", sandbox: "", title: "Aperçu du guide détaillé" });
+      var status = h("p", { class: "adm-access-status", role: "status" });
+      var save = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Enregistrer" });
+      function values() {
+        var out = {};
+        Object.keys(inputs).forEach(function (k) { out[k] = inputs[k].value; });
+        return out;
+      }
+      function font(name) { return '"' + name.replace(/["\\;<>{}]/g, "") + '", sans-serif'; }
+      function paint() {
+        var v = values();
+        title.textContent = v.name; tagline.textContent = v.tagline;
+        sample.style.background = v.primary; sample.style.color = ink(v.primary);
+        sample.style.fontFamily = font(v.bodyFont); title.style.fontFamily = font(v.titleFont);
+        accent.style.background = v.accent; accent.style.color = ink(v.accent);
+        guide.hidden = !v.guide.trim();
+        guide.srcdoc = '<meta charset="utf-8"><body style="margin:0;padding:12px;font:13px/1.6 sans-serif;color:#111;background:#fff">' + v.guide;
+      }
+      var form = h("form", { class: "adm-brand", oninput: function () { status.textContent = "Changements non enregistrés."; paint(); }, onsubmit: function (ev) {
+        ev.preventDefault();
+        save.disabled = true; status.textContent = "Enregistrement…";
+        api("/api/admin", { action: "charter_save", charter: values() }).then(function () {
+          save.disabled = false; status.textContent = "Charte enregistrée.";
+        }, function (e) { save.disabled = false; status.textContent = e.message; });
+      } },
+        h("section", { class: "dash-card" }, h("h2", { text: "Identité visuelle" }),
+          h("div", { class: "adm-form" },
+            input("name", "Nom de marque", "input", { type: "text", maxlength: 60, required: "" }),
+            input("tagline", "Accroche", "input", { type: "text", maxlength: 120 }),
+            input("primary", "Couleur principale", "input", { type: "color" }),
+            input("accent", "Couleur accent", "input", { type: "color" }),
+            input("titleFont", "Police titres", "input", { type: "text", maxlength: 60 }),
+            input("bodyFont", "Police corps", "input", { type: "text", maxlength: 60 }),
+            input("rules", "Règles d’usage (résumé)", "textarea", { rows: 3, maxlength: 2000 }, true),
+            input("guide", "Guide détaillé (HTML autorisé)", "textarea", { rows: 7, maxlength: 20000 }, true)),
+          d.canEdit ? h("div", { class: "staff-actions" }, save) : h("p", { class: "hint", text: "Lecture seule." }),
+          status),
+        h("aside", { class: "dash-card adm-brand-side" }, h("h3", { text: "Aperçu" }), sample,
+          h("img", { src: "/assets/logo.png", alt: "Logo Ozone Groupe", width: 56, height: 56 }),
+          guide,
+          h("p", { class: "hint", text: "Les fichiers sources (SVG, PNG) sont disponibles dans la bibliothèque ressources." })));
+      root.replaceChildren(form);
+      paint();
+    }, function (e) {
+      charterEditor = null;
+      root.replaceChildren(h("p", { class: "staff-empty", text: e.message }));
+    });
+    return root;
+  }
   function templateEditor() {
     var root = h("section", { class: "dash-card adm-mailtpl" }, h("p", { class: "hint", text: "Chargement du modèle de mail…" }));
     var SAMPLE = "Bonjour,<br><br>Merci pour ton message, nous revenons vers toi très vite.<br><br>À bientôt";
@@ -313,11 +379,12 @@
       return r.name.toLowerCase().slice(-ext.length) === ext ? r.name : r.name + ext;
     }
     function draw() {
-      var q = search.value.trim().toLocaleLowerCase("fr"), wanted = view === "charter" ? "Charte graphique" : category;
-      categoryField.hidden = view === "charter";
+      var q = search.value.trim().toLocaleLowerCase("fr"), wanted = category;
       editorSlot.hidden = view !== "charter";
       // Chargé une seule fois : un texte non enregistré survit à l'actualisation.
-      if (view === "charter") editorSlot.replaceChildren(mailEditor || (mailEditor = templateEditor()));
+      filters.hidden = table.hidden = view === "charter";
+      if (addBtn) addBtn.hidden = view === "charter";
+      if (view === "charter") editorSlot.replaceChildren(charterEditor || (charterEditor = charterForm()), mailEditor || (mailEditor = templateEditor()));
       var shown = d.resources.filter(function (r) { return (!wanted || r.category === wanted) && (r.name + " " + r.description).toLocaleLowerCase("fr").indexOf(q) >= 0; });
       body.replaceChildren.apply(body, shown.map(function (r) {
         var published = r.status !== "brouillon";
@@ -335,7 +402,7 @@
               if (confirm("Supprimer « " + r.name + " » ?")) post({ action: "resource_delete", id: r.id });
             } })));
       }));
-      if (!shown.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "res-empty", text: view === "charter" && d.canEdit ? "Ajoute une ressource dans la catégorie Charte graphique." : "Aucune ressource à afficher." })));
+      if (!shown.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "res-empty", text: "Aucune ressource à afficher." })));
       [].forEach.call(tabs.children, function (b) { b.setAttribute("aria-pressed", String(b.value === view)); });
     }
     [["library", "Bibliothèque"], ["charter", "Charte graphique"]].forEach(function (t) {
@@ -345,12 +412,14 @@
     search.addEventListener("input", draw);
     var head = h("tr", {});
     ["Ressource", "Type", "Taille", "Statut", "Ajouté", ""].forEach(function (t) { head.append(h("th", { scope: "col", text: t })); });
+    var filters = h("div", { class: "res-filters" }, categoryField, field("Recherche", search, "grow"), h("button", { class: "res-btn ghost", type: "button", text: "Actualiser", onclick: reload }));
+    var table = h("div", { class: "res-table" }, h("table", {}, h("thead", {}, head), body));
     var root = h("div", { class: "res" },
       h("header", { class: "res-head" }, h("div", {}, h("small", { text: "Organisation" }), h("h2", { text: "Ressources" }), h("p", { text: "Visuels, documents et charte graphique Ozone Groupe." })), d.canEdit ? addBtn : null),
       modal, tabs,
-      h("div", { class: "res-filters" }, categoryField, field("Recherche", search, "grow"), h("button", { class: "res-btn ghost", type: "button", text: "Actualiser", onclick: reload })),
+      filters,
       msg,
-      h("div", { class: "res-table" }, h("table", {}, h("thead", {}, head), body)),
+      table,
       editorSlot);
     draw();
     return [root];
