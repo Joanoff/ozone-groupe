@@ -7,7 +7,7 @@
     var load = document.createElement("div");
     load.className = "an-load";
     load.setAttribute("aria-hidden", "true");
-    load.innerHTML = '<img src="/assets/logo.svg" alt="">';
+    load.innerHTML = '<img src="/assets/logo.png" alt="">';
     document.body.appendChild(load);
     setTimeout(function () { load.classList.add("is-done"); }, 1100);
     setTimeout(function () { load.remove(); }, 1900);

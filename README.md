@@ -1,7 +1,7 @@
 # Ozone Groupe™
 
 <p align="center">
-  <img src="https://ozone-groupe.vercel.app/assets/logo.svg" alt="Ozone Groupe" width="100">
+  <img src="https://ozone-groupe.vercel.app/assets/favicon.png" alt="Ozone Groupe" width="100">
 </p>
 
 <h3 align="center">Le minimalisme, en mieux.</h3>

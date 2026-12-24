@@ -555,7 +555,7 @@
     var side = h("aside", { class: "dash-side", id: "dashSide" },
       h("div", { class: "dash-brandrow" },
         h("a", { class: "dash-brand", href: "/", "aria-label": "Ozone Groupe" },
-          h("span", { class: "mk" }, h("img", { src: "/assets/logo.svg", alt: "", width: "22", height: "22" })),
+          h("span", { class: "mk" }, h("img", { src: "/assets/logo.png", alt: "", width: "22", height: "22" })),
           h("span", { class: "tx" }, h("span", { class: "nm", text: "Ozone Groupe" }), h("span", { class: "sub", text: "Dashboard" }))),
         closeBtn),
       h("div", { class: "dash-quick" },
@@ -575,7 +575,7 @@
     while (side.firstChild) inner.appendChild(side.firstChild);
     var rail = h("nav", { class: "dash-server-rail", "aria-label": "Serveurs" });
     rail.appendChild(h("a", { class: "dash-rail-home", href: "/", title: "Accueil Ozone", "aria-label": "Accueil Ozone" },
-      h("img", { src: "/assets/logo.svg", alt: "" })));
+      h("img", { src: "/assets/logo.png", alt: "" })));
     rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
     var installed = [], missing = [];
     state.me.guilds.forEach(function (server) {

@@ -5536,3 +5536,11 @@ html[data-theme="dark"] .dash-page .dash-side {
 .dash-page .dash-search input:focus, .dash-page .dash-search input:focus-visible { outline: none; box-shadow: none; }
 .dash-page .dash-search:focus-within { box-shadow: 0 0 0 2px #ed8068; }
 .dash-page .dash-search-empty { padding: 10px 8px; font-size: 13px; color: #a0a3a5; }
+
+/* Logo Ozone : bannière (navbar, footer) */
+.brand .wordmark { display: block; width: auto; height: 20px; }
+.wf-foot .brand .wordmark { height: 24px; }
+/* Thème clair : l'argent est assombri pour rester lisible */
+html:not([data-theme="dark"]) .brand .wordmark,
+html:not([data-theme="dark"]) .an-load img { filter: brightness(.32); }
+.lg-logo img { padding: 7px; }

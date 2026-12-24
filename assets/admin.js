@@ -120,7 +120,7 @@
     side = h("aside", { class: "dash-side", id: "staffSide" },
       h("div", { class: "dash-brandrow" },
         h("a", { class: "dash-brand", href: "/", "aria-label": "Ozone Groupe" },
-          h("span", { class: "mk" }, h("img", { src: "/assets/logo.svg", alt: "", width: 22, height: 22 })),
+          h("span", { class: "mk" }, h("img", { src: "/assets/logo.png", alt: "", width: 22, height: 22 })),
           h("span", { class: "tx" }, h("span", { class: "nm", text: "Ozone Groupe" }), h("span", { class: "sub", text: "Panel admin" }))),
         h("button", { class: "dash-close", type: "button", "aria-label": "Fermer le menu", onclick: function () { setNav(false); } }, icon("x"))),
       h("div", { class: "dash-side-body" }, nav,
