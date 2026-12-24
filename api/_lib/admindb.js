@@ -4,6 +4,7 @@ const URL_ENV = "ADMIN_TURSO_DATABASE_URL", TOKEN_ENV = "ADMIN_TURSO_AUTH_TOKEN"
 const configured = () => !!(base.read(URL_ENV) && base.read(TOKEN_ENV));
 
 const DDL = [
+  `CREATE TABLE IF NOT EXISTS admin_access (user_id TEXT PRIMARY KEY, perms TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY, username TEXT, added_by TEXT NOT NULL, added_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS guild_prefs (guild_id TEXT PRIMARY KEY, assistance INTEGER NOT NULL, updated_by TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS admin_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, actor_id TEXT NOT NULL,

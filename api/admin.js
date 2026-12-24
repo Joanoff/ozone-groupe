@@ -25,7 +25,8 @@ async function botGuilds() {
   return out;
 }
 
-async function home(s, role) {
+async function home(s, role, perms) {
+  const can = (section) => perms.includes(section);
   const db = await store.db();
   const [list, logs, fiches, annonces] = await Promise.all([
     db.query("SELECT user_id, username, added_at FROM admins ORDER BY added_at"),
@@ -39,7 +40,15 @@ async function home(s, role) {
     const info = await partners.idInfo(String(id)).catch(() => ({}));
     return [String(id), { name: info.name || null, logo: info.logo || null }];
   })));
-  return { role, admins: list, founders, profiles, logs, partners: fiches, announcements: annonces };
+  // Un admin ne reçoit que les données des rubriques qui lui sont ouvertes.
+  return {
+    role, perms, founders, profiles,
+    admins: can("equipe") ? list : [],
+    logs: can("journal") ? logs : [],
+    partners: can("partenariats") ? fiches : [],
+    announcements: can("annonces") ? annonces : [],
+    access: role === "founder" ? await admins.accessList(list.map((a) => a.user_id)) : undefined,
+  };
 }
 
 async function assistInfo(s, id) {
@@ -83,6 +92,24 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const role = await admins.roleOf(s.userId);
   if (!role) throw new HttpError(403, "Réservé à l'équipe Ozone Groupe.");
 
+  // Contrôle côté serveur : masquer un onglet ne suffit pas.
+  const perms = await admins.permsOf(s.userId);
+  const need = (section) => { if (!perms.includes(section)) throw new HttpError(403, "Un fondateur ne t'a pas ouvert cet accès."); };
+  const section = b
+    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces" }[b.action]
+    : { mails: "mails", search: "assistance", guild: "assistance" }[q.get("view")];
+  if (section) need(section);
+
+  if (b && b.action === "access_save") {
+    if (role !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
+    const uid = String(b.user_id || "");
+    if (!SNOW.test(uid) || !Array.isArray(b.perms)) throw new HttpError(400, "Valeur invalide");
+    if (admins.founders().includes(uid) || !(await admins.roleOf(uid))) throw new HttpError(404, "Cet utilisateur n'est pas un admin.");
+    const saved = await admins.setPerms(uid, b.perms);
+    await admins.log(s, null, "Accès d'un admin modifié", { id: uid, accès: saved.join(", ") || "aucun" });
+    return send(res, 200, { ok: true });
+  }
+
   if (!b) {
     const view = q.get("view");
     if (view === "mails") return send(res, 200, { messages: await mails.inbox() });
@@ -104,7 +131,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
       if (!g) throw new HttpError(404, "Aucun de nos bots n'est sur ce serveur");
       return send(res, 200, { guild: g });
     }
-    return send(res, 200, await home(s, role));
+    return send(res, 200, await home(s, role, perms));
   }
 
   if (b.action === "admin_add" || b.action === "admin_remove") {
@@ -123,6 +150,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     } else {
       await admins.log(s, null, "Retrait d'un admin", { id: uid });
       await db.execute("DELETE FROM admins WHERE user_id = ?", [uid]);
+      await db.execute("DELETE FROM admin_access WHERE user_id = ?", [uid]);
     }
     return send(res, 200, { ok: true });
   }

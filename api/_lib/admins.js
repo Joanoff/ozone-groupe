@@ -13,6 +13,38 @@ async function roleOf(userId) {
   return rows.length ? "admin" : null;
 }
 
+const SECTIONS = ["assistance", "mails", "partenariats", "annonces", "equipe", "journal"];
+// Sans réglage enregistré, un admin a tout sauf la boîte mail.
+const DEFAULTS = SECTIONS.filter((s) => s !== "mails");
+
+function parsePerms(text) {
+  try { return JSON.parse(text).filter((s) => SECTIONS.includes(s)); } catch { return []; }
+}
+
+async function permsOf(userId) {
+  const role = await roleOf(userId);
+  if (role === "founder") return SECTIONS;
+  if (!role) return [];
+  const db = await store.db();
+  const [r] = await db.query("SELECT perms FROM admin_access WHERE user_id = ?", [String(userId)]);
+  return r ? parsePerms(r.perms) : DEFAULTS;
+}
+
+async function accessList(userIds) {
+  const db = await store.db();
+  const rows = await db.query("SELECT user_id, perms FROM admin_access");
+  const saved = new Map(rows.map((r) => [String(r.user_id), parsePerms(r.perms)]));
+  return Object.fromEntries(userIds.map((id) => [String(id), saved.get(String(id)) || DEFAULTS]));
+}
+
+async function setPerms(userId, perms) {
+  const db = await store.db();
+  const clean = SECTIONS.filter((s) => perms.includes(s));
+  await db.execute("INSERT INTO admin_access (user_id, perms) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET perms = excluded.perms",
+    [String(userId), JSON.stringify(clean)]);
+  return clean;
+}
+
 async function assistanceAllowed(guildId) {
   const db = await store.db();
   const [r] = await db.query("SELECT assistance FROM guild_prefs WHERE guild_id = ?", [String(guildId)]);
@@ -36,4 +68,4 @@ async function log(actor, guildId, action, detail) {
     await notifications.assistance(actor, guildId, action).catch((e) => console.error("[notif]", e.message));
 }
 
-module.exports = { founders, roleOf, assistanceAllowed, setAssistance, log };
+module.exports = { founders, roleOf, permsOf, accessList, setPerms, assistanceAllowed, setAssistance, log };

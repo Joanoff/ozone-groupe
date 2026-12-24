@@ -38,6 +38,7 @@
   var PATHS = {
     assistance: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/>',
     partenariats: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 6"/><path d="m21 5 1 9h-2M3 5 2 14l6.5 6.5a1.4 1.4 0 0 0 2-2M3 6h8"/>',
+    acces: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     equipe: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
     journal: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
     annonces: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9M10 21h4"/>',
@@ -57,7 +58,7 @@
     return s;
   }
 
-  var TABS = [["Support", [["assistance", "Assistance"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["journal", "Journal"]]]];
+  var TABS = [["Support", [["assistance", "Assistance"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
@@ -81,12 +82,17 @@
     return b;
   }
 
+  var allowed = null, mailsMounted = false;
   function show() {
     var tab = location.pathname.split("/")[2];
-    if (!TITLES[tab]) { tab = "assistance"; history.replaceState(null, "", "/admin/" + tab); }
+    var open = allowed || Object.keys(TITLES);
+    if (open.indexOf(tab) < 0) {
+      tab = open[0] || "assistance";
+      history.replaceState(null, "", "/admin/" + tab);
+    }
     Object.keys(TITLES).forEach(function (k) {
       buttons[k].setAttribute("aria-current", k === tab ? "page" : "false");
-      panels[k].hidden = k !== tab;
+      panels[k].hidden = k !== tab || (allowed !== null && allowed.indexOf(k) < 0);
     });
     title.textContent = TITLES[tab];
     setNav(false);
@@ -417,12 +423,56 @@
     return [card("Nouvelle annonce", "Envoyée dans la cloche de tous les membres connectés.", form), sent];
   }
 
+  function applyAccess(d) {
+    allowed = d.perms.slice();
+    if (d.role === "founder") allowed.push("bots", "acces");
+    // Même ordre que le menu, pour ouvrir la première rubrique autorisée.
+    allowed = Object.keys(TITLES).filter(function (k) { return allowed.indexOf(k) >= 0; });
+    Object.keys(buttons).forEach(function (k) { buttons[k].parentElement.style.display = allowed.indexOf(k) < 0 ? "none" : ""; });
+    Object.keys(buttons).forEach(function (k) {
+      var group = buttons[k].closest(".dash-group");
+      group.style.display = [].some.call(group.querySelectorAll("li"), function (li) { return li.style.display !== "none"; }) ? "" : "none";
+    });
+    if (!mailsMounted && allowed.indexOf("mails") >= 0) { mailsMounted = true; window.OzoneStaffMails.mount(panels.mails); }
+    show();
+  }
+
+  function accessCards(d) {
+    var labels = { assistance: "Assistance", mails: "Mails", partenariats: "Partenariats", annonces: "Annonces", equipe: "Équipe", journal: "Journal" };
+    var box = card("Accès des admins", "Cochez ce que chaque admin peut voir et modifier. Les fondateurs ont tous les accès.");
+    d.admins.forEach(function (a) {
+      var uid = String(a.user_id);
+      var name = ((d.profiles || {})[uid] || {}).name || a.username || uid;
+      var checks = Object.keys(labels).map(function (key) {
+        var input = h("input", { type: "checkbox", value: key });
+        input.checked = (d.access[uid] || []).indexOf(key) >= 0;
+        return input;
+      });
+      var row = h("fieldset", { onchange: function () {
+        row.disabled = true;
+        act({ action: "access_save", user_id: uid, perms: checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) }, "Accès enregistrés")
+          .then(function () { row.disabled = false; });
+      } }, h("legend", { text: name }));
+      row.style.cssText = "border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 22px";
+      checks.forEach(function (input) {
+        var label = h("label", {}, input, " " + labels[input.value]);
+        label.style.cursor = "pointer";
+        row.append(label);
+      });
+      box.append(row);
+    });
+    if (!d.admins.length) box.append(h("p", { class: "staff-empty", text: "Aucun admin pour le moment. Ajoutez-en un dans l’onglet Équipe." }));
+    return box;
+  }
+
   function load(done) {
     return api("/api/admin").then(function (d) {
       panels.assistance.replaceChildren(search);
       panels.partenariats.replaceChildren.apply(panels.partenariats, partnersCards(d.partners));
       panels.annonces.replaceChildren.apply(panels.annonces, announceCards(d.announcements));
       window.OzoneBots.mount(panels.bots, d.role);
+      if (d.role === "founder") panels.acces.replaceChildren(accessCards(d));
+      applyAccess(d);
       panels.equipe.replaceChildren(teamCard(d));
       panels.journal.replaceChildren(logCard(d.logs));
       roleTag.textContent = d.role === "founder" ? "Fondateur" : "Admin";
@@ -431,7 +481,6 @@
   }
 
   build();
-  window.OzoneStaffMails.mount(panels.mails);
   var search = searchCard();
   load();
   api("/api/me").then(function (me) {
