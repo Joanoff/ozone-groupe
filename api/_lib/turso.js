@@ -1,4 +1,3 @@
-
 class DBError extends Error {}
 class DBIntegrityError extends DBError {}
 
@@ -13,6 +12,7 @@ function read(name) {
   if (m && process.env.TURSO) {
     try { value = JSON.parse(process.env.TURSO)[GROUPS[m[1]]]?.[m[2] === "DATABASE_URL" ? "url" : "token"]; }
     catch { console.error("[DB] la variable TURSO n'est pas un JSON valide"); }
+    if (!value && process.env[name]) console.warn(`[DB] TURSO.${GROUPS[m[1]]} incomplet : repli sur l'ancienne variable ${name}`);
   }
   return String(value || process.env[name] || "").trim();
 }
