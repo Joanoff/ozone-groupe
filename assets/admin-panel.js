@@ -154,8 +154,8 @@
     var take = h("input", { type: "checkbox" });
     var msg = h("p", { class: "adm-access-status", role: "status" });
     function send(body) {
-      msg.textContent = "Enregistrement…";
-      api("/api/admin", body).then(reload, function (e) { msg.textContent = e.message; });
+      var done = body.action === "ticket_delete" ? "Demande supprimée" : body.id ? "Demande enregistrée" : "Demande créée";
+      api("/api/admin", body).then(function () { window.OzoneUI.toast(done); reload(); }, function (e) { msg.textContent = e.message; });
     }
     function field(label, el, wide) { return h("label", { class: wide ? "wide" : "" }, label, el); }
     return h("form", { onsubmit: function (ev) {
@@ -211,7 +211,7 @@
 
   var mailEditor = null;
   function templateEditor() {
-    var root = h("section", { class: "dash-card adm-mailtpl" }, h("p", { class: "hint", text: "Chargement du mail de réponse…" }));
+    var root = h("section", { class: "dash-card adm-mailtpl" }, window.OzoneUI.skeleton());
     api("/api/admin?view=mail_template").then(function (d) {
       var design = JSON.parse(JSON.stringify(d.design)), saved = JSON.stringify(design), source = d.source;
       var inputs = {}, last = null, timer, seq = 0, busy = false;
@@ -309,7 +309,7 @@
       var save = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enregistrer", onclick: function () { send(design); } });
       var test = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "M’envoyer un test", title: d.testTo, onclick: function () {
         busy = true; buttons(); status.textContent = "Envoi du test…";
-        api("/api/admin", { action: "mail_test", design: design }).then(function (r) { done("Test envoyé à " + r.to + "."); }, function (e) { done(e.message); });
+        api("/api/admin", { action: "mail_test", design: design }).then(function (r) { done("Test envoyé à " + r.to + "."); }, function (e) { done(e.message, true); });
       } });
       var undo = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Annuler les changements", onclick: function () {
         design = JSON.parse(saved); fill(); refresh(); status.textContent = "";
@@ -322,14 +322,14 @@
         save.disabled = undo.disabled = busy || JSON.stringify(design) === saved;
         test.disabled = reset.disabled = busy;
       }
-      function done(text) { busy = false; buttons(); status.textContent = text; }
+      function done(text, err) { busy = false; buttons(); status.textContent = ""; window.OzoneUI.toast(text, err); }
       function send(value) {
         busy = true; buttons(); status.textContent = "Enregistrement…";
         api("/api/admin", { action: "mail_template_save", design: value }).then(function () {
           if (value === null) { design = JSON.parse(JSON.stringify(d.defaults)); fill(); }
           saved = JSON.stringify(design); refresh();
           done("Enregistré. Les prochaines réponses utiliseront ce mail.");
-        }, function (e) { done(e.message); });
+        }, function (e) { done(e.message, true); });
       }
       // L'aperçu est construit par le serveur : il est identique au mail envoyé.
       function refresh() {
@@ -372,7 +372,9 @@
 
   function resources(d, reload) {
     var msg = h("p", { class: "adm-access-status", role: "status" });
-    function post(body) { msg.textContent = "Enregistrement…"; return api("/api/admin", body).then(reload, function (e) { msg.textContent = e.message; }); }
+    function post(body) {
+      return api("/api/admin", body).then(function () { window.OzoneUI.toast(body.action === "resource_delete" ? "Ressource supprimée" : "Statut mis à jour"); reload(); }, function (e) { window.OzoneUI.toast(e.message, true); });
+    }
 
     var file = h("input", { type: "file", class: "res-file", "aria-label": "Fichier (3 Mo max)" }), url = h("input", { type: "url", placeholder: "https://…" });
     var name = h("input", { type: "text", maxlength: 120, placeholder: "Titre de la ressource" });
@@ -395,7 +397,7 @@
     function close() { modal.close(); }
     function save(body) {
       submit.disabled = true; formMsg.textContent = "Envoi en cours…";
-      api("/api/admin", body).then(function () { close(); reload(); }, function (e) { submit.disabled = false; formMsg.textContent = e.message; });
+      api("/api/admin", body).then(function () { close(); window.OzoneUI.toast("Ressource ajoutée"); reload(); }, function (e) { submit.disabled = false; formMsg.textContent = e.message; });
     }
     var form = h("form", { class: "res-form", onsubmit: function (ev) {
       ev.preventDefault();
@@ -482,9 +484,10 @@
       var view = VIEWS[tab];
       if (!view) return;
       var n = seq[tab] = (seq[tab] || 0) + 1;
-      if (!panel.firstChild) panel.replaceChildren(h("p", { class: "hint", text: "Chargement…" }));
+      if (!panel.firstChild) panel.replaceChildren(window.OzoneUI.skeleton());
       api("/api/admin?view=" + view[0]).then(function (d) {
         if (n !== seq[tab]) return;
+        panel.classList.toggle("loaded", !!panel.querySelector(":scope > .sk-wrap"));
         panel.replaceChildren.apply(panel, view[1](d, function () { window.OzonePanel.show(tab, panel); }));
       }, function (e) { if (n === seq[tab]) panel.replaceChildren(h("p", { class: "staff-empty", text: e.message })); });
     }

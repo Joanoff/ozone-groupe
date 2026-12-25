@@ -24,10 +24,26 @@
       });
     });
   }
-  function say(text, err) { msg.textContent = text; msg.className = "staff-msg" + (err ? " err" : ""); if (err) msg.scrollIntoView({ block: "nearest" }); }
+  // Notifications en bas à droite et squelettes de chargement, partagés avec les autres scripts du panel.
+  var toasts;
+  function toast(text, err) {
+    if (!toasts) { toasts = h("div", { class: "adm-toasts", "aria-live": "polite" }); document.body.append(toasts); }
+    var box = h("div", { class: "adm-toast" + (err ? " err" : ""), role: err ? "alert" : "status" }, h("span", { text: text }),
+      h("button", { type: "button", "aria-label": "Fermer la notification", text: "✕", onclick: function () { box.remove(); } }));
+    toasts.append(box);
+    while (toasts.children.length > 3) toasts.firstChild.remove();
+    setTimeout(function () { box.remove(); }, err ? 8000 : 4000);
+  }
+  function skeleton() {
+    var box = h("div", { class: "sk-wrap sk-flat", role: "status", "aria-label": "Chargement" });
+    ["sk-title", "sk-line", "sk-card", "sk-card"].forEach(function (c) { box.append(h("div", { class: "sk " + c, "aria-hidden": "true" })); });
+    return box;
+  }
+  window.OzoneUI = { toast: toast, skeleton: skeleton };
+  function say(text, err) { if (text) toast(text, err); }
   function fail(e) { if (e.status === 401) return location.replace("/login"); say(e.message, true); }
   function when(at) { return new Date(at * 1000).toLocaleString("fr-FR"); }
-  function act(body, done) { say("Enregistrement…"); return api("/api/admin", body).then(function () { return load(done); }, fail); }
+  function act(body, done) { return api("/api/admin", body).then(function () { return load(done); }, fail); }
 
   function card(title, hint) {
     var c = h("section", { class: "dash-card" }, h("h2", { text: title }), hint ? h("p", { class: "hint", text: hint }) : null);
@@ -110,7 +126,7 @@
   function build() {
     var nav = h("nav", { class: "dash-nav", "aria-label": "Rubriques" });
     var main = h("div", { class: "dash-main" });
-    msg = h("p", { class: "staff-msg", role: "status", text: "Chargement…" });
+    msg = skeleton();
     main.append(msg);
     TABS.forEach(function (group) {
       var ul = h("ul", {});
@@ -364,9 +380,10 @@
     });
     d.admins.forEach(function (a) {
       var info = (d.profiles || {})[String(a.user_id)] || {};
-      box.append(h("div", { class: "adm-row" },
-        profile(info.name || a.username || a.user_id, a.user_id, info.logo, a.user_id + " · depuis le " + when(a.added_at)),
-        a.email ? h("a", { class: "adm-mail", href: "mailto:" + a.email, text: a.email }) : founder ? h("span", { class: "adm-mail none", text: "E-mail à renseigner" }) : null,
+      var who = profile(info.name || a.username || a.user_id, a.user_id, info.logo, a.user_id + " · depuis le " + when(a.added_at));
+      var mail = a.email ? h("a", { class: "adm-mail", href: "mailto:" + a.email, text: a.email }) : founder ? h("span", { class: "adm-mail none", text: "E-mail à renseigner" }) : null;
+      if (mail) who.querySelector(".grow").append(mail);
+      box.append(h("div", { class: "adm-row" }, who,
         founder ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: a.email ? "Modifier l’e-mail" : "Ajouter l’e-mail", onclick: function () { editEmail(a); } }) : null,
         founder ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Retirer", onclick: function () {
           if (confirm("Retirer cet admin ?")) act({ action: "admin_remove", user_id: a.user_id }, "Admin retiré");
@@ -498,7 +515,7 @@
       none.disabled = busy || same([]);
     }
     function level(k) { var c = current(); return c.indexOf(k + ":voir") >= 0 ? "voir" : c.indexOf(k) < 0 ? "" : EDITABLE.indexOf(k) < 0 ? "voir" : "modifier"; }
-    function report(text, err) { status.textContent = text; status.classList.toggle("err", !!err); }
+    function report(text, err) { if (!/…$/.test(text)) toast(text, err); }
     function save(perms, focus) {
       busy = true;
       var request = api("/api/admin", { action: "access_save", user_id: uid, perms: perms });
@@ -600,8 +617,12 @@
       panels.equipe.replaceChildren(teamCard(d));
       panels.journal.replaceChildren(logCard(d.logs));
       roleTag.textContent = d.role === "founder" ? "Fondateur" : "Admin";
+      msg.remove();
       say(done || "");
-    }, fail);
+    }, function (e) {
+      if (msg.isConnected) msg.replaceWith(msg = h("p", { class: "staff-empty", text: e.message }));
+      fail(e);
+    });
   }
 
   build();

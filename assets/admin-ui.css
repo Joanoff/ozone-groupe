@@ -336,7 +336,6 @@ html[data-theme="dark"] .res-pill.on { color: #ed8068; }
   .adm-team-form .grow { flex: 1 1 100%; }
   .adm-team-form .btn { width: 100%; }
   .adm-team .adm-row .adm-profile { flex: 1 1 100%; }
-  .adm-team .adm-row .adm-mail { width: 100%; }
   .adm-team .adm-row > .btn { flex: 1; }
 
   .res-field, .res-field.grow { flex: 1 1 100%; }
@@ -355,3 +354,14 @@ html[data-theme="dark"] .res-pill.on { color: #ed8068; }
   .res-modal .adm-form { grid-template-columns: minmax(0, 1fr); }
   .res-modal .staff-actions .btn { flex: 1; }
 }
+
+/* Notifications en bas à droite */
+.adm-toasts { position: fixed; z-index: 100; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.adm-toast { display: flex; align-items: center; gap: 12px; max-width: 100%; box-sizing: border-box; padding: 10px 10px 10px 14px; border: 1px solid var(--line-strong); border-left: 3px solid #30a46c; border-radius: 12px; background: var(--card); color: var(--text); font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .16); overflow-wrap: anywhere; pointer-events: auto; animation: adm-toast-in .25s ease-out; }
+.adm-toast.err { border-left-color: #e5484d; }
+.adm-toast button { flex: none; width: 28px; height: 28px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+@keyframes adm-toast-in { from { opacity: 0; transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { .adm-toast { animation: none; } }
+/* Équipe : e-mail sous l'ID */
+.adm-team .adm-mail { display: block; width: fit-content; max-width: 100%; margin-top: 2px; }
+.adm-team .adm-profile .grow { min-width: 0; overflow-wrap: anywhere; }

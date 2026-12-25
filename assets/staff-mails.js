@@ -263,8 +263,8 @@
     }
     async function load() {
       refresh.disabled = true;
-      status.textContent = "Chargement des messages…";
-      list.replaceChildren();
+      status.textContent = "";
+      list.replaceChildren(window.OzoneUI.skeleton());
       detail.replaceChildren();
       box.classList.remove("open");
       box.hidden = true;
@@ -279,6 +279,7 @@
         canEdit = data.canEdit === true;
         render(data.messages);
       } catch (error) {
+        list.replaceChildren();
         status.textContent = "Messagerie indisponible. " + error.message;
       } finally {
         refresh.disabled = false;
