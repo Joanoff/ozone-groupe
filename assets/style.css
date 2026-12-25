@@ -5577,3 +5577,10 @@ html[data-theme="dark"] body .btn.btn-primary:hover, html[data-theme="dark"] bod
 html[data-theme="dark"] body.home .an-hero .wf-table tr { background: #0a0a0a; border: 1px solid #262626; }
 html[data-theme="dark"] body.home .an-hero .wf-table td { border: 0; }
 html[data-theme="dark"] body.home .an-hero .wf-table tbody tr:hover { background: #0a0a0a; border-color: #1e40af; }
+
+/* Titres de groupe de la barre latérale */
+html[data-theme="dark"] .dash-page .dash-ghead { text-transform: none; letter-spacing: 0; font-size: 13px; border-radius: 0; border-bottom: 1px solid #222222; margin-bottom: 6px; }
+
+/* Logos des serveurs : bien visibles sur fond noir */
+html[data-theme="dark"] .dash-page .dash-server-btn .dash-avatar,
+html[data-theme="dark"] .dash-page .dash-server-btn.missing .dash-avatar { filter: none; opacity: 1; background-color: #222222; color: #ffffff; box-shadow: 0 0 0 1px #333333; }
