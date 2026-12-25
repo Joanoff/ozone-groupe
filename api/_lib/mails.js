@@ -285,7 +285,7 @@ async function reply(uid, text, files, author) {
   const values = { message: signed ? `${content}\n\n${author.name}\n${author.email}` : content, prenom: first.includes("@") ? "" : first, sujet: original.subject || "" };
   try {
     await deliver({
-      to, subject, ...(author && author.replyTo && author.email ? { replyTo: author.email } : {}), text: plain(design, values), html: render(design, values), attachments,
+      to, subject, text: plain(design, values), html: render(design, values), attachments,
       inReplyTo: original.messageId,
       references: [].concat(original.references || [], original.messageId || []),
     });

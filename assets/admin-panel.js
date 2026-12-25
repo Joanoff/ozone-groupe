@@ -497,17 +497,16 @@
     var email = h("input", { type: "email", maxlength: 254, value: d.email, placeholder: d.emailLocked ? "À renseigner par un fondateur" : "Adresse e-mail professionnelle" });
     email.readOnly = d.emailLocked;
     var sign = toggle(d.sign, "Signer mes réponses", "Ajoute mon pseudo et mon e-mail pro sous les réponses envoyées depuis Mails. Le destinataire les verra.");
-    var reply = toggle(d.replyTo, "Recevoir les retours sur mon e-mail pro", "Met mon adresse en « Répondre à ». Le destinataire la verra, et sa réponse n’arrivera pas dans la boîte commune.");
     var alerts = toggle(d.alerts, "Alertes de suivi", "M’envoyer un e-mail quand quelqu’un m’attribue une demande.");
     var submit = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Enregistrer" });
     var c = card("Paramètres");
     c.append(h("form", { onsubmit: function (ev) {
       ev.preventDefault(); submit.disabled = true;
-      api("/api/admin", { action: "prefs_save", email: email.value, sign: sign.input.checked, replyTo: reply.input.checked, alerts: alerts.input.checked })
+      api("/api/admin", { action: "prefs_save", email: email.value, sign: sign.input.checked, alerts: alerts.input.checked })
         .then(function () { window.OzoneUI.toast("Paramètres enregistrés"); reload(); }, function (e) { submit.disabled = false; window.OzoneUI.toast(e.message, true); });
     } },
       h("div", { class: "adm-form" }, h("label", { class: "wide" }, "Mon e-mail professionnel", email)),
-      sign.node, reply.node, alerts.node, h("div", { class: "staff-actions" }, submit)));
+      sign.node, alerts.node, h("div", { class: "staff-actions" }, submit)));
     return [c];
   }
 
