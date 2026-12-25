@@ -6,7 +6,7 @@
 .um-item, .um-modes button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .um-item { width: 100%; padding: 10px; }
 .um-item:hover, .um-modes button:hover, .um-modes button[aria-pressed="true"] { background: rgba(127,127,127,.16); }
-.um-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; padding: 6px 0; border-block: 1px solid var(--line); }
+.um-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0; padding: 6px 0; border-block: 1px solid var(--line); }
 .um-modes button { justify-content: center; height: 36px; }
 .um-modes button[aria-pressed="true"] { color: #ed8068; }
 .ac { width: min(1040px, 100%); margin: 0 auto; padding: 24px 16px; }

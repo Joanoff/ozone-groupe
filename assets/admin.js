@@ -90,16 +90,8 @@
     burger.setAttribute("aria-expanded", String(open));
   }
   function themeButton() {
-    var root = document.documentElement;
-    function dark() { return root.getAttribute("data-theme") === "dark"; }
-    function paint() { b.replaceChildren(icon(dark() ? "sun" : "moon")); b.setAttribute("aria-label", dark() ? "Passer en mode clair" : "Passer en mode sombre"); }
-    var b = h("button", { class: "theme-btn", type: "button", onclick: function () {
-      var t = dark() ? "light" : "dark";
-      if (t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
-      try { localStorage.setItem("ozone-theme", t); localStorage.removeItem("ozone-theme-mode"); } catch (e) {   }
-      paint();
-    } });
-    paint();
+    var b = h("button", { class: "theme-btn", type: "button", onclick: function () { window.OzoneTheme.apply(window.OzoneTheme.next(), true); } });
+    window.OzoneTheme.paint(b);
     return b;
   }
 

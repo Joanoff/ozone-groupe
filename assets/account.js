@@ -3,7 +3,7 @@
   var P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    drop: '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"/>', moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     system: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
@@ -26,15 +26,15 @@
       panel.hidden = false; btn.setAttribute("aria-expanded", "true");
       document.addEventListener("click", outside); document.addEventListener("keydown", esc);
     });
-    var modes = [["light", "sun", "Thème clair"], ["dark", "moon", "Thème sombre"], ["system", "system", "Thème du système"]].map(function (m) {
+    var modes = [["light", "sun", "Thème clair"], ["dark", "moon", "Thème sombre"], ["blue", "drop", "Thème bleu"], ["system", "system", "Thème du système"]].map(function (m) {
       return h("button", { type: "button", title: m[2], "aria-label": m[2], "aria-pressed": String(o.mode() === m[0]), onclick: function () {
         o.setMode(m[0]);
-        modes.forEach(function (b, i) { b.setAttribute("aria-pressed", String(["light", "dark", "system"][i] === m[0])); });
+        modes.forEach(function (b, i) { b.setAttribute("aria-pressed", String(["light", "dark", "blue", "system"][i] === m[0])); });
       } }, ic(m[1]));
     });
     panel.append(
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.open(); } }, ic("user"), h("span", { text: "Paramètres" })),
-      h("div", { class: "um-modes" }, modes[0], modes[1], modes[2]),
+      h("div", { class: "um-modes" }, modes[0], modes[1], modes[2], modes[3]),
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.logout(); } }, ic("out"), h("span", { text: "Déconnexion" })));
     return box;
   }

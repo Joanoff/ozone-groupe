@@ -20,7 +20,6 @@
   var DEF1 = 0xFF6B9D, DEF2 = 0x8B5CF6;
 
   var view = document.getElementById("view");
-  var sub = document.getElementById("dashSub");
   var state = { me: null, guild: null, data: null, tab: "overview", pid: null, range: 30, botId: PLAYER_ID };
   var toastTimer;
   var live = { poll: null, tick: null, st: null, players: null, at: 0, chosen: false };
@@ -248,12 +247,7 @@
 
 
   var THEME_KEY = "ozone-theme";
-  function currentTheme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
-  function paintThemeBtn(b) {
-    var dark = currentTheme() === "dark", label = dark ? "Passer en mode clair" : "Passer en mode sombre";
-    b.replaceChildren(icon(dark ? IC.sun : IC.moon));
-    b.setAttribute("title", label); b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", String(dark));
-  }
+  function currentTheme() { return window.OzoneTheme.current(); }
   function themeMode() { try { if (localStorage.getItem("ozone-theme-mode") === "system") return "system"; } catch (e) {   } return currentTheme(); }
   function setThemeMode(mode) {
     try { if (mode === "system") localStorage.setItem("ozone-theme-mode", mode); else localStorage.removeItem("ozone-theme-mode"); } catch (e) {   }
@@ -282,16 +276,13 @@
   }
   function applyTheme(t) {
     var changed = currentTheme() !== t;
-    if (t === "dark") document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme");
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", t === "dark" ? "#0a0a0a" : "#ffffff");
+    window.OzoneTheme.apply(t, false);
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {   }
-    [].forEach.call(document.querySelectorAll(".theme-btn:not(.notif-btn)"), paintThemeBtn);
     if (changed && state.page !== "account" && state.guild && state.data) renderGuild(true);
   }
   function themeBtn() {
-    var b = h("button", { class: "theme-btn", type: "button", onclick: function () { applyTheme(currentTheme() === "dark" ? "light" : "dark"); } });
-    paintThemeBtn(b);
+    var b = h("button", { class: "theme-btn", type: "button", onclick: function () { try { localStorage.removeItem("ozone-theme-mode"); } catch (e) {   } applyTheme(window.OzoneTheme.next()); } });
+    window.OzoneTheme.paint(b);
     return b;
   }
 
@@ -307,7 +298,6 @@
     stopLive();
     setHero(true);
     state.guild = null; state.data = null;
-    sub.textContent = "Choisis un serveur.";
     history.replaceState(null, "", "/dashboard");
     var gs = state.me.guilds;
     var first = gs.find(function (g) { return g.bot !== false || g.p2 === true || (g.manage && (g.protect !== false || g.dc !== false)); });
@@ -400,8 +390,6 @@
   }
 
   function setHero(on) {
-    var hero = document.querySelector(".dash-hero");
-    if (hero) hero.hidden = !on;
     document.getElementById("app").classList.toggle("in-guild", !on);
     document.getElementById("app").classList.remove("in-login");
   }
@@ -798,8 +786,9 @@
     function dark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
     var L = { pink: "#0a0a0a", green: "#2b2b2b", violet: "#555555", cyan: "#808080", amber: "#a8a8a8" };
     var D = { pink: "#ffffff", green: "#e0e0e0", violet: "#b8b8b8", cyan: "#8c8c8c", amber: "#666666" };
+    var B = { pink: "#60a5fa", green: "#93c5fd", violet: "#3b82f6", cyan: "#bfdbfe", amber: "#1d4ed8" };
     var o = {};
-    Object.keys(L).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return dark() ? D[k] : L[k]; } }); });
+    Object.keys(L).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return currentTheme() === "blue" ? B[k] : dark() ? D[k] : L[k]; } }); });
     return o;
   })();
   var gradId = 0;
