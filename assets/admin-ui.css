@@ -365,3 +365,10 @@ html[data-theme="dark"] .res-pill.on { color: #ed8068; }
 /* Équipe : e-mail sous l'ID */
 .adm-team .adm-mail { display: block; width: fit-content; max-width: 100%; margin-top: 2px; }
 .adm-team .adm-profile .grow { min-width: 0; overflow-wrap: anywhere; }
+
+/* Paramètres */
+.adm-pref { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.dash-page .staff-panel .adm-pref input { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.adm-pref strong { display: block; font-size: 14px; }
+.adm-pref small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.adm-pref + .staff-actions { margin-top: 8px; }

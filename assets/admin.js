@@ -52,6 +52,7 @@
   }
 
   var PATHS = {
+    parametres: '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
     ressources: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "vue-ensemble": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     statistiques: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -78,7 +79,7 @@
     return s;
   }
 
-  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"], ["ressources", "Ressources"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]]];
+  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"], ["ressources", "Ressources"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]], ["Compte", [["parametres", "Paramètres"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
@@ -458,6 +459,7 @@
     granted = d.perms;
     allowed = d.perms.map(function (k) { return k.split(":")[0]; });
     if (d.role === "founder") allowed.push("bots", "acces");
+    allowed.push("parametres");
     // Même ordre que le menu, pour ouvrir la première rubrique autorisée.
     allowed = Object.keys(TITLES).filter(function (k) { return allowed.indexOf(k) >= 0; });
     Object.keys(buttons).forEach(function (k) { buttons[k].parentElement.style.display = allowed.indexOf(k) < 0 ? "none" : ""; });

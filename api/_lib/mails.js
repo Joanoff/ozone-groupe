@@ -256,7 +256,13 @@ function readFiles(files) {
 }
 
 // Le destinataire est relu dans le mail d'origine, jamais fourni par le navigateur.
-async function reply(uid, text, files) {
+// Alerte interne : texte simple, envoyé à l'adresse pro de la personne désignée.
+async function assigned(to, title) {
+  await deliver({ to, subject: `Demande attribuée : ${title}`,
+    text: `Une demande de support vient de t'être attribuée :\n\n${title}\n\n${SITE}/admin/suivi\n\nTu peux désactiver ces alertes dans Paramètres.` });
+}
+
+async function reply(uid, text, files, author) {
   const attachments = readFiles(files);
   const content = String(text || "").trim();
   if (!Number.isInteger(uid) || uid < 1) throw new HttpError(400, "Message invalide");
@@ -275,10 +281,11 @@ async function reply(uid, text, files) {
 
   const design = await getDesign();
   const first = String((target.value[0] && target.value[0].name) || "").trim().split(/\s+/)[0];
-  const values = { message: content, prenom: first.includes("@") ? "" : first, sujet: original.subject || "" };
+  const signed = author && author.sign && author.email;
+  const values = { message: signed ? `${content}\n\n${author.name}\n${author.email}` : content, prenom: first.includes("@") ? "" : first, sujet: original.subject || "" };
   try {
     await deliver({
-      to, subject, text: plain(design, values), html: render(design, values), attachments,
+      to, subject, ...(author && author.replyTo && author.email ? { replyTo: author.email } : {}), text: plain(design, values), html: render(design, values), attachments,
       inReplyTo: original.messageId,
       references: [].concat(original.references || [], original.messageId || []),
     });
@@ -289,4 +296,4 @@ async function reply(uid, text, files) {
   return { to, subject };
 }
 
-module.exports = { inbox, reply, remove, templateInfo, saveDesign, preview, sendTest, render, getDesign };
+module.exports = { assigned, inbox, reply, remove, templateInfo, saveDesign, preview, sendTest, render, getDesign };

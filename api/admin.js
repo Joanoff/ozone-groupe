@@ -3,6 +3,7 @@ const session = require("./_lib/session");
 const access = require("./_lib/access");
 const admins = require("./_lib/admins");
 const store = require("./_lib/admindb");
+const prefs = require("./_lib/prefs");
 const partners = require("./_lib/partners");
 const discord = require("./_lib/discord");
 const notifications = require("./_lib/notifications");
@@ -120,7 +121,8 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     const view = q.get("view");
     if (view === "overview") return send(res, 200, await panel.overview(perms));
     if (view === "statistics") return send(res, 200, await panel.statistics());
-    if (view === "tickets") return send(res, 200, { ...(await panel.tickets()), ...editable("suivi") });
+    if (view === "tickets") return send(res, 200, { ...(await panel.tickets()), team: await panel.team(), me: String(s.userId), ...editable("suivi") });
+    if (view === "prefs") return send(res, 200, await prefs.get(s.userId));
     if (view === "resources") return send(res, 200, { ...(await resources.list()), ...editable("ressources") });
     if (view === "mail_template") return send(res, 200, { ...(await mails.templateInfo()), ...editable("mails") });
     if (view === "resource_file") return resources.file(res, q.get("id"));
@@ -167,13 +169,27 @@ module.exports = route(["GET", "POST"], async (req, res) => {
       await admins.log(s, null, "Retrait d'un admin", { id: uid });
       await db.execute("DELETE FROM admins WHERE user_id = ?", [uid]);
       await db.execute("DELETE FROM admin_access WHERE user_id = ?", [uid]);
+      await db.execute("DELETE FROM staff_prefs WHERE user_id = ?", [uid]);
     }
     return send(res, 200, { ok: true });
   }
-  if (b.action === "ticket_save") {
-    const title = await panel.save(b, s);
-    await admins.log(s, null, b.id ? "Demande de support modifiée" : "Demande de support créée", { sujet: title });
+  if (b.action === "prefs_save") {
+    await prefs.save(s.userId, b);
     return send(res, 200, { ok: true });
+  }
+  if (b.action === "ticket_save") {
+    const { title, notify } = await panel.save(b, s);
+    await admins.log(s, null, b.id ? "Demande de support modifiée" : "Demande de support créée", { sujet: title });
+    // La demande est déjà enregistrée : un échec d'envoi ne doit pas l'annuler.
+    let alert = null;
+    if (notify) {
+      try {
+        const p = await prefs.get(notify);
+        if (p.alerts && p.email) { await mails.assigned(p.email, title); alert = "sent"; }
+        else alert = "none";
+      } catch (e) { console.error("[suivi]", e.message); alert = "failed"; }
+    }
+    return send(res, 200, { ok: true, alert });
   }
   if (b.action === "ticket_delete") {
     await panel.remove(b.id);
@@ -207,7 +223,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     return send(res, 200, { ok: true, to });
   }
   if (b.action === "mail_reply") {
-    const sent = await mails.reply(b.uid, b.text, b.files);
+    const sent = await mails.reply(b.uid, b.text, b.files, { ...(await prefs.get(s.userId)), name: String(s.username || "Équipe Ozone Groupe") });
     await admins.log(s, null, "Réponse à un mail", { à: sent.to, sujet: sent.subject }).catch((e) => console.error("[mails]", e.message));
     return send(res, 200, { ok: true, to: sent.to });
   }

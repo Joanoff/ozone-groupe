@@ -144,6 +144,7 @@
     return d.days ? [kpis(items), activity, h("div", { class: "adm-cols even" }, community(d.days), records(d.days))] : [kpis(items), activity];
   }
 
+  var team = [], me = "";
   function ticketForm(t, reload) {
     var title = h("input", { type: "text", maxlength: 120, required: "", value: t.title || "" });
     var guild = h("input", { type: "text", inputmode: "numeric", value: t.guild_id || "" });
@@ -151,19 +152,29 @@
     Object.keys(STATUS).forEach(function (k) { status.append(h("option", { value: k, text: STATUS[k] })); });
     status.value = t.status || "ouvert";
     var note = h("textarea", { rows: 3, maxlength: 2000 }); note.value = t.note || "";
-    var take = h("input", { type: "checkbox" });
+    var who = h("select", {});
+    function choice(value, text) { who.append(h("option", { value: value, text: text })); }
+    var listed = team.some(function (m) { return m.id === t.assignee_id; });
+    choice("", "Non attribuée");
+    if (t.assignee && !listed) choice("keep", t.assignee);
+    team.forEach(function (m) { choice(m.id, m.name + (m.id === me ? " (moi)" : "")); });
+    who.value = listed ? t.assignee_id : t.assignee ? "keep" : "";
     var msg = h("p", { class: "adm-access-status", role: "status" });
     function send(body) {
       var done = body.action === "ticket_delete" ? "Demande supprimée" : body.id ? "Demande enregistrée" : "Demande créée";
-      api("/api/admin", body).then(function () { window.OzoneUI.toast(done); reload(); }, function (e) { msg.textContent = e.message; });
+      api("/api/admin", body).then(function (r) {
+        window.OzoneUI.toast(done + (r.alert === "sent" ? " · alerte envoyée" : r.alert === "none" ? " · sans alerte e-mail" : ""));
+        if (r.alert === "failed") window.OzoneUI.toast("L’alerte e-mail n’a pas pu être envoyée.", true);
+        reload();
+      }, function (e) { msg.textContent = e.message; });
     }
     function field(label, el, wide) { return h("label", { class: wide ? "wide" : "" }, label, el); }
     return h("form", { onsubmit: function (ev) {
       ev.preventDefault();
-      send({ action: "ticket_save", id: t.id, title: title.value, guild_id: guild.value, status: status.value, note: note.value, assignee: t.assignee, take: take.checked });
+      send({ action: "ticket_save", id: t.id, title: title.value, guild_id: guild.value, status: status.value, note: note.value, assignee_id: who.value });
     } },
       h("div", { class: "adm-form" }, field("Sujet", title, true), field("ID du serveur (facultatif)", guild), field("Statut", status), field("Notes internes", note, true),
-        h("label", { class: "wide" }, h("span", {}, take, " Me l’attribuer"))),
+        field("Attribuer à", who, true)),
       h("div", { class: "staff-actions" }, h("button", { class: "btn btn-primary btn-sm", type: "submit", text: t.id ? "Enregistrer" : "Créer la demande" }),
         t.id ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Supprimer", onclick: function () {
           if (confirm("Supprimer cette demande ?")) send({ action: "ticket_delete", id: t.id });
@@ -171,6 +182,7 @@
   }
 
   function followUp(d, reload) {
+    team = d.team || []; me = d.me || "";
     if (!d.canEdit) {
       var read = card("Demandes");
       d.tickets.forEach(function (t) {
@@ -477,7 +489,29 @@
     return [root];
   }
 
-  var VIEWS = { ressources: ["resources", resources], "vue-ensemble": ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };
+  function settings(d, reload) {
+    function toggle(checked, label, help) {
+      var input = h("input", { type: "checkbox" }); input.checked = checked;
+      return { input: input, node: h("label", { class: "adm-pref" }, input, h("span", {}, h("strong", { text: label }), h("small", { text: help }))) };
+    }
+    var email = h("input", { type: "email", maxlength: 254, value: d.email, placeholder: d.emailLocked ? "À renseigner par un fondateur" : "Adresse e-mail professionnelle" });
+    email.readOnly = d.emailLocked;
+    var sign = toggle(d.sign, "Signer mes réponses", "Ajoute mon pseudo et mon e-mail pro sous les réponses envoyées depuis Mails. Le destinataire les verra.");
+    var reply = toggle(d.replyTo, "Recevoir les retours sur mon e-mail pro", "Met mon adresse en « Répondre à ». Le destinataire la verra, et sa réponse n’arrivera pas dans la boîte commune.");
+    var alerts = toggle(d.alerts, "Alertes de suivi", "M’envoyer un e-mail quand quelqu’un m’attribue une demande.");
+    var submit = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Enregistrer" });
+    var c = card("Paramètres");
+    c.append(h("form", { onsubmit: function (ev) {
+      ev.preventDefault(); submit.disabled = true;
+      api("/api/admin", { action: "prefs_save", email: email.value, sign: sign.input.checked, replyTo: reply.input.checked, alerts: alerts.input.checked })
+        .then(function () { window.OzoneUI.toast("Paramètres enregistrés"); reload(); }, function (e) { submit.disabled = false; window.OzoneUI.toast(e.message, true); });
+    } },
+      h("div", { class: "adm-form" }, h("label", { class: "wide" }, "Mon e-mail professionnel", email)),
+      sign.node, reply.node, alerts.node, h("div", { class: "staff-actions" }, submit)));
+    return [c];
+  }
+
+  var VIEWS = { parametres: ["prefs", settings], ressources: ["resources", resources], "vue-ensemble": ["overview", overview], statistiques: ["statistics", statistics], suivi: ["tickets", followUp] };
   var seq = {};
   window.OzonePanel = {
     show: function (tab, panel) {
