@@ -11,16 +11,23 @@
     return el;
   }
 
+  // "Number ticker" : le nombre part de 0 et ralentit à l'arrivée, quand il devient visible.
   function countUp(el, to) {
-    if (still || to < 20) { el.textContent = nf.format(to); return; }
-    var t0 = null, dur = 1100;
-    function step(t) {
-      if (t0 === null) t0 = t;
-      var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = nf.format(Math.round(to * e));
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+    if (still || !("IntersectionObserver" in window)) { el.textContent = nf.format(to); return; }
+    el.textContent = "0";
+    el.style.fontVariantNumeric = "tabular-nums";
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      var t0 = null, dur = 2000;
+      requestAnimationFrame(function step(t) {
+        if (t0 === null) t0 = t;
+        var p = Math.min((t - t0) / dur, 1), e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+        el.textContent = nf.format(Math.round(to * e));
+        if (p < 1) requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    io.observe(el);
   }
 
   function dayLabel(iso) {
@@ -85,8 +92,8 @@
       [].forEach.call(section.querySelectorAll("[data-bot]"), function (li) {
         var b = bots[li.getAttribute("data-bot")];
         if (!b) return;
-        li.querySelector('[data-f="servers"]').textContent = nf.format(b.servers);
-        li.querySelector('[data-f="members"]').textContent = nf.format(b.members);
+        countUp(li.querySelector('[data-f="servers"]'), b.servers);
+        countUp(li.querySelector('[data-f="members"]'), b.members);
         var bar = li.querySelector(".bb-track i");
         bar.style.setProperty("--w", Math.max(4, Math.round((b.servers / maxS) * 100)) + "%");
         li.hidden = false; any = true;

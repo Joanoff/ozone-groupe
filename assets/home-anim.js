@@ -72,3 +72,16 @@
   addEventListener("resize", ask);
   draw();
 })();
+
+/* "Spotlight hover" : un halo suit la souris sur les cartes de l'accueil. */
+(function () {
+  "use strict";
+  var CARDS = ".an-hero .wf-table tbody tr, .home-steps li, .kpi";
+  document.addEventListener("pointermove", function (e) {
+    var card = e.target.closest && e.target.closest(CARDS);
+    if (!card) return;
+    var r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    card.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true });
+})();
