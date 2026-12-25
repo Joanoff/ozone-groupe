@@ -473,7 +473,7 @@
 
   var ACCESS_GROUPS = [
     ["Pilotage", [["vue-ensemble", "Vue d’ensemble", "Voir les serveurs de chaque bot."], ["statistiques", "Statistiques", "Suivre les commandes et les titres joués."], ["ressources", "Ressources", "Ajouter, télécharger et supprimer des fichiers et des liens."]]],
-    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes."], ["mails", "Mails", "Lire, répondre, supprimer et modifier le HTML des réponses."]]],
+    ["Support", [["assistance", "Assistance", "Chercher un serveur et ouvrir sa configuration."], ["suivi", "Suivi du support", "Créer, traiter et supprimer des demandes, modifier le mail d’attribution."], ["mails", "Mails", "Lire, répondre, supprimer et modifier le HTML des réponses."]]],
     ["Site", [["partenariats", "Partenariats", "Ajouter, modifier et supprimer les fiches."], ["annonces", "Annonces", "Envoyer et supprimer des notifications."]]],
     ["Administration", [["equipe", "Équipe", "Voir la liste des admins."], ["journal", "Journal", "Consulter les dernières actions."]]]
   ];

@@ -372,3 +372,12 @@ html[data-theme="dark"] .res-pill.on { color: #ed8068; }
 .adm-pref strong { display: block; font-size: 14px; }
 .adm-pref small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .adm-pref + .staff-actions { margin-top: 8px; }
+
+/* Paramètres */
+.adm-settings .adm-locked { margin: -6px 0 12px; }
+.adm-warning { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid #e5a23d; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+.adm-signature { margin: 0 0 0 30px; padding: 10px 14px; border-left: 3px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.adm-savebar { align-items: center; flex-wrap: wrap; margin-top: 16px; }
+
+/* Charte graphique : choix du mail */
+.adm-subject { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }

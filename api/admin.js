@@ -66,6 +66,9 @@ async function assistInfo(s, id) {
 module.exports = route(["GET", "POST"], async (req, res) => {
   const q = new URL(req.url, "http://x").searchParams;
   const b = req.method === "POST" ? body(req) : null;
+  // Deux mails personnalisables : les réponses (rubrique Mails) et l'attribution (rubrique Suivi).
+  const kind = (b ? b.kind : q.get("kind")) === "assign" ? "assign" : "reply";
+  const mailSection = kind === "assign" ? "suivi" : "mails";
 
   if (!b && q.get("view") === "notifs") {
     const me = store.configured() ? await session.get(req) : null;
@@ -100,7 +103,7 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const perms = await admins.permsOf(s.userId);
   // Une action demande le droit de modifier, une consultation celui de voir.
   const section = b
-    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources", mail_template_save: "mails", mail_preview: "mails", mail_test: "mails" }[b.action]
+    ? { mail_reply: "mails", mail_delete: "mails", partner_save: "partenariats", partner_delete: "partenariats", announce: "annonces", announce_delete: "annonces", ticket_save: "suivi", ticket_delete: "suivi", resource_add: "ressources", resource_delete: "ressources", resource_status: "ressources", mail_template_save: mailSection, mail_preview: mailSection, mail_test: mailSection }[b.action]
     : { mails: "mails", search: "assistance", guild: "assistance", overview: "vue-ensemble", statistics: "statistiques", tickets: "suivi", resources: "ressources", resource_file: "ressources", mail_template: "ressources" }[q.get("view")];
   if (section && !(b ? admins.canEdit : admins.canView)(perms, section)) {
     throw new HttpError(403, b && admins.canView(perms, section) ? "Tu as accès à cette rubrique en lecture seule." : "Un fondateur ne t'a pas ouvert cet accès.");
@@ -122,9 +125,9 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     if (view === "overview") return send(res, 200, await panel.overview(perms));
     if (view === "statistics") return send(res, 200, await panel.statistics());
     if (view === "tickets") return send(res, 200, { ...(await panel.tickets()), team: await panel.team(), me: String(s.userId), ...editable("suivi") });
-    if (view === "prefs") return send(res, 200, await prefs.get(s.userId));
+    if (view === "prefs") return send(res, 200, { ...(await prefs.get(s.userId)), name: String(s.username || "Équipe Ozone Groupe") });
     if (view === "resources") return send(res, 200, { ...(await resources.list()), ...editable("ressources") });
-    if (view === "mail_template") return send(res, 200, { ...(await mails.templateInfo()), ...editable("mails") });
+    if (view === "mail_template") return send(res, 200, { ...(await mails.templateInfo(kind)), ...editable(mailSection) });
     if (view === "resource_file") return resources.file(res, q.get("id"));
     if (view === "mails") return send(res, 200, { messages: await mails.inbox(), ...editable("mails") });
     if (view === "bots") {
@@ -177,15 +180,20 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     await prefs.save(s.userId, b);
     return send(res, 200, { ok: true });
   }
+  if (b.action === "prefs_test") {
+    const p = await prefs.get(s.userId);
+    if (!p.email) throw new HttpError(400, "Aucune adresse e-mail pro n'est enregistrée.");
+    return send(res, 200, { ok: true, to: await mails.sendAlertSample(p.email) });
+  }
   if (b.action === "ticket_save") {
-    const { title, notify } = await panel.save(b, s);
+    const { title, notify, ticket } = await panel.save(b, s);
     await admins.log(s, null, b.id ? "Demande de support modifiée" : "Demande de support créée", { sujet: title });
     // La demande est déjà enregistrée : un échec d'envoi ne doit pas l'annuler.
     let alert = null;
     if (notify) {
       try {
         const p = await prefs.get(notify);
-        if (p.alerts && p.email) { await mails.assigned(p.email, title); alert = "sent"; }
+        if (p.alerts && p.email) { await mails.assigned(p.email, { ...ticket, author: String(s.username || "Un membre de l'équipe") }); alert = "sent"; }
         else alert = "none";
       } catch (e) { console.error("[suivi]", e.message); alert = "failed"; }
     }
@@ -211,14 +219,15 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     await admins.log(s, null, "Statut d'une ressource modifié", { nom: name });
     return send(res, 200, { ok: true });
   }
-  if (b.action === "mail_preview") return send(res, 200, mails.preview(b.design || {}));
+  if (b.action === "mail_preview") return send(res, 200, mails.preview(b.design || {}, kind));
   if (b.action === "mail_template_save") {
-    await mails.saveDesign(b.design);
-    await admins.log(s, null, b.design === null ? "Mail de réponse réinitialisé" : "Mail de réponse modifié");
+    await mails.saveDesign(b.design, kind);
+    const what = kind === "assign" ? "Mail d'attribution" : "Mail de réponse";
+    await admins.log(s, null, `${what} ${b.design === null ? "réinitialisé" : "modifié"}`);
     return send(res, 200, { ok: true });
   }
   if (b.action === "mail_test") {
-    const to = await mails.sendTest(b.design);
+    const to = await mails.sendTest(b.design, kind);
     await admins.log(s, null, "Mail de test envoyé");
     return send(res, 200, { ok: true, to });
   }

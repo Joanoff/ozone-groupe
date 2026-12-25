@@ -101,7 +101,7 @@ async function save(b, s) {
   else await c.execute("INSERT INTO support_tickets (title, guild_id, status, assignee, assignee_id, note, updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [...values, now()]);
   // Alerte seulement si l'attribution change, et jamais à soi-même.
   const changed = assigneeId && assigneeId !== String((old && old.assignee_id) || "") && assigneeId !== String(s.userId);
-  return { title, notify: changed ? assigneeId : null };
+  return { title, notify: changed ? assigneeId : null, ticket: { title, status: b.status, note, assignee } };
 }
 
 async function remove(id) {

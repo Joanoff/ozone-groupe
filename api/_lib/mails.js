@@ -111,7 +111,7 @@ function remove(uid) {
   }, false);
 }
 
-// Présentation des réponses, réglée dans Ressources > Charte graphique.
+// Présentation des mails, réglée dans Ressources > Charte graphique.
 const SITE = "https://ozone-groupe.vercel.app";
 const HTML_MAX = 50000;
 const SIMPLE = {
@@ -120,8 +120,24 @@ const SIMPLE = {
   greeting: "", signature: "", buttonText: "", buttonUrl: "",
   footer: "L'équipe Ozone Groupe", showSite: true,
 };
-const TEXT_LIMITS = { title: 80, logo: 500, greeting: 300, signature: 600, buttonText: 60, buttonUrl: 500, footer: 300 };
-const DEFAULT_DESIGN = { mode: "simple", simple: SIMPLE, html: "" };
+const TEXT_LIMITS = { title: 80, logo: 500, subject: 150, body: 1000, greeting: 300, signature: 600, buttonText: 60, buttonUrl: 500, footer: 300 };
+// Alerte envoyée à la personne à qui une demande de support est attribuée.
+const ASSIGN_SIMPLE = {
+  ...SIMPLE,
+  subject: "Demande attribuée : {{sujet}}",
+  greeting: "Bonjour {{prenom}},",
+  body: "{{auteur}} vient de t'attribuer une demande de support.",
+  showRecap: true,
+  buttonText: "Ouvrir le suivi",
+  buttonUrl: `${SITE}/admin/suivi`,
+  footer: "Tu peux désactiver ces alertes dans Paramètres.",
+};
+const KINDS = {
+  reply: { key: "mail_config", simple: SIMPLE },
+  assign: { key: "mail_assign_config", simple: ASSIGN_SIMPLE },
+};
+const defaults = (kind) => ({ mode: "simple", simple: KINDS[kind].simple, html: "" });
+const STATUS = { ouvert: "Ouverte", en_cours: "En cours", resolu: "Résolue" };
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const lines = (s) => escapeHtml(s).replace(/\r?\n/g, "<br>");
@@ -148,9 +164,9 @@ ${footer ? `<tr><td style="padding:18px 28px;border-top:1px solid #e8e8e8;color:
 }
 
 // Rien de ce qui vient du navigateur n'est utilisé sans être revérifié.
-function cleanDesign(input) {
+function cleanDesign(input, kind = "reply") {
   const d = input || {}, from = d.simple || {}, simple = {};
-  for (const [key, fallback] of Object.entries(SIMPLE)) {
+  for (const [key, fallback] of Object.entries(KINDS[kind].simple)) {
     const value = from[key] === undefined ? fallback : from[key];
     if (typeof fallback === "boolean") simple[key] = !!value;
     else simple[key] = String(value).trim();
@@ -163,10 +179,13 @@ function cleanDesign(input) {
     if (simple[key] && !/^https:\/\/\S+$/i.test(simple[key])) throw new HttpError(400, "Les liens doivent commencer par https://");
   }
   if (!["left", "center"].includes(simple.align) || !["480", "560", "640"].includes(simple.width)) throw new HttpError(400, "Valeur invalide");
+  if (kind === "assign" && !simple.subject) throw new HttpError(400, "L'objet du mail est obligatoire.");
   const mode = d.mode === "html" ? "html" : "simple";
   const html = String(d.html || "");
   if (html.length > HTML_MAX) throw new HttpError(400, "Le HTML dépasse 50 000 caractères.");
-  if (mode === "html" && !html.includes("{{message}}")) throw new HttpError(400, "Garde {{message}} : c'est là que s'insère ta réponse.");
+  if (mode === "html" && !html.includes("{{message}}")) throw new HttpError(400, kind === "assign"
+    ? "Garde {{message}} : c'est là que s'insèrent le texte et le récapitulatif."
+    : "Garde {{message}} : c'est là que s'insère ta réponse.");
   return { mode, simple, html };
 }
 
@@ -174,49 +193,86 @@ function cleanDesign(input) {
 function render(design, values) {
   let html = design.mode === "html" ? design.html : build(design.simple);
   if (!values.prenom) html = html.replace(/ ?\{\{prenom\}\}/g, "");
-  const known = { message: lines(values.message), site: SITE, prenom: escapeHtml(values.prenom || ""), sujet: escapeHtml(values.sujet || ""),
-    date: new Date().toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }) };
-  return html.replace(/\{\{(message|site|prenom|sujet|date)\}\}/g, (all, key) => known[key]);
+  const known = { message: values.messageHtml || lines(values.message), site: SITE, prenom: escapeHtml(values.prenom || ""), sujet: escapeHtml(values.sujet || ""),
+    statut: escapeHtml(values.statut || ""), note: lines(values.note || ""), auteur: escapeHtml(values.auteur || ""), date: today() };
+  return html.replace(/\{\{(message|site|prenom|sujet|statut|note|auteur|date)\}\}/g, (all, key) => known[key]);
+}
+
+const today = () => new Date().toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
+
+// Remplace les variables dans un texte brut (objet, message, version texte).
+function fill(text, values) {
+  const t = values.prenom ? String(text) : String(text).replace(/ ?\{\{prenom\}\}/g, "");
+  return t.replace(/\{\{(site|prenom|sujet|statut|note|auteur|date)\}\}/g,
+    (all, k) => (k === "site" ? SITE : k === "date" ? today() : values[k] || ""));
 }
 
 // Version texte, pour les messageries qui n'affichent pas le HTML.
 function plain(design, values) {
   if (design.mode === "html") return values.message;
   const o = design.simple;
-  const fill = (t) => (values.prenom ? t : t.replace(/ ?\{\{prenom\}\}/g, ""))
-    .replace(/\{\{(site|prenom|sujet)\}\}/g, (all, k) => ({ site: SITE, prenom: values.prenom, sujet: values.sujet }[k] || ""));
-  return [fill(o.greeting), values.message, fill(o.signature)].filter(Boolean).join("\n\n");
+  return [fill(o.greeting, values), values.message, fill(o.signature, values)].filter(Boolean).join("\n\n");
+}
+
+// Objet, texte et HTML de l'alerte d'attribution.
+function composeAssign(design, values) {
+  const o = design.simple;
+  const body = fill(o.body, values);
+  const rows = o.showRecap ? [["Demande", values.sujet], ["Statut", values.statut], ["Attribuée par", values.auteur], ["Note", values.note]]
+    .filter(([, value]) => value) : [];
+  const table = rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e8e8e8;border-radius:8px;font-size:14px">${rows.map(([label, value], i) => {
+    const line = i ? "border-top:1px solid #e8e8e8;" : "";
+    return `<tr><td valign="top" style="${line}padding:10px 14px;color:#717171;white-space:nowrap">${label}</td><td style="${line}padding:10px 14px;word-break:break-word">${lines(value)}</td></tr>`;
+  }).join("")}</table>` : "";
+  const messageHtml = (body ? `<p style="margin:0 0 16px">${lines(body)}</p>` : "") + table;
+  const link = o.buttonText && o.buttonUrl ? `${o.buttonText} : ${o.buttonUrl}` : `${SITE}/admin/suivi`;
+  return {
+    subject: fill(o.subject, values).replace(/[\r\n]+/g, " ").slice(0, 200),
+    text: [fill(o.greeting, values), body, rows.map(([label, value]) => `${label} : ${value}`).join("\n"), link,
+      fill(o.signature, values), fill(o.footer, values)].filter(Boolean).join("\n\n"),
+    html: render(design, { ...values, messageHtml }),
+  };
 }
 
 const SAMPLE = { message: "Merci pour ton message.\nNous revenons vers toi très vite.", prenom: "Camille", sujet: "Question sur le bot" };
+const ASSIGN_SAMPLE = { prenom: "Camille", sujet: "Le bot ne rejoint plus le salon vocal", statut: "En cours",
+  note: "Signalé sur le Discord.\nÀ vérifier : permissions du salon.", auteur: "Alex" };
 
-async function getDesign() {
+// Aperçu et test passent par la même construction que le vrai envoi.
+function sample(design, kind) {
+  if (kind === "assign") return composeAssign(design, ASSIGN_SAMPLE);
+  return { subject: "Mail de réponse", text: plain(design, SAMPLE), html: render(design, SAMPLE) };
+}
+
+async function getDesign(kind = "reply") {
   const db = await store.db();
-  const rows = await db.query("SELECT key, value FROM settings WHERE key IN ('mail_config', 'mail_template')");
+  const rows = await db.query("SELECT key, value FROM settings WHERE key IN (?, 'mail_template')", [KINDS[kind].key]);
   const saved = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  if (saved.mail_config) return { ...DEFAULT_DESIGN, ...JSON.parse(saved.mail_config) };
+  if (saved[KINDS[kind].key]) return { ...defaults(kind), ...JSON.parse(saved[KINDS[kind].key]) };
   // Un HTML enregistré avec la version précédente reste actif.
-  if (saved.mail_template) return { mode: "html", simple: SIMPLE, html: saved.mail_template };
-  return DEFAULT_DESIGN;
+  if (kind === "reply" && saved.mail_template) return { mode: "html", simple: SIMPLE, html: saved.mail_template };
+  return defaults(kind);
 }
 
 // design = null revient au modèle d'origine.
-async function saveDesign(input) {
-  const clean = input === null ? null : cleanDesign(input);
+async function saveDesign(input, kind = "reply") {
+  const clean = input === null ? null : cleanDesign(input, kind);
   const db = await store.db();
-  if (clean) await db.execute("INSERT INTO settings (key, value) VALUES ('mail_config', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(clean)]);
-  else await db.execute("DELETE FROM settings WHERE key = 'mail_config'");
-  await db.execute("DELETE FROM settings WHERE key = 'mail_template'");
+  if (clean) await db.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [KINDS[kind].key, JSON.stringify(clean)]);
+  else await db.execute("DELETE FROM settings WHERE key = ?", [KINDS[kind].key]);
+  if (kind === "reply") await db.execute("DELETE FROM settings WHERE key = 'mail_template'");
 }
 
-function preview(input) {
-  const design = input.mode ? cleanDesign(input) : DEFAULT_DESIGN;
-  return { html: render(design, SAMPLE), source: build(design.simple) };
+function preview(input, kind = "reply") {
+  const design = input.mode ? cleanDesign(input, kind) : defaults(kind);
+  const mail = sample(design, kind);
+  return { html: mail.html, subject: mail.subject, source: build(design.simple) };
 }
 
-async function templateInfo() {
-  const design = await getDesign();
-  return { design, defaults: DEFAULT_DESIGN, preview: render(design, SAMPLE), source: build(design.simple), testTo: String(process.env.GMAIL_USER || "").trim() };
+async function templateInfo(kind = "reply") {
+  const design = await getDesign(kind);
+  const mail = sample(design, kind);
+  return { design, defaults: defaults(kind), preview: mail.html, subject: mail.subject, source: build(design.simple), testTo: String(process.env.GMAIL_USER || "").trim() };
 }
 
 async function deliver(message) {
@@ -226,18 +282,26 @@ async function deliver(message) {
   await transport.sendMail({ from: { name: "Ozone Groupe", address: user }, ...message });
 }
 
-// Le test part uniquement vers la boîte du site, jamais vers une adresse saisie dans le navigateur.
-async function sendTest(input) {
-  const design = cleanDesign(input);
-  const { user } = credentials();
+async function deliverTest(to, mail) {
   try {
-    await deliver({ to: user, subject: "[Test] Mail de réponse", text: plain(design, SAMPLE), html: render(design, SAMPLE) });
+    await deliver({ to, ...mail, subject: `[Test] ${mail.subject}` });
   } catch (e) {
     if (e instanceof HttpError) throw e;
     console.error("[mails]", e.message);
     throw new HttpError(502, "L'envoi du test a échoué.");
   }
-  return user;
+  return to;
+}
+
+// Depuis l'éditeur, le test part uniquement vers la boîte du site, jamais vers une adresse saisie dans le navigateur.
+function sendTest(input, kind = "reply") {
+  const design = cleanDesign(input, kind);
+  return deliverTest(credentials().user, sample(design, kind));
+}
+
+// Depuis Paramètres : exemple d'alerte envoyé à l'adresse pro enregistrée.
+async function sendAlertSample(to) {
+  return deliverTest(to, sample(await getDesign("assign"), "assign"));
 }
 
 // Vercel limite la requête à 4,5 Mo et le base64 alourdit les fichiers d'un tiers : 3 Mo au total.
@@ -255,13 +319,14 @@ function readFiles(files) {
   });
 }
 
-// Le destinataire est relu dans le mail d'origine, jamais fourni par le navigateur.
-// Alerte interne : texte simple, envoyé à l'adresse pro de la personne désignée.
-async function assigned(to, title) {
-  await deliver({ to, subject: `Demande attribuée : ${title}`,
-    text: `Une demande de support vient de t'être attribuée :\n\n${title}\n\n${SITE}/admin/suivi\n\nTu peux désactiver ces alertes dans Paramètres.` });
+// Alerte interne, envoyée à l'adresse pro de la personne désignée.
+async function assigned(to, ticket) {
+  const design = await getDesign("assign");
+  await deliver({ to, ...composeAssign(design, { prenom: ticket.assignee, sujet: ticket.title,
+    statut: STATUS[ticket.status] || "", note: ticket.note, auteur: ticket.author }) });
 }
 
+// Le destinataire est relu dans le mail d'origine, jamais fourni par le navigateur.
 async function reply(uid, text, files, author) {
   const attachments = readFiles(files);
   const content = String(text || "").trim();
@@ -296,4 +361,4 @@ async function reply(uid, text, files, author) {
   return { to, subject };
 }
 
-module.exports = { assigned, inbox, reply, remove, templateInfo, saveDesign, preview, sendTest, render, getDesign };
+module.exports = { assigned, sendAlertSample, inbox, reply, remove, templateInfo, saveDesign, preview, sendTest, render, getDesign };
