@@ -116,7 +116,7 @@ const SITE = "https://ozone-groupe.vercel.app";
 const HTML_MAX = 50000;
 const SIMPLE = {
   title: "Ozone Groupe", logo: "", showLogo: true, align: "left", width: "560",
-  headerColor: "#0a0a0a", accent: "#3b82f6", background: "#f4f4f5",
+  headerColor: "#0a0a0a", accent: "#1e40af", background: "#f4f4f5",
   greeting: "", signature: "", buttonText: "", buttonUrl: "",
   footer: "L'équipe Ozone Groupe", showSite: true,
 };

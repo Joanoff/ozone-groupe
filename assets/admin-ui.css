@@ -191,9 +191,9 @@
 .adm-access-actions .btn:disabled { opacity: .4; cursor: default; }
 /* En sombre, un interrupteur éteint doit se distinguer d'un interrupteur allumé. */
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #333333; }
-html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #1e345f; }
+html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #4165dd; }
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #9f9f9f; }
-html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #8098be; }
+html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #b0c3f6; }
 
 .adm-access-item { flex-wrap: wrap; cursor: default; }
 .adm-access-item .grow { flex: 1 1 140px; }
@@ -269,10 +269,10 @@ html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw
 .adm-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .adm-split { height: 8px; border-radius: 4px; overflow: hidden; background: var(--line-strong); }
 .adm-split.empty { background: var(--line); }
-.adm-split i { display: block; height: 100%; background: #60a5fa; }
+.adm-split i { display: block; height: 100%; background: var(--g); }
 
 /* Ressources */
-.res { --res-accent: #60a5fa; }
+.res { --res-accent: var(--g); }
 .res-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .res-head small, .res th { font: 500 11px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .res-head h2 { margin: 2px 0; font-size: 24px; font-weight: 600; }
@@ -299,8 +299,8 @@ html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw
 .res-name small { display: block; color: var(--muted); font-size: 11px; }
 .res-pill { display: inline-block; padding: 3px 10px; border: 0; border-radius: 999px; background: var(--line); color: var(--text); font: 500 12px/1.5 var(--font); }
 button.res-pill { cursor: pointer; }
-.res-pill.on { background: rgba(59, 130, 246, .16); color: #1d4ed8; }
-html[data-theme="dark"] .res-pill.on { color: #93c5fd; }
+.res-pill.on { background: rgba(91, 127, 240, .2); color: var(--g); }
+html[data-theme="dark"] .res-pill.on { color: var(--g); }
 .res .res-actions { text-align: right; white-space: nowrap; }
 .res-actions .icon { margin-left: 6px; }
 .res .res-empty { padding: 28px; text-align: center; color: var(--muted); }

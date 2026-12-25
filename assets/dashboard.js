@@ -783,12 +783,10 @@
 
   var NS = "http://www.w3.org/2000/svg";
   var COL = (function () {
-    function dark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
-    var L = { pink: "#0a0a0a", green: "#2b2b2b", violet: "#555555", cyan: "#808080", amber: "#a8a8a8" };
-    var D = { pink: "#ffffff", green: "#e0e0e0", violet: "#b8b8b8", cyan: "#8c8c8c", amber: "#666666" };
-    var B = { pink: "#60a5fa", green: "#93c5fd", violet: "#3b82f6", cyan: "#bfdbfe", amber: "#1d4ed8" };
+    var D = { pink: "#6b8cf2", green: "#9db3f7", violet: "#3b5fd9", cyan: "#c5d3fb", amber: "#1e40af" };
+    var B = { pink: "#ffffff", green: "#dbe4ff", violet: "#b4c6fa", cyan: "#93abf5", amber: "#7d99ea" };
     var o = {};
-    Object.keys(L).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return currentTheme() === "blue" ? B[k] : dark() ? D[k] : L[k]; } }); });
+    Object.keys(D).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return currentTheme() === "light" ? B[k] : D[k]; } }); });
     return o;
   })();
   var gradId = 0;

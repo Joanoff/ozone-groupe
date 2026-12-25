@@ -39,7 +39,7 @@
 .sm-sent p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .staff-mails .sm-icon{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;flex:none;border:1px solid #2a2a2a;border-radius:10px;background:#0e0e0e;color:#fff;cursor:pointer;transition:filter .15s}
 .staff-mails .sm-delete{background:#c62828;border-color:#c62828}
-.staff-mails .sm-send{background:#60a5fa;border-color:#60a5fa;color:#06122b}
+.staff-mails .sm-send{background:var(--g);border-color:var(--g);color:var(--on-g,#fff)}
 .staff-mails .sm-icon:hover{filter:brightness(1.18)}
 .staff-mails .sm-icon:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .staff-mails .sm-icon:disabled{opacity:.5;cursor:wait}

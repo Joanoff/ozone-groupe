@@ -6,9 +6,9 @@
 .um-item, .um-modes button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .um-item { width: 100%; padding: 10px; }
 .um-item:hover, .um-modes button:hover, .um-modes button[aria-pressed="true"] { background: rgba(127,127,127,.16); }
-.um-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0; padding: 6px 0; border-block: 1px solid var(--line); }
+.um-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; padding: 6px 0; border-block: 1px solid var(--line); }
 .um-modes button { justify-content: center; height: 36px; }
-.um-modes button[aria-pressed="true"] { color: #3b82f6; }
+.um-modes button[aria-pressed="true"] { color: var(--g); }
 .ac { width: min(1040px, 100%); margin: 0 auto; padding: 24px 16px; }
 .ac-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .ac-head h1 { font-size: 24px; }
@@ -16,12 +16,12 @@
 .ac-ic { display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); color: var(--text); cursor: pointer; }
 .ac-ic[hidden] { display: none; }
 .ac-ic:disabled, .ac-btn:disabled { opacity: .5; cursor: default; }
-.ac-ic.primary { background: #60a5fa; border-color: #60a5fa; color: #111; }
+.ac-ic.primary { background: var(--g); border-color: var(--g); color: #111; }
 .ac-ic.danger, .ac-btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
 .ac-card { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); }
 .ac-tabs { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .ac-tabs button { padding: 8px 14px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
-.ac-tabs button[aria-current="true"] { background: rgba(127,127,127,.16); color: #60a5fa; }
+.ac-tabs button[aria-current="true"] { background: rgba(127,127,127,.16); color: var(--g); }
 .ac-body { display: grid; gap: 14px; padding: 18px; justify-items: start; }
 .ac-body > * { max-width: 100%; }
 .ac-body h2 { font-size: 16px; margin-top: 8px; }
