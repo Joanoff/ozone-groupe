@@ -100,6 +100,7 @@
       panels[k].hidden = k !== tab || (allowed !== null && allowed.indexOf(k) < 0);
     });
     title.textContent = TITLES[tab];
+    [].forEach.call(document.querySelectorAll("#app dialog[open]"), function (d) { d.close(); });
     readTag.hidden = granted.indexOf(tab + ":voir") < 0;
     if (allowed && allowed.indexOf(tab) >= 0) window.OzonePanel.show(tab, panels[tab]);
     setNav(false);
@@ -350,9 +351,12 @@
         h("div", { class: "grow" }, h("strong", { text: name }), h("small", { text: subtitle })));
     }
     if (founder) {
-      var id = h("input", { inputmode: "numeric", placeholder: "ID Discord du nouvel admin", "aria-label": "ID Discord du nouvel admin" });
-      box.append(h("form", { class: "adm-row adm-team-form", onsubmit: function (ev) { ev.preventDefault(); act({ action: "admin_add", user_id: id.value }, "Admin ajouté"); } },
-        h("div", { class: "grow" }, id), h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Ajouter" })));
+      var id = h("input", { inputmode: "numeric", required: true, placeholder: "ID Discord", "aria-label": "ID Discord de l’admin", oninput: function () { submit.textContent = "Ajouter"; email.value = ""; } });
+      var email = h("input", { type: "email", required: true, maxlength: 254, autocomplete: "off", placeholder: "Adresse e-mail professionnelle", "aria-label": "Adresse e-mail professionnelle" });
+      var submit = h("button", { class: "btn btn-primary btn-sm", type: "submit", text: "Ajouter" });
+      var editEmail = function (a) { id.value = a.user_id; email.value = a.email || ""; submit.textContent = "Enregistrer l’e-mail"; email.focus(); };
+      box.append(h("form", { class: "adm-row adm-team-form", onsubmit: function (ev) { ev.preventDefault(); act({ action: "admin_add", user_id: id.value, email: email.value }, submit.textContent === "Ajouter" ? "Admin ajouté" : "E-mail enregistré"); } },
+        h("div", { class: "grow" }, id), h("div", { class: "grow" }, email), submit));
     }
     d.founders.forEach(function (f) {
       var info = (d.profiles || {})[String(f)] || {};
@@ -362,6 +366,8 @@
       var info = (d.profiles || {})[String(a.user_id)] || {};
       box.append(h("div", { class: "adm-row" },
         profile(info.name || a.username || a.user_id, a.user_id, info.logo, a.user_id + " · depuis le " + when(a.added_at)),
+        a.email ? h("a", { class: "adm-mail", href: "mailto:" + a.email, text: a.email }) : founder ? h("span", { class: "adm-mail none", text: "E-mail à renseigner" }) : null,
+        founder ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: a.email ? "Modifier l’e-mail" : "Ajouter l’e-mail", onclick: function () { editEmail(a); } }) : null,
         founder ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Retirer", onclick: function () {
           if (confirm("Retirer cet admin ?")) act({ action: "admin_remove", user_id: a.user_id }, "Admin retiré");
         } }) : null));

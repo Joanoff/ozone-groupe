@@ -37,11 +37,16 @@ async function addSince(c) {
   await c.execute("ALTER TABLE partners ADD COLUMN created_at INTEGER").catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
   await c.execute("UPDATE partners SET created_at = updated_at WHERE created_at IS NULL");
 }
+async function addEmail(c) {
+  const cols = await c.query("PRAGMA table_info(admins)");
+  if (cols.some((x) => x.name === "email")) return;
+  await c.execute("ALTER TABLE admins ADD COLUMN email TEXT").catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
+}
 async function db() {
   const c = client();
   if (!ready) ready = c.transaction(DDL.map((s) => [s, []])).catch((e) => { ready = null; throw e; });
   await ready;
-  if (!since) since = addSince(c).catch((e) => { since = null; throw e; });
+  if (!since) since = Promise.all([addSince(c), addEmail(c)]).catch((e) => { since = null; throw e; });
   await since;
   return c;
 }

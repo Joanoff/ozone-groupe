@@ -181,15 +181,23 @@
       if (!d.tickets.length) read.append(h("p", { class: "staff-empty", text: "Aucune demande pour le moment." }));
       return [read];
     }
-    var add = card("Nouvelle demande"); add.append(ticketForm({}, reload));
+    var modal;
+    function close() { modal.close(); }
+    modal = h("dialog", { class: "res-modal", "aria-labelledby": "ticketModalTitle", onclick: function (e) { if (e.target === modal) close(); } },
+      h("div", { class: "res-modal-head" }, h("h3", { id: "ticketModalTitle", text: "Nouvelle demande" }), h("button", { class: "res-btn icon", type: "button", "aria-label": "Fermer", text: "✕", onclick: close })),
+      ticketForm({}, function () { close(); reload(); }));
+    modal.addEventListener("close", function () { var f = modal.querySelector("form"); f.reset(); f.querySelector("[role=status]").textContent = ""; });
     var list = card("Demandes");
+    var head = h("div", { class: "adm-card-head" }, list.firstChild,
+      h("button", { class: "btn btn-primary btn-sm", type: "button", "aria-haspopup": "dialog", text: "Nouvelle demande", onclick: function () { modal.showModal(); } }));
+    list.append(head);
     d.tickets.forEach(function (t) {
       list.append(h("details", { class: "adm-ticket" },
         h("summary", {}, h("strong", { text: t.title }), h("span", { class: "staff-tag", text: STATUS[t.status] }), h("small", { text: t.assignee || "Non attribuée" })),
         ticketForm(t, reload)));
     });
     if (!d.tickets.length) list.append(h("p", { class: "staff-empty", text: "Aucune demande pour le moment." }));
-    return [add, list];
+    return [list, modal];
   }
 
   var view = "library", category = "";

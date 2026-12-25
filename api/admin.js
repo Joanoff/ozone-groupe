@@ -31,7 +31,7 @@ async function home(s, role, perms) {
   const can = (section) => admins.canView(perms, section);
   const db = await store.db();
   const [list, logs, fiches, annonces] = await Promise.all([
-    db.query("SELECT user_id, username, added_at FROM admins ORDER BY added_at"),
+    db.query("SELECT user_id, username, email, added_at FROM admins ORDER BY added_at"),
     db.query("SELECT at, actor_name, actor_id, guild_id, action, detail FROM admin_logs ORDER BY id DESC LIMIT 100"),
     partners.all(),
     notifications.announcements(),
@@ -45,7 +45,8 @@ async function home(s, role, perms) {
   // Un admin ne reçoit que les données des rubriques qui lui sont ouvertes.
   return {
     role, perms, founders, profiles,
-    admins: can("equipe") ? list : [],
+    // E-mail pro : envoyé seulement aux fondateurs et à la personne concernée.
+    admins: can("equipe") ? list.map(({ email, ...a }) => (role === "founder" || String(a.user_id) === String(s.userId) ? { ...a, email } : a)) : [],
     logs: can("journal") ? logs : [],
     partners: can("partenariats") ? fiches : [],
     announcements: can("annonces") ? annonces : [],
@@ -152,12 +153,16 @@ module.exports = route(["GET", "POST"], async (req, res) => {
     if (admins.founders().includes(uid)) throw new HttpError(409, "Un fondateur ne se gère que dans api/_lib/config.js.");
     const db = await store.db();
     if (b.action === "admin_add") {
+      const email = String(b.email || "").trim().toLowerCase();
+      if (email.length > 254 || !/^[^\s@<>?&#,;]+@[^\s@<>?&#,;]+\.[^\s@<>?&#,;]{2,}$/.test(email)) throw new HttpError(400, "Adresse e-mail professionnelle invalide");
+      const [known] = await db.query("SELECT 1 AS ok FROM admins WHERE user_id = ?", [uid]);
       let username = null;
       const token = readToken("DISCORD_BOT_TOKEN");
       if (token) username = await discord.call(`/users/${uid}`, { headers: { Authorization: `Bot ${token}` } })
         .then((u) => u.global_name || u.username, () => { throw new HttpError(400, "ID Discord introuvable"); });
-      await admins.log(s, null, "Ajout d'un admin", { id: uid, nom: username });
-      await db.execute("INSERT OR IGNORE INTO admins (user_id, username, added_by, added_at) VALUES (?, ?, ?, ?)", [uid, username, s.userId, Math.floor(Date.now() / 1000)]);
+      await admins.log(s, null, known ? "E-mail d'un admin modifié" : "Ajout d'un admin", { id: uid, nom: username });
+      await db.execute("INSERT INTO admins (user_id, username, email, added_by, added_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET email = excluded.email",
+        [uid, username, email, s.userId, Math.floor(Date.now() / 1000)]);
     } else {
       await admins.log(s, null, "Retrait d'un admin", { id: uid });
       await db.execute("DELETE FROM admins WHERE user_id = ?", [uid]);
