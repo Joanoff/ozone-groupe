@@ -47,7 +47,7 @@
     var t0 = performance.now(), ready = false, closed = false, step = -1;
     function close() {
       closed = true;
-      fill.style.width = "100%"; pct.textContent = "100 %";
+      el.style.setProperty("--fill", "1"); pct.textContent = "100 %";
       el.classList.add("out");
       setTimeout(function () { el.remove(); document.documentElement.classList.remove("booting"); }, 400);
     }
@@ -60,7 +60,7 @@
       if (closed) return;
       var p = Math.min((now - t0) / LOADER_MS, 1);
       var shown = ready ? p : Math.min(p, 0.97);
-      fill.style.width = (shown * 100).toFixed(1) + "%";
+      el.style.setProperty("--fill", shown.toFixed(3));
       pct.textContent = Math.floor(shown * 100) + " %";
       var i = 0;
       STEPS.forEach(function (st, k) { if (shown >= st[0]) i = k; });

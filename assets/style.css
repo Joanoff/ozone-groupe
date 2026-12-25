@@ -5617,3 +5617,20 @@ html[data-theme="dark"] body.home .kpi::after {
 html[data-theme="dark"] body.home .an-hero .wf-table tbody tr:hover::after,
 html[data-theme="dark"] body.home .home-steps li:hover::after,
 html[data-theme="dark"] body.home .kpi:hover::after { opacity: 1; }
+
+/* Chargement : le logo se remplit de liquide */
+.liquid {
+  position: relative; display: block; width: 112px; height: 112px; overflow: hidden; background: #262626;
+  -webkit-mask: url(/assets/logo.png) center / contain no-repeat; mask: url(/assets/logo.png) center / contain no-repeat;
+}
+.liquid i { position: absolute; left: 0; right: 0; height: 120%; top: calc(90% - var(--fill, 0) * 80%); background: #1e40af; transition: top .15s linear; }
+.liquid i::before {
+  content: ""; position: absolute; left: -112px; right: 0; bottom: 100%; height: 10px; margin-bottom: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 10' preserveAspectRatio='none'%3E%3Cpath fill='%231e40af' d='M0 5C14 -1.5 14 -1.5 28 5S42 11.5 56 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 56px 10px;
+  animation: liquid-wave .9s linear infinite;
+}
+@keyframes liquid-wave { to { transform: translateX(56px); } }
+.liquid-auto i { animation: liquid-rise 1.05s ease-in-out both; }
+@keyframes liquid-rise { from { top: 90%; } to { top: 10%; } }
+.boot .boot-line { display: none; }
+@media (prefers-reduced-motion: reduce) { .liquid i::before { animation: none; } }
