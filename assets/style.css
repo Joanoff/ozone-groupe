@@ -5520,8 +5520,8 @@ a.notif-item:hover { background: var(--bg-soft); }
 .dash-page .dash-navbtn .ic { color: #b9bcbe; }
 .dash-page .dash-navbtn:hover { color: #f2f3f5; background: #383c40; }
 .dash-page .dash-navbtn:hover .ic { color: #f2f3f5; }
-.dash-page .dash-navbtn[aria-current="page"] { color: #ed8068; background: #292c2f; }
-.dash-page .dash-navbtn[aria-current="page"] .ic { color: #ed8068; }
+.dash-page .dash-navbtn[aria-current="page"] { color: #60a5fa; background: #292c2f; }
+.dash-page .dash-navbtn[aria-current="page"] .ic { color: #60a5fa; }
 .dash-page .dash-navbtn[aria-current="page"]::before { display: none; }
 .dash-page .dash-account { border-color: #44484c; }
 .dash-page .dash-shell.collapsed { grid-template-columns: 72px minmax(0, 1fr); }
@@ -5537,7 +5537,7 @@ a.notif-item:hover { background: var(--bg-soft); }
 .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { margin-left: 72px; width: calc(100% - 72px); }
 .dash-page .dash-server-btn:focus-visible, .dash-rail-home:focus-visible,
 .dash-rail-add:focus-visible, .dash-page .dash-navbtn:focus-visible {
-  outline: 2px solid #ed8068;
+  outline: 2px solid #60a5fa;
   outline-offset: -2px;
 }
 @media (max-width: 960px) {
@@ -5545,7 +5545,6 @@ a.notif-item:hover { background: var(--bg-soft); }
     width: min(310px, 94vw);
     background: #303438;
   }
-html[data-theme="dark"]:where([data-color="blue"]) .dash-page .dash-side { background: #1f3561; }
   .dash-page .dash-close { color: #c8c9ca; }
   .dash-page .dash-toggle.top { display: none; }
   .dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer,
@@ -5555,7 +5554,6 @@ html[data-theme="dark"] .dash-page .dash-side {
   background: #303438;
   border: 0;
 }
-html[data-theme="dark"]:where([data-color="blue"]) .dash-page .dash-side { background: #1f3561; }
 /* Adjustable module panel */
 :root { --dash-side-width: 350px; }
 @media (min-width: 961px) {
@@ -5574,7 +5572,7 @@ html[data-theme="dark"]:where([data-color="blue"]) .dash-page .dash-side { backg
     touch-action: none;
   }
   .dash-side-resize:hover, .dash-side-resize.dragging, .dash-side-resize:focus-visible {
-    background: #ed8068;
+    background: #60a5fa;
     outline: none;
   }
   .dash-shell.collapsed .dash-side-resize { display: none; }
@@ -5623,7 +5621,7 @@ html[data-theme="dark"]:where([data-color="blue"]) .dash-page .dash-side { backg
     background: transparent;
   }
   .dash-side-resize:hover::after, .dash-side-resize.dragging::after,
-  .dash-side-resize:focus-visible::after { background: #ed8068; }
+  .dash-side-resize:focus-visible::after { background: #60a5fa; }
   html.dash-resizing, html.dash-resizing * {
     cursor: col-resize !important;
     user-select: none !important;
@@ -5700,7 +5698,7 @@ html[data-theme="dark"]:where([data-color="blue"]) .dash-page .dash-side { backg
 
 /* Recherche du menu latéral */
 .dash-page .dash-search input:focus, .dash-page .dash-search input:focus-visible { outline: none; box-shadow: none; }
-.dash-page .dash-search:focus-within { box-shadow: 0 0 0 2px #ed8068; }
+.dash-page .dash-search:focus-within { box-shadow: 0 0 0 2px #60a5fa; }
 .dash-page .dash-search-empty { padding: 10px 8px; font-size: 13px; color: #a0a3a5; }
 
 /* Logo Ozone : bannière (navbar, footer) */
@@ -5724,3 +5722,17 @@ html[data-theme="dark"][data-color="blue"] body .btn.btn-primary,
 html[data-theme="dark"][data-color="blue"] body.home .btn.btn-primary { background: #60a5fa; border-color: #60a5fa; color: #06122b; }
 html[data-theme="dark"][data-color="blue"] body .btn.btn-primary:hover,
 html[data-theme="dark"][data-color="blue"] body.home .btn.btn-primary:hover { background: #93c5fd; border-color: #93c5fd; }
+
+/* Thème bleu : barre latérale du dashboard */
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-side { background: #0b1324; }
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-server-rail { background: #060b17; }
+html[data-theme="dark"][data-color="blue"] .dash-page :is(.dash-rail-home, .dash-server-btn .dash-avatar, .dash-brand .mk) { background: #111d35; }
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-rail-add { background: #0b1324; }
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-rail-divider { background: #24457c; }
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-search { background: #111d35; }
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-navbtn:hover { background: #111d35; }
+html[data-theme="dark"][data-color="blue"] .dash-page .dash-navbtn[aria-current="page"] { background: #172a4d; }
+@media (min-width: 961px) {
+  html[data-theme="dark"][data-color="blue"] .dash-page .dash.in-guild:has(.dash-shell) ~ .site-footer { background: linear-gradient(to right, #060b17 0 72px, #0b1324 72px var(--dash-side-width, 350px), var(--bg) var(--dash-side-width, 350px)); }
+  html[data-theme="dark"][data-color="blue"] .dash-page:has(.dash-shell.collapsed) .dash.in-guild:has(.dash-shell) ~ .site-footer { background: var(--bg); }
+}
