@@ -89,12 +89,6 @@
     shell.classList.toggle("nav-open", open); side.classList.toggle("open", open);
     burger.setAttribute("aria-expanded", String(open));
   }
-  function themeButton() {
-    var b = h("button", { class: "theme-btn", type: "button", onclick: function () { window.OzoneTheme.apply(window.OzoneTheme.next(), true); } });
-    window.OzoneTheme.paint(b);
-    return b;
-  }
-
   var allowed = null, mailsMounted = false, granted = [], readTag;
   function canEdit(k) { return granted.indexOf(k) >= 0; }
   function show() {
@@ -209,7 +203,7 @@
     var top = h("header", { class: "dash-top" }, burger,
       h("button", { class: "dash-toggle top", type: "button", "aria-label": "Réduire ou ouvrir le menu", onclick: collapse }, icon("panel")),
       h("div", { class: "dash-top-t" }, title),
-      h("div", { class: "dash-top-r" }, readTag, roleTag, themeButton()));
+      h("div", { class: "dash-top-r" }, readTag, roleTag));
     var collapsed = false;
     try { collapsed = localStorage.getItem("ozone_side") === "1"; } catch (e) {   }
     shell = h("div", { class: "dash-shell" + (collapsed ? " collapsed" : "") }, side,

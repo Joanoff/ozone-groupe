@@ -246,20 +246,12 @@
   }
 
 
-  var THEME_KEY = "ozone-theme";
-  function currentTheme() { return window.OzoneTheme.current(); }
-  function themeMode() { try { if (localStorage.getItem("ozone-theme-mode") === "system") return "system"; } catch (e) {   } return currentTheme(); }
-  function setThemeMode(mode) {
-    try { if (mode === "system") localStorage.setItem("ozone-theme-mode", mode); else localStorage.removeItem("ozone-theme-mode"); } catch (e) {   }
-    applyTheme(mode === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode);
-  }
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (themeMode() === "system") setThemeMode("system"); });
   function logout() {
     api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } state.page = null; renderLogin(); }, fail);
   }
   function userMenu() {
     var u = state.me.user;
-    return window.OzoneAccount.menu({ h: h, icon: icon, avatar: avatar("avatars", u.id, u.avatar, u.username), mode: themeMode, setMode: setThemeMode, open: openAccount, logout: logout });
+    return window.OzoneAccount.menu({ h: h, icon: icon, avatar: avatar("avatars", u.id, u.avatar, u.username), open: openAccount, logout: logout });
   }
   function openAccount(replace) {
     if (state.page !== "account") {
@@ -274,18 +266,6 @@
       saved: function (name) { state.me.user.username = name; },
       deleted: function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } location.href = "/login"; } });
   }
-  function applyTheme(t) {
-    var changed = currentTheme() !== t;
-    window.OzoneTheme.apply(t, false);
-    try { localStorage.setItem(THEME_KEY, t); } catch (e) {   }
-    if (changed && state.page !== "account" && state.guild && state.data) renderGuild(true);
-  }
-  function themeBtn() {
-    var b = h("button", { class: "theme-btn", type: "button", onclick: function () { try { localStorage.removeItem("ozone-theme-mode"); } catch (e) {   } applyTheme(window.OzoneTheme.next()); } });
-    window.OzoneTheme.paint(b);
-    return b;
-  }
-
   function userBar() {
     var u = state.me.user;
     return h("div", { class: "dash-bar" },
@@ -784,9 +764,8 @@
   var NS = "http://www.w3.org/2000/svg";
   var COL = (function () {
     var D = { pink: "#6b8cf2", green: "#9db3f7", violet: "#3b5fd9", cyan: "#c5d3fb", amber: "#1e40af" };
-    var B = { pink: "#ffffff", green: "#dbe4ff", violet: "#b4c6fa", cyan: "#93abf5", amber: "#7d99ea" };
     var o = {};
-    Object.keys(D).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return currentTheme() === "light" ? B[k] : D[k]; } }); });
+    Object.keys(D).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return D[k]; } }); });
     return o;
   })();
   var gradId = 0;

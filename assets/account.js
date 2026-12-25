@@ -26,15 +26,8 @@
       panel.hidden = false; btn.setAttribute("aria-expanded", "true");
       document.addEventListener("click", outside); document.addEventListener("keydown", esc);
     });
-    var modes = [["light", "sun", "Thème clair"], ["dark", "moon", "Thème sombre"], ["system", "system", "Thème du système"]].map(function (m) {
-      return h("button", { type: "button", title: m[2], "aria-label": m[2], "aria-pressed": String(o.mode() === m[0]), onclick: function () {
-        o.setMode(m[0]);
-        modes.forEach(function (b, i) { b.setAttribute("aria-pressed", String(["light", "dark", "system"][i] === m[0])); });
-      } }, ic(m[1]));
-    });
     panel.append(
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.open(); } }, ic("user"), h("span", { text: "Paramètres" })),
-      h("div", { class: "um-modes" }, modes[0], modes[1], modes[2]),
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.logout(); } }, ic("out"), h("span", { text: "Déconnexion" })));
     return box;
   }

@@ -191,9 +191,7 @@
 .adm-access-actions .btn:disabled { opacity: .4; cursor: default; }
 /* En sombre, un interrupteur éteint doit se distinguer d'un interrupteur allumé. */
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #333333; }
-html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob { background: #4165dd; }
 html[data-theme="dark"] .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #9f9f9f; }
-html[data-theme="dark"]:where([data-color="blue"]) .dash-page .adm-access .pt-sw input:not(:checked) + .pt-knob::after { background: #b0c3f6; }
 
 .adm-access-item { flex-wrap: wrap; cursor: default; }
 .adm-access-item .grow { flex: 1 1 140px; }
