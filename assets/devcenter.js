@@ -1383,7 +1383,12 @@
           try { nodes = BUILD[tab](P); }
           catch (e) { console.error(e); nodes = [h("div", { class: "dash-card" }, h("h2", { text: BY_TAB[tab].title }), h("p", { class: "hint", text: "Impossible d'afficher ce module : " + (e && e.message || e) }))]; }
           nodes.push(P.bar);
-          core.swap(box, nodes.filter(Boolean));
+          nodes = nodes.filter(Boolean);
+          var parts = nodes.filter(function (n) { return n.matches && n.matches(".dash-card:not(.dc-head), details.dc-mod") && n.querySelector("h2"); });
+          if (tab !== "dc" && tab !== "dctk" && parts.length > 1) nodes.splice(1, 0, h("nav", { class: "dc-toc", "aria-label": "Sections de la page" }, parts.map(function (n) {
+            return h("button", { type: "button", text: n.querySelector("h2").textContent, onclick: function () { if (n.tagName === "DETAILS") n.open = true; n.scrollIntoView({ behavior: "smooth", block: "start" }); } });
+          })));
+          core.swap(box, nodes);
           box.dataset.done = "1";
           if (state.tab === tab) core.setOnline("Devcenter", true);
         }, function (e) {

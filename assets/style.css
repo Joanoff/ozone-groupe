@@ -4783,37 +4783,8 @@ html[data-theme="dark"] .dash-page :is(.dash-shell, .dash-col, .dash-top) { back
 html[data-theme="dark"] .dash-page :is(.dash-card, .stat, .panel, .live-hero, .live-idle, .login-peek, .dash-login) { background-color: #070707; }
 html[data-theme="dark"] .dash-page .dash-navbtn[aria-current="page"] { background-color: rgba(255, 255, 255, .08); }
 
-.dash-page .dc:not(.ov) { --text: #dbdee1; --muted: #b5bac1; --muted-soft: #949ba4; --line: #3f4147; --line-strong: #4e5058; --card: #1e1f22; --bg-soft: #232428; --surface-2: #2b2d31; --g: #5865f2; --on-g: #fff;
-  max-width: 760px; padding: 13px; border-radius: 13px; background: #1a1a1e; color: #dbdee1; font-family: "gg sans", "Noto Sans", Inter, Arial, sans-serif; }
-.dash-page .dc:not(.ov) :is(h2, h3, strong, .hint, button, input, select, textarea) { font-family: inherit; }
-.dash-page .dc:not(.ov) :is(h2, h3, strong) { color: #f2f3f5; }
-.dash-page .dc:not(.ov) :is(.dash-card, .stat, details.dc-mod, .dc-mcard, .dv-box) { background: #242429; border: 1px solid #3a3b41; border-radius: 8px; box-shadow: none; }
-.dash-page .dc:not(.ov) :is(.dash-card, details.dc-mod, .dv-box) { border-left: 4px solid #4e5058; }
-.dash-page .dc:not(.ov) .dash-card:has(.dc-chip.on), .dash-page .dc:not(.ov) .dv-box.on { border-left-color: #3ba55d; }
-.dash-page .dc:not(.ov) .dash-card { padding: 13px 21px; }
-.dash-page .dc:not(.ov) .dash-card h2 { font-size: 21px; }
-.dash-page .dc:not(.ov) .hint { color: #949ba4; font-size: 13px; }
 .dc-ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; }
 .dc .dc-head h2 { display: flex; align-items: center; gap: 8px; }
-.dash-page .dc:not(.ov) .pt-row { padding: 13px 0; border-color: #3a3b41; }
-.dash-page .dc:not(.ov) .pt-t { border-left: 4px solid #4e5058; padding-left: 8px; }
-.dash-page .dc:not(.ov) :is(input[type="text"], input[type="number"], textarea, select) { background-color: #1e1f22; border: 1px solid #3a3b41; border-radius: 8px; color: #dbdee1; }
-.dash-page .dc:not(.ov) :is(.btn, .dv-btn) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; padding: 5px 13px; border: 1px solid transparent; border-radius: 8px; background: #34353b; color: #f2f3f5; font-size: 13px; font-weight: 500; box-shadow: none; cursor: pointer; }
-.dash-page .dc:not(.ov) :is(.btn, .dv-btn):hover { filter: brightness(1.15); transform: none; }
-.dash-page .dc:not(.ov) .btn-primary, .dash-page .dc:not(.ov) .dv-btn.blurple { background: #5865f2 !important; color: #fff !important; }
-.dash-page .dc:not(.ov) .dv-btn.green { background: #00863a; }
-.dash-page .dc:not(.ov) .btn-danger { background: #d22d39; }
-.dash-page .dc:not(.ov) :is(.btn, .dv-btn):disabled { opacity: .5; cursor: default; filter: none; }
-.dash-page .dc:not(.ov) .pt-sw { position: relative; display: inline-flex; width: auto; height: auto; }
-.dash-page .dc:not(.ov) .pt-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
-.dash-page .dc:not(.ov) .pt-sw .pt-knob { position: static; display: block; width: auto; height: auto; padding: 5px 13px; border: 0; border-radius: 8px; background: #34353b; color: #f2f3f5; font-size: 13px; line-height: 1.618; }
-.dash-page .dc:not(.ov) .pt-sw .pt-knob::before, .dash-page .dc:not(.ov) .pt-sw .pt-knob::after { content: none; }
-.dash-page .dc:not(.ov) .pt-sw .pt-knob::after { content: "Désactivé"; position: static !important; display: block; width: auto !important; height: auto !important; background: none !important; transform: none !important; box-shadow: none !important; border-radius: 0 !important; }
-.dash-page .dc:not(.ov) .pt-sw input:checked + .pt-knob { background: #00863a; }
-.dash-page .dc:not(.ov) .pt-sw input:checked + .pt-knob::after { content: "Activé"; }
-.dash-page .dc:not(.ov) .pt-sw input:focus-visible + .pt-knob { outline: 2px solid #5865f2; outline-offset: 2px; }
-.dash-page .dc:not(.ov) .pt-chip { background: #2b2d31; color: #dbdee1; border-color: #3a3b41; }
-.dash-page .dc:not(.ov) .dash-x { background: #34353b !important; color: #f2f3f5 !important; }
 .dv-msg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 13px; }
 .dv-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 13px; }
 .dv-box p { margin: 0; }
@@ -4856,7 +4827,7 @@ html[data-theme="dark"] .dash-page .dash-navbtn[aria-current="page"] { backgroun
 .dmd-h3 { font-size: 16px; font-weight: 700; margin: 2px 0; color: #f2f3f5; }
 .dmd-sub { font-size: 13px; color: #949ba4; }
 .dmd-gap { height: 8px; }
-.dmd-men { color: #c9cdfb; background: rgba(88, 101, 242, .3); border-radius: 3px; padding: 0 2px; }
+.dmd-men { color: #e4e4e7; background: rgba(127, 127, 127, .25); border-radius: 3px; padding: 0 2px; }
 .dmd-spoil { background: #1e1f22; color: transparent; border-radius: 3px; }
 .dmd-spoil:hover { color: inherit; }
 
@@ -5682,53 +5653,3 @@ html body .wf-copy h1 { font-size: 55px !important; }
 @media (min-width: 700px) { html body .wf-copy h1 { font-size: 89px !important; } }
 @media (min-width: 1200px) { html body .wf-copy h1 { font-size: 144px !important; } }
 
-/* Devcenter : pleine largeur, une identité par page */
-.dash-page .dash-main > .dc, .dash-page .dash-main div:has(> .dc) { max-width: none !important; width: 100%; }
-.dc:not(.tk):not(.ov) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; align-items: start; }
-.dc:not(.tk):not(.ov) > * { margin: 0; min-width: 0; }
-.dc:not(.tk):not(.ov) > :not(.dash-card), .dc > .dc-head { grid-column: 1 / -1; }
-.dash-page .dc > .dc-head { --h: 220; min-height: 190px; display: flex; flex-wrap: wrap; align-content: space-between; align-items: flex-start; gap: 21px; padding: 34px; border: 1px solid hsl(var(--h) 60% 50% / .35); border-radius: 4px; background: var(--pat, none), hsl(var(--h) 70% 50% / .07); }
-.dc > .dc-head h2 { font-size: clamp(26px, 3vw, 40px); }
-.dc-facts { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 34px; margin: 0; }
-.dc-facts dt { font-size: 13px; color: var(--muted); }
-.dc-facts dd { margin: 0; font: 600 24px var(--display); }
-.dc > .dash-card:not(.dc-head) { border-top: 2px solid hsl(var(--c, 220) 60% 50% / .6); }
-.pg-dc { --c: 210; }
-.dash-page .pg-dc > .dc-head { --h: 210; --pat: radial-gradient(hsl(210 75% 50% / .16) 1.5px, transparent 2px) 0 0/22px 22px; }
-.pg-dcmod { --c: 350; }
-.dash-page .pg-dcmod > .dc-head { --h: 350; --pat: linear-gradient(90deg, hsl(350 75% 50% / .16) 8px, transparent 8px); border-left-width: 8px; }
-.pg-dcbl { --c: 5; }
-.dash-page .pg-dcbl > .dc-head { --h: 5; --pat: repeating-linear-gradient(135deg, hsl(5 75% 50% / .16) 0 14px, transparent 14px 28px) top/100% 18px no-repeat; }
-.pg-dcar { --c: 145; }
-.dash-page .pg-dcar > .dc-head { --h: 145; --pat: repeating-radial-gradient(circle at 92% 50%, transparent 0 28px, hsl(145 75% 50% / .16) 29px 31px); }
-.pg-dccap { --c: 265; }
-.dash-page .pg-dccap > .dc-head { --h: 265; --pat: linear-gradient(hsl(265 75% 50% / .16) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, hsl(265 75% 50% / .16) 1px, transparent 1px) 0 0/40px 40px; border-style: dashed; }
-.pg-dclog { --c: 200; }
-.dash-page .pg-dclog > .dc-head { --h: 200; --pat: repeating-linear-gradient(transparent 0 23px, hsl(200 75% 50% / .16) 23px 24px); border-radius: 0; }
-.pg-dclv { --c: 42; }
-.dash-page .pg-dclv > .dc-head { --h: 42; --pat: linear-gradient(hsl(42 75% 50% / .16),hsl(42 75% 50% / .16)) 100% 100%/60px 100% no-repeat, linear-gradient(hsl(42 75% 50% / .16),hsl(42 75% 50% / .16)) calc(100% - 66px) 100%/60px 70% no-repeat, linear-gradient(hsl(42 75% 50% / .16),hsl(42 75% 50% / .16)) calc(100% - 132px) 100%/60px 40% no-repeat; }
-.pg-dcgw { --c: 320; }
-.dash-page .pg-dcgw > .dc-head { --h: 320; --pat: radial-gradient(hsl(320 75% 50% / .16) 5px, transparent 6px) 0 0/70px 54px, radial-gradient(hsl(320 75% 50% / .16) 3px, transparent 4px) 30px 20px/54px 70px; border-radius: 28px; }
-.pg-dcinv { --c: 170; }
-.dash-page .pg-dcinv > .dc-head { --h: 170; --pat: repeating-linear-gradient(60deg, hsl(170 75% 50% / .16) 0 1px, transparent 1px 34px), repeating-linear-gradient(-60deg, hsl(170 75% 50% / .16) 0 1px, transparent 1px 34px); }
-.pg-dcpart { --c: 230; }
-.dash-page .pg-dcpart > .dc-head { --h: 230; --pat: radial-gradient(circle at 80% 50%, hsl(230 75% 50% / .16) 70px, transparent 71px), radial-gradient(circle at 90% 50%, hsl(230 75% 50% / .16) 70px, transparent 71px); }
-.pg-dcrr { --c: 290; }
-.dash-page .pg-dcrr > .dc-head { --h: 290; --pat: conic-gradient(at 100% 0, hsl(290 75% 50% / .16), transparent 25%, hsl(290 75% 50% / .16) 50%, transparent 75%); border-radius: 4px 48px; }
-.pg-dctk { --c: 28; }
-.dash-page .pg-dctk > .dc-head { --h: 28; --pat: radial-gradient(circle at 0 50%, hsl(28 75% 50% / .16) 18px, transparent 19px); border-style: dashed; border-width: 2px; }
-.pg-dcj2c { --c: 190; }
-.dash-page .pg-dcj2c > .dc-head { --h: 190; --pat: repeating-linear-gradient(90deg, hsl(190 75% 50% / .16) 0 5px, transparent 5px 13px) bottom/100% 48px no-repeat; }
-.pg-dcaero { --c: 215; }
-.dash-page .pg-dcaero > .dc-head { --h: 215; --pat: repeating-linear-gradient(90deg, hsl(215 75% 50% / .16) 0 46px, transparent 46px 78px) 0 72%/100% 6px no-repeat; }
-.pg-dcrules { --c: 35; }
-.dash-page .pg-dcrules > .dc-head { --h: 35; --pat: linear-gradient(90deg, transparent 22px, hsl(35 75% 50% / .16) 22px 24px, transparent 24px 30px, hsl(35 75% 50% / .16) 30px 31px, transparent 31px); padding-left: 55px; }
-.pg-dcstaff { --c: 48; }
-.dash-page .pg-dcstaff > .dc-head { --h: 48; --pat: linear-gradient(hsl(48 75% 50% / .16), transparent 70%); justify-content: center; text-align: center; border-top-width: 6px; }
-.pg-dcinfo { --c: 250; }
-.dash-page .pg-dcinfo > .dc-head { --h: 250; --pat: radial-gradient(circle at 100% 100%, hsl(250 75% 50% / .16) 120px, transparent 121px); border-radius: 20px 20px 20px 2px; }
-.pg-dchor { --c: 100; }
-.dash-page .pg-dchor > .dc-head { --h: 100; --pat: repeating-conic-gradient(from 0deg at 90% 50%, hsl(100 75% 50% / .16) 0 2deg, transparent 2deg 30deg); }
-.pg-dccontainer { --c: 205; }
-.dash-page .pg-dccontainer > .dc-head { --h: 205; --pat: repeating-linear-gradient(hsl(205 75% 50% / .16) 0 1px, transparent 1px 16px), repeating-linear-gradient(90deg, hsl(205 75% 50% / .16) 0 1px, transparent 1px 16px); border-width: 2px; border-radius: 0; }
-.pg-dcrules .dc-head h2 { font-family: Georgia, serif; }
