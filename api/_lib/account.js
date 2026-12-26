@@ -39,6 +39,16 @@ async function profile(userId) {
   return p || null;
 }
 
+// Remplit l'e-mail avec celui de Discord (vérifié), sans écraser une adresse déjà enregistrée.
+async function fillEmail(user) {
+  if (!user.email || !user.verified || !store.configured()) return;
+  try {
+    const db = await database();
+    await db.execute("INSERT INTO account_profiles (user_id, username, email, timezone, updated_at) VALUES (?, ?, ?, ?, ?) " +
+      "ON CONFLICT(user_id) DO NOTHING", [String(user.id), user.username, user.email, "Europe/Paris", now()]);
+  } catch (e) { console.error("[compte]", e.message); }
+}
+
 // Privé par défaut : sans ligne en base, le profil n'est visible que par son propriétaire.
 async function sharing(userId) {
   if (!store.configured()) return null;
@@ -135,4 +145,4 @@ async function handle(req, res) {
   send(res, 200, await overview(s));
 }
 
-module.exports = { handle, record, profile, sharing, share };
+module.exports = { fillEmail, handle, record, profile, sharing, share };

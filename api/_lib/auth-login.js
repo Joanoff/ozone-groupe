@@ -10,7 +10,7 @@ module.exports = (req, res) => {
     client_id: clientId,
     redirect_uri: origin(req) + "/api/auth/callback",
     response_type: "code",
-    scope: "identify guilds",
+    scope: "identify guilds email guilds.join",
     state,
     prompt: "none",
   });
