@@ -81,3 +81,4 @@ html[data-theme="dark"] #profile .sk { background-image: linear-gradient(90deg, 
 #profile .bdg-rows li { padding: 18px; border-radius: 16px; background: var(--card); }
 #profile .bdg-rows li.on { background: linear-gradient(135deg, rgba(91,124,240,.12), var(--card) 60%); }
 #profile .bdg-rows .bdg-medal { width: 62px; height: 62px; }
+#bar .dash-bar { min-height: 57px; }

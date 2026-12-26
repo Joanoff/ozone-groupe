@@ -8,6 +8,12 @@ const { route, send } = require("./_lib/http");
 module.exports = route(["GET", "POST"], async (req, res) => {
   if (/[?&]view=account(&|$)/.test(req.url || "")) return account.handle(req, res);
   if (req.method === "GET" && /[?&]view=badges(&|$)/.test(req.url || "")) return badges.handle(req, res);
+  if (req.method === "GET" && /[?&]view=bar(&|$)/.test(req.url || "")) {
+    const s = await session.get(req);
+    if (!s) return send(res, 200, { guest: true });
+    const [admin, decoration] = await Promise.all([admins.roleOf(s.userId).catch(() => null), discord.userDecoration(s.userId)]);
+    return send(res, 200, { admin, user: { id: s.userId, avatar: s.avatar, decoration } });
+  }
   if (req.method !== "GET") return send(res, 405, { error: "Méthode non autorisée" });
   if (/(^|[?&])soft=1(&|$)/.test(req.url || "") && !(await session.get(req))) return send(res, 200, { guest: true });
   const s = await session.require(req);

@@ -160,9 +160,17 @@
     return e;
   }
   // Même barre que le dashboard. Les visiteurs non connectés ne la voient pas.
+  var BAR_KEY = "ozone_bar";
   function bar(root) {
-    fetch("/api/me?soft=1", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (me) {
-      if (!me.user || !window.OzoneAccount) return;
+    var shown = null;
+    function draw(me) {
+      var key = JSON.stringify(me);
+      if (key === shown) return;
+      shown = key;
+      if (!me.user || !window.OzoneAccount) {
+        root.replaceChildren(h("div", { class: "dash-bar" }, h("div", { class: "dash-bar-r" }, h("a", { class: "btn btn-ghost btn-sm", href: "/login", text: "Se connecter" }))));
+        return;
+      }
       var u = me.user, pic = h("img", { class: "dash-avatar", alt: "", src: u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=64" : "https://cdn.discordapp.com/embed/avatars/0.png" });
       if (u.decoration) pic = h("span", { class: "ozd" }, pic, h("img", { class: "ozd-frame", alt: "", src: u.decoration }));
       var menu = window.OzoneAccount.menu({
@@ -170,9 +178,15 @@
         icon: function (p) { var s = h("span", {}); s.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; return s; },
         open: function () { location.href = "/dashboard/parametres"; },
         badges: function () { location.href = "/dashboard/badges"; },
-        logout: function () { fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function () { location.href = "/login"; }); }
+        logout: function () { fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function () { try { localStorage.removeItem(BAR_KEY); } catch (x) {} location.href = "/login"; }); }
       });
       root.replaceChildren(h("div", { class: "dash-bar" }, h("div", { class: "dash-bar-r" }, me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin", text: "Panel admin" }) : null, menu)));
+    }
+    // Affichage immédiat avec la dernière version connue, puis mise à jour.
+    try { var saved = JSON.parse(localStorage.getItem(BAR_KEY)); if (saved && saved.user) draw(saved); } catch (x) {}
+    fetch("/api/me?view=bar", { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (me) {
+      try { if (me.user) localStorage.setItem(BAR_KEY, JSON.stringify(me)); else localStorage.removeItem(BAR_KEY); } catch (x) {}
+      draw(me);
     }).catch(function () {});
   }
   window.OzoneBadges = { view: view, profile: profile, bar: bar };
