@@ -1,75 +1,26 @@
-/* Devcenter : console de réglages */
-.pg-dc { --c: 210; }
-.pg-dcmod { --c: 350; }
-.pg-dcbl { --c: 5; }
-.pg-dcar { --c: 145; }
-.pg-dccap { --c: 265; }
-.pg-dclog { --c: 200; }
-.pg-dclv { --c: 42; }
-.pg-dcgw { --c: 320; }
-.pg-dcinv { --c: 170; }
-.pg-dcpart { --c: 230; }
-.pg-dcrr { --c: 290; }
-.pg-dctk { --c: 28; }
-.pg-dcj2c { --c: 190; }
-.pg-dcaero { --c: 215; }
-.pg-dcrules { --c: 35; }
-.pg-dcstaff { --c: 48; }
-.pg-dcinfo { --c: 250; }
-.pg-dchor { --c: 100; }
-.pg-dccontainer { --c: 205; }
-
+/* Devcenter : bleu uniquement. Les tickets gardent leur structure d'origine. */
 .dash-page .dash-main > .dc, .dash-page .dash-main div:has(> .dc) { max-width: none; width: 100%; }
-.dash-page .dash-main .dc { --a: hsl(var(--c, 220) 70% 52%); --l: var(--line); display: flex; flex-direction: column; gap: 0; }
-.dash-page .dash-main .dc :is(.dash-card, .stat, details.dc-mod) { background: transparent !important; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
-.dash-page .dash-main .dc > .dc-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 21px; padding: 34px 28px 28px; border-top: 3px solid var(--a); border-bottom: 1px solid var(--l); background: linear-gradient(hsl(var(--c) 70% 52% / .12), transparent) !important; }
-.dash-page .dash-main .dc > .dc-head h2 { font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -.035em; }
-.dash-page .dash-main .dc > .dc-head .dc-ico { width: 32px; height: 32px; margin-right: 13px; }
-.dash-page .dash-main .dc .dc-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 21px 0 0; border: 1px solid var(--l); border-radius: 10px; }
-.dash-page .dash-main .dc .dc-facts div { padding: 13px 21px; border-right: 1px solid var(--l); }
-.dash-page .dash-main .dc .dc-facts div:last-child { border: 0; }
-.dash-page .dash-main .dc .dc-facts dt { font-size: 13px; color: var(--muted); }
-.dash-page .dash-main .dc .dc-facts dd { margin: 3px 0 0; font: 600 22px var(--display); font-variant-numeric: tabular-nums; }
-.dash-page .dash-main .dc > .dash-card:not(.dc-head), .dash-page .dash-main .dc > details.dc-mod { padding: 34px 28px; scroll-margin-top: 70px; }
-.dash-page .dash-main .dc .pt-t strong { font-size: 14px; }
-.dash-page .dash-main .dc :is(.dc-text, .dc-area, .dc-num, select) { min-height: 42px; border-radius: 8px; }
-.dash-page .dash-main .dc :is(input, textarea, select):focus-visible { outline: 2px solid var(--a); outline-offset: 1px; }
-.dash-page .dash-main .dc.ov > * { width: 100%; }
-.dash-page .dash-main .dc.tk .dmd-embed { border-left-color: var(--a); border-radius: 10px; }
-
+.dash-page .dash-main .dc:not(.ov):not(.tk) :is(.dash-card, details.dc-mod) { background: #070b14 !important; border: 1px solid #1c2b4a; border-radius: 8px; margin: 0 0 12px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dc-head { border-top: 3px solid #2563eb; padding: 24px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk):has(> .dc-toc) { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.dash-page .dash-main .dc:not(.ov):not(.tk):has(> .dc-toc) > :is(.dc-head, .dc-bar) { grid-column: 1 / -1; }
+.dash-page .dash-main .dc .dc-toc { display: flex; flex-direction: column; background: #070b14; border: 1px solid #1c2b4a; border-radius: 8px; overflow: hidden; }
+.dash-page .dash-main .dc .dc-toc button { padding: 12px 16px; text-align: left; background: none; border: 0; border-left: 3px solid transparent; color: var(--muted); font: 500 14px var(--font); cursor: pointer; }
+.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { color: #fff; background: #14213d; border-left-color: #3b82f6; }
 .dash-page .dash-main .dc [hidden] { display: none !important; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-content: start; padding: 0 16px 16px; border: 1px solid hsl(var(--c) 70% 52% / .45); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > h2 { margin: 0 -16px; padding: 18px 20px 4px; font-size: 20px; background: hsl(var(--c) 70% 52% / .18); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > h2 + .hint { margin: -12px -16px 4px; padding: 0 20px 16px; background: hsl(var(--c) 70% 52% / .18); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 14px; padding: 16px; border: 1px solid var(--l); border-left: 3px solid hsl(var(--c) 70% 52%); border-radius: 6px; background: hsl(var(--c) 70% 52% / .05); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row.dc-wide { grid-column: 1 / -1; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row .pt-c, .dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row .pt-c :is(.dc-text, .dc-area, select) { width: 100%; max-width: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .btn { justify-self: start; }
-.dash-page .dash-main .dc .stat { border: 1px solid var(--l); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
-.dash-page .dash-main .dc .pt-sw { position: relative; display: inline-block; width: 52px !important; height: 28px !important; flex: none; }
-.dash-page .dash-main .dc .pt-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
-.dash-page .dash-main .dc .pt-sw .pt-knob { position: absolute; inset: 0; border-radius: 14px; background: #6b6b73 !important; border: 0; }
-.dash-page .dash-main .dc .pt-sw .pt-knob::before { content: none; }
-.dash-page .dash-main .dc .pt-sw .pt-knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transform: none; transition: left .15s; }
-.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: #1f9d55 !important; }
-.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob::after { left: 28px; }
-.dash-page .dash-main .dc .pt-sw input:focus-visible + .pt-knob { outline: 2px solid var(--text); outline-offset: 2px; }
-.dash-page .dash-main .dc:has(> .dc-toc) { display: grid; grid-template-columns: 230px minmax(0, 1fr); column-gap: 16px; align-items: start; align-content: start; }
-.dash-page .dash-main .dc:has(> .dc-toc) > :is(.dc-head, .dc-bar) { grid-column: 1 / -1; }
-.dash-page .dash-main .dc > .dc-head { margin-bottom: 16px; }
-.dash-page .dash-main .dc .dc-toc { display: flex; flex-direction: column; border: 1px solid var(--l); border-radius: 8px; overflow: hidden; position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; }
-.dash-page .dash-main .dc .dc-toc button { flex: none; padding: 12px 16px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--l); border-left: 3px solid transparent; color: var(--muted); font: 500 14px var(--font); cursor: pointer; }
-.dash-page .dash-main .dc .dc-toc button:hover { color: var(--text); }
-.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { color: var(--text); border-left-color: var(--a); background: hsl(var(--c) 70% 52% / .14); }
 .dash-page .dash-main .dc .dc-main { min-width: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) { display: flex; flex-wrap: wrap; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > * { flex: 1 1 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > h2 + .hint { max-width: none; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row { flex: 1 1 300px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row.dc-wide { flex-basis: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .btn { flex: none; }
-@media (max-width: 900px) {
-  .dash-page .dash-main .dc:has(> .dc-toc) { grid-template-columns: minmax(0, 1fr); }
-  .dash-page .dash-main .dc .dc-toc { position: static; max-height: 260px; margin-bottom: 12px; }
-}
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; padding: 20px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > * { flex: 1 1 100%; min-width: 0; margin: 0; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .pt-row { flex: 1 1 300px; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid #1c2b4a; border-radius: 8px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .pt-row.dc-wide { flex-basis: 100%; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .pt-row .pt-t { border: 0; padding: 0; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .btn { flex: none; }
+.dash-page .dash-main .dc .pt-sw { position: relative; display: inline-block; width: 48px; height: 26px; flex: none; }
+.dash-page .dash-main .dc .pt-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.dash-page .dash-main .dc .pt-sw .pt-knob { position: absolute; inset: 0; border-radius: 13px; background: #2a3550 !important; border: 0; }
+.dash-page .dash-main .dc .pt-sw .pt-knob::before { content: none; }
+.dash-page .dash-main .dc .pt-sw .pt-knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transform: none; }
+.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: #2563eb !important; }
+.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob::after { left: 25px; }
+.dash-page .dash-main .dc .pt-sw input:focus-visible + .pt-knob { outline: 2px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 900px) { .dash-page .dash-main .dc:not(.ov):not(.tk):has(> .dc-toc) { grid-template-columns: minmax(0, 1fr); } }

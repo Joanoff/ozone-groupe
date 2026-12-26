@@ -420,24 +420,9 @@
     var ICONS = { dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
       dctk: "file", dcj2c: "mic", dcaero: "package", dcrules: "paper", dcstaff: "crown", dcinfo: "message", dchor: "timer", dccontainer: "package" };
     function ico(name) { return h("img", { class: "dc-ico", src: "/assets/dc/" + name + ".png", alt: "" }); }
-    function facts(tab) {
-      var d = current && current.d; if (!d) return null;
-      var yes = function (v) { return v ? "Oui" : "Non"; }, f = d.forms || {}, r = d.rich || {}, len = function (k) { return (r[k] || []).length; }, out = [];
-      var key = { dcbl: "blacklist", dcar: "antiraid", dccap: "captcha", dclog: "logs", dclv: "levels", dcinv: "invitations", dcpart: "partnership", dcj2c: "j2c", dcrules: "rules" }[tab];
-      if (key) { var row = f[key]; out.push(["Configuration", row ? "Enregistrée" : "À créer"], ["Module actif", yes(row && row.enabled)]);
-        if (row) out.push(["Réglages remplis", Object.keys(row).filter(function (k) { return row[k] != null && row[k] !== "" && !(Array.isArray(row[k]) && !row[k].length); }).length]); }
-      if (tab === "dcgw") out.push(["Concours en cours", fr(d.giveaways && d.giveaways.active)]);
-      if (tab === "dcrr") out.push(["Panneaux", len("reactionroles")]);
-      if (tab === "dchor") out.push(["Messages", len("horaire")]);
-      if (tab === "dctk") out.push(["Catégories", d.tickets.config.categories.length]);
-      if (tab === "dccontainer") out.push(["Projets", fr(d.containers)]);
-      return out.length ? h("dl", { class: "dc-facts" }, out.map(function (x) { return h("div", {}, h("dt", { text: x[0] }), h("dd", { text: String(x[1]) })); })) : null;
-    }
     function head(tab, chip, extra) {
       var m = BY_TAB[tab];
-      var card = h("div", { class: "dash-card dc-head" }, h("div", {}, tab === "dc" ? h("h2", { text: m.title }) : h("h2", {}, ico(ICONS[tab]), h("span", { text: m.title })), h("p", { class: "hint", text: m.desc })), h("div", { class: "dc-head-r" }, chip ? chipOf(chip) : null, extra || null));
-      var list = facts(tab); if (list) card.appendChild(list);
-      return card;
+      return h("div", { class: "dash-card dc-head" }, h("div", {}, tab === "dc" ? h("h2", { text: m.title }) : h("h2", {}, ico(ICONS[tab]), h("span", { text: m.title })), h("p", { class: "hint", text: m.desc })), h("div", { class: "dc-head-r" }, chip ? chipOf(chip) : null, extra || null));
     }
     function enabledChip(row) { return !row ? ["none", "Non configuré"] : row.enabled ? ["on", "Actif"] : ["off", "Inactif"]; }
     function needSetup(P, tab, row) { return [head(tab, enabledChip(row)), dcNote(NEEDS_SETUP)]; }
@@ -1374,7 +1359,7 @@
 
     var openSub = {};
     function view(tab) {
-      var box = h("div", { class: "pt dc" + (tab === "dctk" ? " tk" : "") + (tab === "dc" ? " ov" : "") + " pg-" + tab }, core.skPanels());
+      var box = h("div", { class: "pt dc" + (tab === "dctk" ? " tk" : "") + (tab === "dc" ? " ov" : "") }, core.skPanels());
       function render(force) {
         window.onbeforeunload = null; current = null;
         load(force).then(function (d) {
@@ -1385,19 +1370,16 @@
           catch (e) { console.error(e); nodes = [h("div", { class: "dash-card" }, h("h2", { text: BY_TAB[tab].title }), h("p", { class: "hint", text: "Impossible d'afficher ce module : " + (e && e.message || e) }))]; }
           nodes.push(P.bar);
           nodes = nodes.filter(Boolean);
-          var parts = nodes.filter(function (n) { return n.matches && n.matches(".dash-card:not(.dc-head), details.dc-mod") && n.querySelector("h2"); });
-          if (tab !== "dc" && tab !== "dctk" && parts.length) {
-            var btns = parts.map(function (n, k) {
-              return h("button", { type: "button", text: n.querySelector("h2").textContent, onclick: function () { pick(k); } });
-            });
+          var parts = nodes.filter(function (n) { return n.matches(".dash-card:not(.dc-head):not(.stat), details.dc-mod") && n.querySelector("h2"); });
+          if (tab !== "dc" && tab !== "dctk" && parts.length > 1) {
+            var btns = parts.map(function (n, k) { return h("button", { type: "button", text: n.querySelector("h2").textContent, onclick: function () { pick(k); } }); });
             var pick = function (k) {
               openSub[tab] = k;
               parts.forEach(function (n, x) { n.hidden = x !== k; if (n.tagName === "DETAILS" && x === k) n.open = true; btns[x].setAttribute("aria-pressed", String(x === k)); });
             };
-            nodes.splice(1, 0, h("nav", { class: "dc-toc", "aria-label": "Sections de la page" }, btns));
             pick(Math.min(openSub[tab] || 0, parts.length - 1));
-            var bar = P.bar, main = h("div", { class: "dc-main" }, nodes.slice(2).filter(function (n) { return n !== bar; }));
-            nodes = [nodes[0], nodes[1], main, bar];
+            var rest = nodes.slice(1).filter(function (n) { return n !== P.bar; });
+            nodes = [nodes[0], h("nav", { class: "dc-toc", "aria-label": "Sections de la page" }, btns), h("div", { class: "dc-main" }, rest), P.bar];
           }
           core.swap(box, nodes);
           box.dataset.done = "1";
