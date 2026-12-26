@@ -1388,16 +1388,16 @@
           var parts = nodes.filter(function (n) { return n.matches && n.matches(".dash-card:not(.dc-head), details.dc-mod") && n.querySelector("h2"); });
           if (tab !== "dc" && tab !== "dctk" && parts.length) {
             var btns = parts.map(function (n, k) {
-              n.style.setProperty("--s", (k * 67 + 215) % 360);
               return h("button", { type: "button", text: n.querySelector("h2").textContent, onclick: function () { pick(k); } });
             });
             var pick = function (k) {
               openSub[tab] = k;
               parts.forEach(function (n, x) { n.hidden = x !== k; if (n.tagName === "DETAILS" && x === k) n.open = true; btns[x].setAttribute("aria-pressed", String(x === k)); });
             };
-            btns.forEach(function (b, k) { b.style.setProperty("--s", (k * 67 + 215) % 360); });
             nodes.splice(1, 0, h("nav", { class: "dc-toc", "aria-label": "Sections de la page" }, btns));
             pick(Math.min(openSub[tab] || 0, parts.length - 1));
+            var bar = P.bar, main = h("div", { class: "dc-main" }, nodes.slice(2).filter(function (n) { return n !== bar; }));
+            nodes = [nodes[0], nodes[1], main, bar];
           }
           core.swap(box, nodes);
           box.dataset.done = "1";

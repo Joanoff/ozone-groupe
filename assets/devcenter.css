@@ -38,17 +38,14 @@
 .dash-page .dash-main .dc.tk .dmd-embed { border-left-color: var(--a); border-radius: 10px; }
 
 .dash-page .dash-main .dc [hidden] { display: none !important; }
-.dash-page .dash-main .dc .dc-toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; padding: 16px 0; }
-.dash-page .dash-main .dc .dc-toc button { padding: 14px 16px; text-align: left; cursor: pointer; color: var(--text); font: 600 14px var(--font); border: 1px solid hsl(var(--s) 70% 52% / .4); border-bottom: 4px solid hsl(var(--s) 70% 52%); border-radius: 6px; background: hsl(var(--s) 70% 52% / .08); }
-.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { background: hsl(var(--s) 65% 40%); color: #fff; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-content: start; padding: 0 16px 16px; border: 1px solid hsl(var(--s, var(--c)) 70% 52% / .45); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > h2 { margin: 0 -16px; padding: 18px 20px 4px; font-size: 20px; background: hsl(var(--s, var(--c)) 70% 52% / .18); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > h2 + .hint { margin: -12px -16px 4px; padding: 0 20px 16px; background: hsl(var(--s, var(--c)) 70% 52% / .18); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 14px; padding: 16px; border: 1px solid var(--l); border-left: 3px solid hsl(var(--s, var(--c)) 70% 52%); border-radius: 6px; background: hsl(var(--s, var(--c)) 70% 52% / .05); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row.dc-wide { grid-column: 1 / -1; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row .pt-c, .dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row .pt-c :is(.dc-text, .dc-area, select) { width: 100%; max-width: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .btn { justify-self: start; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-content: start; padding: 0 16px 16px; border: 1px solid hsl(var(--c) 70% 52% / .45); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > h2 { margin: 0 -16px; padding: 18px 20px 4px; font-size: 20px; background: hsl(var(--c) 70% 52% / .18); }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > h2 + .hint { margin: -12px -16px 4px; padding: 0 20px 16px; background: hsl(var(--c) 70% 52% / .18); }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 14px; padding: 16px; border: 1px solid var(--l); border-left: 3px solid hsl(var(--c) 70% 52%); border-radius: 6px; background: hsl(var(--c) 70% 52% / .05); }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row.dc-wide { grid-column: 1 / -1; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row .pt-c, .dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row .pt-c :is(.dc-text, .dc-area, select) { width: 100%; max-width: 100%; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .btn { justify-self: start; }
 .dash-page .dash-main .dc .stat { border: 1px solid var(--l); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
 .dash-page .dash-main .dc .pt-sw { position: relative; display: inline-block; width: 52px !important; height: 28px !important; flex: none; }
 .dash-page .dash-main .dc .pt-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
@@ -58,3 +55,21 @@
 .dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: #1f9d55 !important; }
 .dash-page .dash-main .dc .pt-sw input:checked + .pt-knob::after { left: 28px; }
 .dash-page .dash-main .dc .pt-sw input:focus-visible + .pt-knob { outline: 2px solid var(--text); outline-offset: 2px; }
+.dash-page .dash-main .dc:has(> .dc-toc) { display: grid; grid-template-columns: 230px minmax(0, 1fr); column-gap: 16px; align-items: start; align-content: start; }
+.dash-page .dash-main .dc:has(> .dc-toc) > :is(.dc-head, .dc-bar) { grid-column: 1 / -1; }
+.dash-page .dash-main .dc > .dc-head { margin-bottom: 16px; }
+.dash-page .dash-main .dc .dc-toc { display: flex; flex-direction: column; border: 1px solid var(--l); border-radius: 8px; overflow: hidden; position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; }
+.dash-page .dash-main .dc .dc-toc button { flex: none; padding: 12px 16px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--l); border-left: 3px solid transparent; color: var(--muted); font: 500 14px var(--font); cursor: pointer; }
+.dash-page .dash-main .dc .dc-toc button:hover { color: var(--text); }
+.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { color: var(--text); border-left-color: var(--a); background: hsl(var(--c) 70% 52% / .14); }
+.dash-page .dash-main .dc .dc-main { min-width: 0; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) { display: flex; flex-wrap: wrap; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > * { flex: 1 1 100%; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > h2 + .hint { max-width: none; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row { flex: 1 1 300px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .pt-row.dc-wide { flex-basis: 100%; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head) > .btn { flex: none; }
+@media (max-width: 900px) {
+  .dash-page .dash-main .dc:has(> .dc-toc) { grid-template-columns: minmax(0, 1fr); }
+  .dash-page .dash-main .dc .dc-toc { position: static; max-height: 260px; margin-bottom: 12px; }
+}
