@@ -344,15 +344,18 @@ html[data-theme="dark"] .dash-page .dc { --ok: #4ade80; }
 .dash-page .dc .dc-pick-tag { padding: 3px 8px; border: 1px solid var(--bd); border-radius: 4px; background: var(--bg1); font-size: 12px; }
 .dash-page .dc .dc-pick-a { flex: none; width: 7px; height: 7px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .25s; }
 .dash-page .dc .dc-pick.open .dc-pick-a { transform: rotate(225deg); }
-.dash-page .dc .dc-pick-p { margin-top: 6px; padding: 6px; background: var(--bg1); border: 1px solid var(--bd); border-radius: 8px; animation: dcIn .25s var(--ease); }
-.dash-page .dash-main .dc .dc-pick-p input.dc-pick-s { width: 100%; box-sizing: border-box; min-height: 34px; padding: 6px 10px; margin-bottom: 6px; }
-.dash-page .dc .dc-pick-l { max-height: 232px; overflow-y: auto; overscroll-behavior: contain; }
-.dash-page .dc .dc-pick-o { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--tx); font: 400 13px var(--font); text-align: left; cursor: pointer; }
-.dash-page .dc .dc-pick-o:hover, .dash-page .dc .dc-pick-o:focus-visible { background: var(--bg2); }
-.dash-page .dc .dc-pick-o[aria-selected="true"] { background: var(--bg2); font-weight: 600; }
-.dash-page .dc .dc-pick-o[aria-selected="true"]::after { content: "✓"; }
-.dash-page .dc .dc-pick-none { margin: 0; padding: 8px 10px; color: var(--soft); font-size: 13px; }
-.dash-page .dash-main .dc .pt-row:has(.dc-pick.open) { align-items: start !important; }
+.dash-page .dc-pop { position: fixed; z-index: 1000; box-sizing: border-box; padding: 6px; background: var(--bg1); border: 1px solid var(--bd); border-radius: 8px; box-shadow: 0 16px 40px -12px rgba(0,0,0,.45); animation: dcPop .16s ease-out; }
+.dash-page .dc-pop.up { animation-name: dcPopUp; }
+@keyframes dcPop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes dcPopUp { from { opacity: 0; transform: translateY(4px); } }
+.dash-page .dc-pop input.dc-pick-s { display: block; width: 100%; box-sizing: border-box; min-height: 36px; margin: 0 0 6px; padding: 6px 10px; background: var(--bg2); border: 1px solid var(--bd); border-radius: 6px; color: var(--tx); font: 400 13px var(--font); outline: 0; box-shadow: none; }
+.dash-page .dc-pop input.dc-pick-s:focus { border-color: var(--soft); }
+.dash-page .dc-pick-l { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dash-page .dc-pick-o { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--tx); font: 400 13px var(--font); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.dash-page .dc-pick-o:hover, .dash-page .dc-pick-o:focus-visible { background: var(--bg2); outline: 0; }
+.dash-page .dc-pick-o[aria-selected="true"] { background: var(--bg2); font-weight: 600; }
+.dash-page .dc-pick-o[aria-selected="true"]::after { content: "✓"; }
+.dash-page .dc-pick-none { margin: 0; padding: 8px 10px; color: var(--soft); font-size: 13px; }
 
 /* Espacement bouton / message */
 .dash-page .dash-main .dc .dash-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -361,3 +364,31 @@ html[data-theme="dark"] .dash-page .dc { --ok: #4ade80; }
 .dash-page .dash-main .dc .dash-card .dash-actions + p.dc-note { margin: 0 !important; }
 .dash-page .dash-main .dc .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
 .dash-page .dc .ct-row .dc-pick { flex: 1 1 220px; width: auto; }
+
+/* Champ numérique − valeur + */
+.dash-page .dc .dc-step { display: inline-flex; flex: none; align-items: stretch; height: 40px; background: var(--bg2); border: 1px solid var(--bd); border-radius: 6px; overflow: hidden; transition: border-color .2s; }
+.dash-page .dc .dc-step:hover, .dash-page .dc .dc-step:focus-within { border-color: var(--soft); }
+.dash-page .dash-main .dc .dc-step input.dc-num { width: 64px; min-height: 0; height: 100%; margin: 0; padding: 0 4px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--tx); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.dash-page .dc .dc-step input::-webkit-inner-spin-button, .dash-page .dc .dc-step input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.dash-page .dc .dc-step-b { width: 34px; padding: 0; border: 0; background: none; color: var(--soft); font: 400 17px var(--font); cursor: pointer; }
+.dash-page .dc .dc-step-b:hover { background: var(--bd); color: var(--tx); }
+.dash-page .dc .dc-step-b:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+
+/* Lignes de récompenses et de paliers */
+.dash-page .dc :is(.dc-rewards, .dc-esc) { justify-items: stretch; gap: 8px; max-width: 620px; }
+.dash-page .dc .dc-line { gap: 10px; margin: 0; }
+.dash-page .dc .dc-reward { flex-wrap: nowrap; }
+.dash-page .dc .dc-reward > input[type="text"] { flex: 1; min-width: 0; }
+.dash-page .dash-main .dc .dc-line .dash-x { position: relative; flex: none; width: 40px; height: 40px; border: 1px solid var(--bd); border-radius: 6px; background: none; box-shadow: none; font-size: 0; cursor: pointer; }
+.dash-page .dc .dc-line .dash-x::before, .dash-page .dc .dc-line .dash-x::after { content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 1.5px; background: var(--soft); transform: translate(-50%, -50%) rotate(45deg); }
+.dash-page .dc .dc-line .dash-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.dash-page .dash-main .dc .dc-line .dash-x:hover { border-color: var(--soft); background: var(--bg2); }
+.dash-page .dc .dc-line .dash-x:hover::before, .dash-page .dc .dc-line .dash-x:hover::after { background: var(--tx); }
+.dash-page .dash-main .dc :is(.dc-rewards, .dc-esc) > .btn { justify-content: center; width: 100%; min-height: 40px; border: 1px dashed var(--bd); background: none; color: var(--soft); transform: none; }
+.dash-page .dash-main .dc :is(.dc-rewards, .dc-esc) > .btn:hover { border-color: var(--soft); background: var(--bg2); color: var(--tx); }
+@media (max-width: 520px) {
+  .dash-page .dc .dc-reward > .dc-u { display: none; }
+  .dash-page .dc .dc-reward { gap: 6px; }
+  .dash-page .dash-main .dc .dc-step input.dc-num { width: 40px; }
+  .dash-page .dc .dc-step-b { width: 30px; }
+}

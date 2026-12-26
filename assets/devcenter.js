@@ -322,7 +322,7 @@
       function draw() {
         box.replaceChildren();
         items.forEach(function (it, i) {
-          var n = h("input", { type: "number", min: 1, max: 10000, class: "dc-num", "aria-label": f.unitLabel + " " + (i + 1), placeholder: f.unitLabel });
+          var n = h("input", { type: "number", min: 1, max: 10000, class: "dc-num", "aria-label": f.unitLabel + " " + (i + 1), placeholder: "—" });
           n.value = it[key] || "";
           n.addEventListener("input", function () { it[key] = Math.round(Number(n.value)) || 0; emit(); });
           var r;
@@ -337,7 +337,7 @@
             r.value = it.roleId || "";
             r.addEventListener("input", function () { it.roleId = /^\d{15,25}$/.test(r.value.trim()) ? r.value.trim() : ""; emit(); });
           }
-          box.appendChild(h("div", { class: "pt-ctrls dc-line" }, n, r, h("button", { class: "dash-x", type: "button", "aria-label": "Retirer la récompense " + (i + 1), onclick: function () { items.splice(i, 1); emit(); draw(); } }, "×")));
+          box.appendChild(h("div", { class: "pt-ctrls dc-line dc-reward" }, h("span", { class: "dc-u", text: f.unitLabel }), n, r, h("button", { class: "dash-x", type: "button", "aria-label": "Retirer la récompense " + (i + 1), onclick: function () { items.splice(i, 1); emit(); draw(); } }, "×")));
         });
         if (!items.length) box.appendChild(h("span", { class: "pt-chip empty", text: "Aucune récompense" }));
         if (items.length < 25) box.appendChild(h("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: function () { var o = { roleId: "" }; o[key] = 0; items.push(o); draw(); } }, "+ Ajouter une récompense"));
@@ -1400,17 +1400,19 @@
       dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire, dccontainer: bContainer
     };
 
-    /* Sélecteur maison pour les salons et les rôles. Le <select> d'origine reste la source de vérité. */
+    /* Sélecteur maison pour les salons et les rôles. Le <select> d'origine reste la source de vérité.
+       La liste flotte dans <body> : elle ne déplace rien et aucune carte ne peut la rogner. */
+    var openPick = null;
+    function fold(t) { return String(t).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     function buildPicker(sel) {
       var multi = sel.multiple, sig = null;
       var label = sel.getAttribute("aria-label") || "Sélection";
       var value = h("span", { class: "dc-pick-v" });
-      var btn = h("button", { type: "button", class: "dc-pick-b", "aria-expanded": "false", "aria-label": label }, value, h("span", { class: "dc-pick-a", "aria-hidden": "true" }));
+      var btn = h("button", { type: "button", class: "dc-pick-b", "aria-haspopup": "listbox", "aria-expanded": "false", "aria-label": label }, value, h("span", { class: "dc-pick-a", "aria-hidden": "true" }));
       var search = h("input", { type: "text", class: "dc-pick-s", placeholder: "Rechercher…", "aria-label": "Rechercher : " + label, autocomplete: "off" });
       var list = h("div", { class: "dc-pick-l", role: "listbox", "aria-label": label, "aria-multiselectable": multi ? "true" : null });
-      var pop = h("div", { class: "dc-pick-p" }, search, list);
-      var el = h("div", { class: "dc-pick" + (multi ? " multi" : "") }, btn, pop);
-      pop.hidden = true;
+      var pop = h("div", { class: "dc-pop" }, search, list);
+      var el = h("div", { class: "dc-pick" + (multi ? " multi" : "") }, btn);
 
       function options() { return Array.prototype.slice.call(sel.options); }
       function chosen() { return options().filter(function (o) { return o.selected && (!multi || o.value); }); }
@@ -1422,46 +1424,107 @@
         value.classList.toggle("empty", !c.length || (!multi && !c[0].value));
       }
       function fill() {
-        var q = search.value.trim().toLowerCase();
-        var found = options().filter(function (o) { return o.text.toLowerCase().indexOf(q) >= 0; });
+        var q = fold(search.value.trim()), top = list.scrollTop, had = Array.prototype.indexOf.call(list.children, document.activeElement);
+        /* Les intitulés vides (« — Rôle — ») ne sont pas des choix ; « — Aucun — » sert à effacer. */
+        var found = options().filter(function (o) { return (o.value || o.text === "— Aucun —") && fold(o.text).indexOf(q) >= 0; });
         list.replaceChildren.apply(list, found.map(function (o) {
           var item = h("button", { type: "button", class: "dc-pick-o", role: "option", "aria-selected": String(o.selected), disabled: o.disabled, text: o.text });
           item.addEventListener("click", function () {
-            if (multi) { o.selected = !o.selected; item.setAttribute("aria-selected", String(o.selected)); }
-            else { sel.value = o.value; toggle(false); btn.focus(); }
+            if (multi) o.selected = !o.selected;
+            else { sel.value = o.value; close(); btn.focus({ preventScroll: true }); }
             sel.dispatchEvent(new Event("input", { bubbles: true }));
             sel.dispatchEvent(new Event("change", { bubbles: true }));
-            if (multi) item.setAttribute("aria-selected", String(o.selected));
-            Promise.resolve().then(paint);
+            /* Le gestionnaire peut refuser le choix (maximum atteint) : on relit l'option. */
+            item.setAttribute("aria-selected", String(o.selected));
+            paint();
+            if (openPick === el) place();
           });
           return item;
         }));
         if (!found.length) list.appendChild(h("p", { class: "dc-pick-none", text: "Aucun résultat" }));
+        list.scrollTop = top;
+        if (had >= 0 && list.children[had]) list.children[had].focus({ preventScroll: true });
       }
-      function toggle(open) {
-        pop.hidden = !open;
-        el.classList.toggle("open", open);
-        btn.setAttribute("aria-expanded", String(open));
-        if (open) { search.value = ""; fill(); search.focus({ preventScroll: true }); }
+      function place() {
+        var r = btn.getBoundingClientRect(), vv = window.visualViewport;
+        var vh = vv ? vv.height : window.innerHeight, vw = Math.min(document.documentElement.clientWidth, document.body.getBoundingClientRect().width);
+        if (r.bottom < 0 || r.top > vh) return close();
+        var below = vh - r.bottom - 14, above = r.top - 14, up = below < 240 && above > below;
+        var w = Math.min(Math.max(r.width, 240), vw - 16);
+        pop.style.width = w + "px";
+        pop.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + "px";
+        pop.style.top = up ? "auto" : r.bottom + 6 + "px";
+        pop.style.bottom = up ? window.innerHeight - r.top + 6 + "px" : "auto";
+        list.style.maxHeight = Math.max(96, Math.min(264, (up ? above : below) - 56)) + "px";
+        pop.classList.toggle("up", up);
       }
-      btn.addEventListener("click", function () { toggle(pop.hidden); });
-      search.addEventListener("input", function (e) { e.stopPropagation(); fill(); });
+      function open() {
+        if (openPick) openPick.close();
+        openPick = el;
+        search.value = ""; fill();
+        document.body.appendChild(pop);
+        el.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        place();
+        var current = list.querySelector('[aria-selected="true"]');
+        list.scrollTop = current ? Math.max(0, current.offsetTop - 40) : 0;
+        search.focus({ preventScroll: true });
+      }
+      function close() {
+        if (openPick !== el) return;
+        openPick = null;
+        pop.remove();
+        el.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
+      }
+      btn.addEventListener("click", function () { if (openPick === el) close(); else open(); });
+      btn.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); open(); } });
+      search.addEventListener("input", function (e) { e.stopPropagation(); list.scrollTop = 0; fill(); });
       search.addEventListener("change", function (e) { e.stopPropagation(); });
-      el.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) { toggle(false); btn.focus(); } });
-      el.close = function () { if (!pop.hidden) toggle(false); };
+      pop.addEventListener("keydown", function (e) {
+        var items = Array.prototype.slice.call(list.querySelectorAll(".dc-pick-o:not(:disabled)")), i = items.indexOf(document.activeElement);
+        if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); close(); btn.focus(); }
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          var next = items[i + (e.key === "ArrowDown" ? 1 : -1)];
+          (next || (e.key === "ArrowUp" ? search : items[items.length - 1]) || search).focus();
+        } else if (e.key === "Enter" && document.activeElement === search) { e.preventDefault(); if (items[0] && search.value.trim()) items[0].click(); }
+      });
+      el.close = close;
+      el.place = place;
+      el.holds = function (node) { return el.contains(node) || pop.contains(node); };
       el.refresh = function () {
         var next = sel.disabled + "|" + sel.hidden + "|" + options().map(function (o) { return o.value + ":" + o.text + ":" + o.selected; }).join(",");
         if (next === sig) return;
         sig = next;
         btn.disabled = sel.disabled; el.hidden = sel.hidden;
         paint();
-        if (!pop.hidden) fill();
+        if (openPick === el) { fill(); place(); }
       };
       sel.addEventListener("change", function () { Promise.resolve().then(el.refresh); });
       return el;
     }
-    function enhancePickers(box) {
+    /* Champ numérique maison : − valeur +, sans les flèches du navigateur. */
+    function buildStepper(input) {
+      function bound(name, def) { var v = input.getAttribute(name); return v === null || v === "" ? def : Number(v); }
+      function bump(dir) {
+        var min = bound("min", 0), max = bound("max", Infinity), by = bound("step", 1);
+        var next = input.value === "" ? min : Number(input.value) + dir * by;
+        input.value = String(Math.min(max, Math.max(min, next)));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      var name = input.getAttribute("aria-label") || "la valeur";
+      var minus = h("button", { type: "button", class: "dc-step-b", "aria-label": "Diminuer : " + name, onclick: function () { bump(-1); } }, "−");
+      var plus = h("button", { type: "button", class: "dc-step-b", "aria-label": "Augmenter : " + name, onclick: function () { bump(1); } }, "+");
+      var wrap = h("span", { class: "dc-step" });
+      input.parentNode.insertBefore(wrap, input);
+      wrap.append(minus, input, plus);
+    }
+    function enhanceControls(box) {
       var ids = box.dcIds || {};
+      if (openPick && !openPick.isConnected) openPick.close();
+      Array.prototype.forEach.call(box.querySelectorAll("input.dc-num[type=number]"), function (input) {
+        if (!input.parentNode.classList.contains("dc-step")) buildStepper(input);
+      });
       Array.prototype.forEach.call(box.querySelectorAll("select"), function (sel) {
         if (!sel.dcPick) {
           if (!sel.multiple && !Array.prototype.some.call(sel.options, function (o) { return ids[o.value]; })) return;
@@ -1472,9 +1535,12 @@
         sel.dcPick.refresh();
       });
     }
-    document.addEventListener("pointerdown", function (e) {
-      Array.prototype.forEach.call(document.querySelectorAll(".dc-pick.open"), function (el) { if (!el.contains(e.target)) el.close(); });
-    });
+    document.addEventListener("pointerdown", function (e) { if (openPick && !openPick.holds(e.target)) openPick.close(); });
+    function follow() { if (openPick) { if (openPick.isConnected) openPick.place(); else openPick.close(); } }
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", follow);
+    window.addEventListener("hashchange", function () { if (openPick) openPick.close(); });
+    window.addEventListener("popstate", function () { if (openPick) openPick.close(); });
 
     var openSub = {};
     function view(tab) {
@@ -1513,7 +1579,7 @@
           box.replaceChildren(h("div", { class: "dash-card" }, h("h2", { text: "Devcenter" }), h("p", { class: "hint", text: e.message })));
         });
       }
-      new MutationObserver(function () { enhancePickers(box); }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "hidden"] });
+      new MutationObserver(function () { enhanceControls(box); }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "hidden"] });
       render(false);
       return box;
     }
