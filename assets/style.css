@@ -3198,7 +3198,7 @@ html[data-theme="dark"] body.dash-page, body.dash-page { background: var(--dsb);
 .dash-page .dash-top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .dash-gh { font-size: 13px; font-weight: 500; color: var(--text); padding: 5px 8px; border-radius: 8px; }
 .dash-gh:hover { background: var(--bg-soft); }
-.dash-page .dash-top-r .dash-avatar { display: none; }
+.dash-page .dash-top-r .dash-avatar { display: grid; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 .dash-page .dash-side-head .dash-toggle { display: none; }
 .dash-toggle.top { display: inline-flex; flex: none; margin-left: -5px; }
 
@@ -5681,3 +5681,54 @@ h4 { font-size: 16px; }
 html body .wf-copy h1 { font-size: 55px !important; }
 @media (min-width: 700px) { html body .wf-copy h1 { font-size: 89px !important; } }
 @media (min-width: 1200px) { html body .wf-copy h1 { font-size: 144px !important; } }
+
+/* Devcenter : pleine largeur, une identité par page */
+.dash-page .dash-main > .dc, .dash-page .dash-main div:has(> .dc) { max-width: none !important; width: 100%; }
+.dc:not(.tk):not(.ov) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; align-items: start; }
+.dc:not(.tk):not(.ov) > * { margin: 0; min-width: 0; }
+.dc:not(.tk):not(.ov) > :not(.dash-card), .dc > .dc-head { grid-column: 1 / -1; }
+.dash-page .dc > .dc-head { --h: 220; min-height: 190px; display: flex; flex-wrap: wrap; align-content: space-between; align-items: flex-start; gap: 21px; padding: 34px; border: 1px solid hsl(var(--h) 60% 50% / .35); border-radius: 4px; background: var(--pat, none), hsl(var(--h) 70% 50% / .07); }
+.dc > .dc-head h2 { font-size: clamp(26px, 3vw, 40px); }
+.dc-facts { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 34px; margin: 0; }
+.dc-facts dt { font-size: 13px; color: var(--muted); }
+.dc-facts dd { margin: 0; font: 600 24px var(--display); }
+.dc > .dash-card:not(.dc-head) { border-top: 2px solid hsl(var(--c, 220) 60% 50% / .6); }
+.pg-dc { --c: 210; }
+.dash-page .pg-dc > .dc-head { --h: 210; --pat: radial-gradient(hsl(210 75% 50% / .16) 1.5px, transparent 2px) 0 0/22px 22px; }
+.pg-dcmod { --c: 350; }
+.dash-page .pg-dcmod > .dc-head { --h: 350; --pat: linear-gradient(90deg, hsl(350 75% 50% / .16) 8px, transparent 8px); border-left-width: 8px; }
+.pg-dcbl { --c: 5; }
+.dash-page .pg-dcbl > .dc-head { --h: 5; --pat: repeating-linear-gradient(135deg, hsl(5 75% 50% / .16) 0 14px, transparent 14px 28px) top/100% 18px no-repeat; }
+.pg-dcar { --c: 145; }
+.dash-page .pg-dcar > .dc-head { --h: 145; --pat: repeating-radial-gradient(circle at 92% 50%, transparent 0 28px, hsl(145 75% 50% / .16) 29px 31px); }
+.pg-dccap { --c: 265; }
+.dash-page .pg-dccap > .dc-head { --h: 265; --pat: linear-gradient(hsl(265 75% 50% / .16) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, hsl(265 75% 50% / .16) 1px, transparent 1px) 0 0/40px 40px; border-style: dashed; }
+.pg-dclog { --c: 200; }
+.dash-page .pg-dclog > .dc-head { --h: 200; --pat: repeating-linear-gradient(transparent 0 23px, hsl(200 75% 50% / .16) 23px 24px); border-radius: 0; }
+.pg-dclv { --c: 42; }
+.dash-page .pg-dclv > .dc-head { --h: 42; --pat: linear-gradient(hsl(42 75% 50% / .16),hsl(42 75% 50% / .16)) 100% 100%/60px 100% no-repeat, linear-gradient(hsl(42 75% 50% / .16),hsl(42 75% 50% / .16)) calc(100% - 66px) 100%/60px 70% no-repeat, linear-gradient(hsl(42 75% 50% / .16),hsl(42 75% 50% / .16)) calc(100% - 132px) 100%/60px 40% no-repeat; }
+.pg-dcgw { --c: 320; }
+.dash-page .pg-dcgw > .dc-head { --h: 320; --pat: radial-gradient(hsl(320 75% 50% / .16) 5px, transparent 6px) 0 0/70px 54px, radial-gradient(hsl(320 75% 50% / .16) 3px, transparent 4px) 30px 20px/54px 70px; border-radius: 28px; }
+.pg-dcinv { --c: 170; }
+.dash-page .pg-dcinv > .dc-head { --h: 170; --pat: repeating-linear-gradient(60deg, hsl(170 75% 50% / .16) 0 1px, transparent 1px 34px), repeating-linear-gradient(-60deg, hsl(170 75% 50% / .16) 0 1px, transparent 1px 34px); }
+.pg-dcpart { --c: 230; }
+.dash-page .pg-dcpart > .dc-head { --h: 230; --pat: radial-gradient(circle at 80% 50%, hsl(230 75% 50% / .16) 70px, transparent 71px), radial-gradient(circle at 90% 50%, hsl(230 75% 50% / .16) 70px, transparent 71px); }
+.pg-dcrr { --c: 290; }
+.dash-page .pg-dcrr > .dc-head { --h: 290; --pat: conic-gradient(at 100% 0, hsl(290 75% 50% / .16), transparent 25%, hsl(290 75% 50% / .16) 50%, transparent 75%); border-radius: 4px 48px; }
+.pg-dctk { --c: 28; }
+.dash-page .pg-dctk > .dc-head { --h: 28; --pat: radial-gradient(circle at 0 50%, hsl(28 75% 50% / .16) 18px, transparent 19px); border-style: dashed; border-width: 2px; }
+.pg-dcj2c { --c: 190; }
+.dash-page .pg-dcj2c > .dc-head { --h: 190; --pat: repeating-linear-gradient(90deg, hsl(190 75% 50% / .16) 0 5px, transparent 5px 13px) bottom/100% 48px no-repeat; }
+.pg-dcaero { --c: 215; }
+.dash-page .pg-dcaero > .dc-head { --h: 215; --pat: repeating-linear-gradient(90deg, hsl(215 75% 50% / .16) 0 46px, transparent 46px 78px) 0 72%/100% 6px no-repeat; }
+.pg-dcrules { --c: 35; }
+.dash-page .pg-dcrules > .dc-head { --h: 35; --pat: linear-gradient(90deg, transparent 22px, hsl(35 75% 50% / .16) 22px 24px, transparent 24px 30px, hsl(35 75% 50% / .16) 30px 31px, transparent 31px); padding-left: 55px; }
+.pg-dcstaff { --c: 48; }
+.dash-page .pg-dcstaff > .dc-head { --h: 48; --pat: linear-gradient(hsl(48 75% 50% / .16), transparent 70%); justify-content: center; text-align: center; border-top-width: 6px; }
+.pg-dcinfo { --c: 250; }
+.dash-page .pg-dcinfo > .dc-head { --h: 250; --pat: radial-gradient(circle at 100% 100%, hsl(250 75% 50% / .16) 120px, transparent 121px); border-radius: 20px 20px 20px 2px; }
+.pg-dchor { --c: 100; }
+.dash-page .pg-dchor > .dc-head { --h: 100; --pat: repeating-conic-gradient(from 0deg at 90% 50%, hsl(100 75% 50% / .16) 0 2deg, transparent 2deg 30deg); }
+.pg-dccontainer { --c: 205; }
+.dash-page .pg-dccontainer > .dc-head { --h: 205; --pat: repeating-linear-gradient(hsl(205 75% 50% / .16) 0 1px, transparent 1px 16px), repeating-linear-gradient(90deg, hsl(205 75% 50% / .16) 0 1px, transparent 1px 16px); border-width: 2px; border-radius: 0; }
+.pg-dcrules .dc-head h2 { font-family: Georgia, serif; }
