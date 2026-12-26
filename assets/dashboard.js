@@ -37,10 +37,7 @@
   var boot = (function () {
     var el = document.getElementById("boot");
     if (!el) return { done: function () {}, skip: function () {} };
-    if (!document.documentElement.classList.contains("booting")) {
-      el.remove();
-      return { done: function () {}, skip: function () {} };
-    }
+    document.documentElement.classList.add("booting");
     var fill = el.querySelector(".boot-fill"), pct = el.querySelector(".boot-pct"), msg = el.querySelector(".boot-msg");
     var STEPS = [[0, "Connexion à Discord…"], [0.25, "Chargement de tes serveurs…"], [0.5, "Synchronisation de Player 1…"],
       [0.75, "Préparation de ton dashboard…"], [0.93, "C'est presque prêt…"]];
@@ -2117,6 +2114,7 @@
   }
 
   function showLogin() {
+    boot.skip();
     try { localStorage.removeItem(SEEN_KEY); } catch (x) {   }
     renderLogin(params.get("erreur"));
   }
