@@ -38,7 +38,7 @@
   function view(o) {
     var h = o.h, data = null, tab = "compte", form = {};
     var url = "/api/me?view=account";
-    var content = h("div", { class: "ac-body" }, h("p", { class: "ac-muted", text: "Chargement…" }));
+    var content = h("div", { class: "ac-body" }, h("div", { class: "bdg-load", role: "status", "aria-label": "Chargement" }, h("span", { class: "liquid liquid-auto", "aria-hidden": "true" }, h("i", {}))));
     function iconBtn(k, label, cls, fn) {
       var b = h("button", { class: "ac-ic " + cls, type: "button", title: label, "aria-label": label, onclick: fn });
       b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + "</svg>";

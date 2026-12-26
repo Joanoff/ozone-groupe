@@ -71,7 +71,10 @@
     return b;
   }
   function load(root, draw, id) {
-    root.replaceChildren(el("p", "bdg-muted", "Chargement…"));
+    var wait = el("div", "bdg-load");
+    wait.setAttribute("role", "status"); wait.setAttribute("aria-label", "Chargement");
+    wait.innerHTML = '<span class="liquid liquid-auto" aria-hidden="true"><i></i></span>';
+    root.replaceChildren(wait);
     fetch("/api/me?view=badges" + (id ? "&id=" + encodeURIComponent(id) : ""), { credentials: "same-origin" }).then(function (r) {
       if (r.status === 401) { location.replace("/login"); return null; }
       if (r.status === 404 && id) { root.replaceChildren(el("p", "bdg-muted", "Ce profil est privé ou n'existe pas."), link("/", "Retour au site")); return null; }

@@ -35,12 +35,8 @@
   ],
   "rewrites": [
     {
-      "source": "/dashboard/profil",
-      "destination": "/profil"
-    },
-    {
       "source": "/dashboard/profil/:id(\\d+)",
-      "destination": "/profil"
+      "destination": "/dashboard/profil"
     },
     {
       "source": "/api/mails",

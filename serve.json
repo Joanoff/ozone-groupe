@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/dashboard/profil",
-      "destination": "/profil/index.html"
+      "destination": "/dashboard/profil/index.html"
     },
     {
       "source": "/dashboard/profil/:id",
-      "destination": "/profil/index.html"
+      "destination": "/dashboard/profil/index.html"
     },
     {
       "source": "/admin/bots/console/:bot",
@@ -22,7 +22,7 @@
       "destination": "/dashboard/index.html"
     },
     {
-      "source": "/dashboard/:tab/:id",
+      "source": "/dashboard/:tab/:id(\\d+)",
       "destination": "/dashboard/index.html"
     }
   ],

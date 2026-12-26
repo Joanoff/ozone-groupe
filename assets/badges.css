@@ -1,3 +1,5 @@
+.bdg-load { display: grid; place-items: center; justify-self: stretch; min-height: 300px; }
+.bdg-load .liquid-auto i { animation: liquid-rise 1.05s ease-in-out infinite alternate; }
 .bdg { width: min(1040px, 100%); margin: 0 auto; padding: 24px 16px; }
 .bdg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
 .bdg-head > :first-child { margin-right: auto; }
