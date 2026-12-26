@@ -30,7 +30,7 @@
     panel.append(
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.open(); } }, ic("user"), h("span", { text: "Paramètres" })),
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.badges(); } }, ic("badge"), h("span", { text: "Badges" })),
-      h("a", { class: "um-item", href: "/profil" }, ic("user"), h("span", { text: "Mon profil" })),
+      h("a", { class: "um-item", href: "/dashboard/profil" }, ic("user"), h("span", { text: "Mon profil" })),
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.logout(); } }, ic("out"), h("span", { text: "Déconnexion" })));
     return box;
   }
@@ -99,7 +99,7 @@
         h("h2", { text: "Confidentialité du profil" }),
         visibility(),
         h("p", { class: "ac-muted", text: data.public ? "Ton nom, ton avatar, ton rôle et tes badges sont visibles par toute personne ayant le lien." : "Toi seul peux voir ton profil." }),
-        h("a", { class: "ac-btn", href: "/profil", text: data.public ? "Voir et partager mon profil" : "Voir mon profil" }),
+        h("a", { class: "ac-btn", href: "/dashboard/profil", text: data.public ? "Voir et partager mon profil" : "Voir mon profil" }),
         h("h2", { text: "Appareils connectés" }),
         h("ul", { class: "ac-list" }, data.sessions.map(function (s) {
           return h("li", {}, h("strong", { text: s.device + (s.current ? " · Cet appareil" : "") }), h("span", { text: "Dernière activité : " + date(s.seenAt) + " · Connecté le " + date(s.createdAt) }));

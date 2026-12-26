@@ -35,7 +35,11 @@
   ],
   "rewrites": [
     {
-      "source": "/profil/:id(\\d+)",
+      "source": "/dashboard/profil",
+      "destination": "/profil"
+    },
+    {
+      "source": "/dashboard/profil/:id(\\d+)",
       "destination": "/profil"
     },
     {
@@ -68,6 +72,16 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/profil",
+      "destination": "/dashboard/profil",
+      "permanent": false
+    },
+    {
+      "source": "/profil/:id(\\d+)",
+      "destination": "/dashboard/profil/:id",
+      "permanent": false
+    },
     {
       "source": "/admin/apercu",
       "destination": "/admin/vue-ensemble",

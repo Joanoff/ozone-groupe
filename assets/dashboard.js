@@ -276,9 +276,7 @@
     window.OzoneBadges.view(root);
   }
   function userBar() {
-    var u = state.me.user;
     return h("div", { class: "dash-bar" },
-      h("div", { class: "who" }, avatar("avatars", u.id, u.avatar, u.username), h("strong", { text: u.username })),
       h("div", { class: "dash-bar-r" }, state.me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin" }, "Panel admin") : null, userMenu())
     );
   }

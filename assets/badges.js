@@ -44,9 +44,23 @@
     c.append(t);
     return c;
   }
+  // Petits badges façon Discord : le nom s'affiche au survol, au clavier ou au toucher.
+  function mini(list) {
+    var u = el("ul", "bdg-mini");
+    u.setAttribute("aria-label", "Badges obtenus");
+    list.forEach(function (b) {
+      var li = el("li"), btn = el("button");
+      btn.type = "button"; btn.setAttribute("aria-label", b.name);
+      btn.innerHTML = medal(b.id);
+      var tip = el("span", "bdg-tip", b.name); tip.setAttribute("aria-hidden", "true");
+      btn.onclick = function () { btn.focus(); };
+      li.append(btn, tip); u.append(li);
+    });
+    return u;
+  }
   function grid(list) { var u = el("ul", "bdg-grid"); list.forEach(function (b) { u.append(card(b)); }); return u; }
   function share(id, box) {
-    var url = location.origin + "/profil/" + id;
+    var url = location.origin + "/dashboard/profil/" + id;
     var b = el("button", "bdg-link", "Partager mon profil"); b.type = "button";
     function show() { var i = el("input", "bdg-link"); i.readOnly = true; i.value = url; i.setAttribute("aria-label", "Lien de mon profil"); box.append(i); i.select(); }
     b.onclick = function () {
@@ -73,27 +87,30 @@
       var got = d.badges.filter(function (b) { return b.earned; }).length;
       var head = el("header", "bdg-head"), t = el("div");
       t.append(el("h1", "", "Badges"), el("p", "bdg-muted", got + " obtenus sur " + d.badges.length + ". Accomplis les tâches pour débloquer les autres."));
-      head.append(t, link("/profil", "Voir mon profil"), link("/dashboard", "Retour au dashboard"));
+      head.append(t, link("/dashboard/profil", "Voir mon profil"), link("/dashboard", "Retour au dashboard"));
       root.replaceChildren(head, grid(d.badges));
     });
   }
   function profile(root) {
-    var m = location.pathname.match(/^\/profil\/(\d+)/);
+    var m = location.pathname.match(/^\/dashboard\/profil\/(\d+)/);
     load(root, function (d) {
+      if (d.mine) history.replaceState(null, "", "/dashboard/profil/" + d.user.id);
       var u = d.user, got = d.badges.filter(function (b) { return b.earned; });
-      var head = el("header", "bdg-profile"), img = el("img"), t = el("div");
+      var head = el("header", "bdg-profile"), img = el("img"), t = el("div", "bdg-id"), row = el("div", "bdg-name");
       img.alt = ""; img.src = u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=256" : "https://cdn.discordapp.com/embed/avatars/0.png";
-      t.append(el("h1", "", u.username), el("p", "bdg-muted", u.role === "founder" ? "Fondateur d'Ozone" : u.role ? "Équipe Ozone" : "Membre"),
+      row.append(el("h1", "", u.username));
+      if (got.length) row.append(mini(got));
+      t.append(row, el("p", "bdg-muted", u.role === "founder" ? "Fondateur d'Ozone" : u.role ? "Équipe Ozone" : "Membre"),
         el("p", "", got.length + " badges sur " + d.total));
       head.append(img, t);
-      var nav = el("nav", "bdg-head"); nav.append(el("h2", "", d.mine ? "Mes badges" : "Ses badges"));
+      var nav = el("nav", "bdg-head"); nav.append(el("span"));
       if (d.mine) {
         t.append(el("p", "bdg-muted", d.public ? "Profil public : toute personne avec le lien peut le voir." : "Profil privé : toi seul peux le voir."));
         nav.append(d.public ? share(u.id, nav) : link("/dashboard/parametres", "Rendre mon profil public"));
         if (d.public) nav.append(link("/dashboard/parametres", "Confidentialité"));
         nav.append(link("/dashboard/badges", "Toutes les tâches"), link("/dashboard", "Dashboard"));
       } else nav.append(link("/", "Découvrir Ozone"));
-      root.replaceChildren(head, nav, grid(got));
+      root.replaceChildren(head, nav);
     }, m && m[1]);
   }
   window.OzoneBadges = { view: view, profile: profile };
