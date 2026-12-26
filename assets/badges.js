@@ -58,6 +58,21 @@
     });
     return u;
   }
+  function section(title, list) {
+    var s = el("section", "bdg-sec"), u = el("ul", "bdg-rows");
+    list.forEach(function (b) {
+      var li = el("li", b.earned ? "on" : ""), t = el("div");
+      li.innerHTML = medal(b.id);
+      t.append(el("h3", "", b.name), el("p", "", b.task));
+      if (!b.earned && b.value !== null) {
+        var p = el("progress"); p.max = b.goal; p.value = b.value; p.setAttribute("aria-label", b.name);
+        t.append(p, el("span", "bdg-state", b.value + " / " + b.goal));
+      }
+      li.append(t); u.append(li);
+    });
+    s.append(el("h2", "", title), u);
+    return s;
+  }
   function grid(list) { var u = el("ul", "bdg-grid"); list.forEach(function (b) { u.append(card(b)); }); return u; }
   function share(id, box) {
     var url = location.origin + "/dashboard/profil/" + id;
@@ -70,10 +85,15 @@
     };
     return b;
   }
-  function load(root, draw, id) {
+  function load(root, draw, id, skeleton) {
     var wait = el("div", "bdg-load");
     wait.setAttribute("role", "status"); wait.setAttribute("aria-label", "Chargement");
     wait.innerHTML = '<span class="liquid liquid-auto" aria-hidden="true"><i></i></span>';
+    // Sur le profil : le même squelette animé que le dashboard.
+    if (skeleton) {
+      wait.className = "sk-wrap";
+      wait.innerHTML = ["sk-title", "sk-line", "sk-card", "sk-card sk-short"].map(function (c) { return '<div class="sk ' + c + '"></div>'; }).join("");
+    }
     root.replaceChildren(wait);
     fetch("/api/me?view=badges" + (id ? "&id=" + encodeURIComponent(id) : ""), { credentials: "same-origin" }).then(function (r) {
       if (r.status === 401) { location.replace("/login"); return null; }
@@ -81,7 +101,7 @@
       if (!r.ok) throw new Error();
       return r.json();
     }).then(function (d) { if (d) draw(d); }).catch(function () {
-      var retry = el("button", "bdg-link", "Réessayer"); retry.type = "button"; retry.onclick = function () { load(root, draw, id); };
+      var retry = el("button", "bdg-link", "Réessayer"); retry.type = "button"; retry.onclick = function () { load(root, draw, id, skeleton); };
       root.replaceChildren(el("p", "bdg-muted", "Impossible de charger les badges."), retry);
     });
   }
@@ -113,8 +133,15 @@
         if (d.public) nav.append(link("/dashboard/parametres", "Confidentialité"));
         nav.append(link("/dashboard/badges", "Toutes les tâches"), link("/dashboard", "Dashboard"));
       } else nav.append(link("/", "Découvrir Ozone"));
-      root.replaceChildren(head, nav);
-    }, m && m[1]);
+      var sheet = el("article", "bdg-sheet"), body = el("div", "bdg-body");
+      // Le badge d'équipe ne se gagne pas : il n'apparaît pas dans les badges à débloquer.
+      var todo = d.badges.filter(function (b) { return !b.earned && b.id !== "team"; });
+      if (got.length) body.append(section("Badges obtenus", got));
+      else body.append(el("p", "bdg-muted", "Aucun badge pour le moment."));
+      if (todo.length) body.append(section("À débloquer", todo));
+      sheet.append(el("div", "bdg-banner"), head, nav, body);
+      root.replaceChildren(sheet);
+    }, m && m[1], true);
   }
   window.OzoneBadges = { view: view, profile: profile };
 })();
