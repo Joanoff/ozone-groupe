@@ -54,6 +54,37 @@ function body(req) {
   return b;
 }
 
+// Limite par adresse IP, sur une fenêtre d'une minute. Le compteur est propre à chaque instance Vercel :
+// il freine les abus, mais ne remplace pas une règle de pare-feu.
+const WINDOW = 60 * 1000;
+const hits = new Map();
+
+function clientIp(req) {
+  const h = req.headers;
+  return String(h["x-vercel-forwarded-for"] || h["x-real-ip"] || h["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "?").split(",")[0].trim();
+}
+
+// Le lanceur des bots interroge l'API en continu : il est reconnu à son secret.
+function isAgent(req) {
+  const secret = (process.env.BOT_AGENT_SECRET || "").trim();
+  return secret.length >= 32 && req.headers.authorization === `Bearer ${secret}`;
+}
+
+function rateLimit(req, res, bucket, max) {
+  if (isAgent(req)) return;
+  const now = Date.now(), key = `${bucket}:${clientIp(req)}`;
+  let e = hits.get(key);
+  if (!e || now >= e.until) {
+    if (hits.size >= 5000) for (const [k, v] of hits) if (now >= v.until) hits.delete(k);
+    if (hits.size >= 5000) hits.delete(hits.keys().next().value);
+    hits.set(key, (e = { n: 0, until: now + WINDOW }));
+  }
+  if (++e.n > max) {
+    res.setHeader("Retry-After", Math.ceil((e.until - now) / 1000));
+    throw new HttpError(429, "Trop de requêtes, patiente un instant");
+  }
+}
+
 function route(methods, fn) {
   return async (req, res) => {
     try {
@@ -61,7 +92,11 @@ function route(methods, fn) {
         res.setHeader("Allow", methods.join(", "));
         throw new HttpError(405, "Méthode non autorisée");
       }
-      if (req.method !== "GET") assertSameOrigin(req);
+      if (req.method === "GET") rateLimit(req, res, "get", 300);
+      else {
+        rateLimit(req, res, "post", 90);
+        assertSameOrigin(req);
+      }
       await fn(req, res);
     } catch (e) {
       if (e instanceof HttpError) return send(res, e.status, { error: e.message });
@@ -71,4 +106,4 @@ function route(methods, fn) {
   };
 }
 
-module.exports = { HttpError, send, origin, parseCookies, cookie, body, route };
+module.exports = { HttpError, send, origin, parseCookies, cookie, body, route, rateLimit };

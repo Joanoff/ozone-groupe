@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const base = require("./turso");
+const livePerms = require("./live-perms");
 const store = require("./admindb");
 
 const database = () => (store.configured() ? store.db() : Promise.resolve(base));
@@ -69,7 +70,8 @@ async function get(req) {
   const t = Math.floor(Date.now() / 1000);
   if (!r.seen_at || t - r.seen_at > 300)
     await db.execute("UPDATE dash_sessions SET seen_at = ?, device = ? WHERE id = ?", [t, device(req), id]);
-  const guilds = JSON.parse(r.guilds).map((g) => ({ ...g, manage: g.manage !== false }));
+  const saved = JSON.parse(r.guilds).map((g) => ({ ...g, manage: g.manage !== false }));
+  const guilds = await livePerms.refresh(req, r.user_id, saved);
   return { id, userId: r.user_id, username: r.username, avatar: r.avatar, guilds };
 }
 
