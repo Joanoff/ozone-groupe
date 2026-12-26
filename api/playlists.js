@@ -25,8 +25,10 @@ module.exports = route(["POST"], async (req, res) => {
     if (n >= limits.MAX_PLAYLISTS) throw new HttpError(409, `Limite atteinte (${limits.MAX_PLAYLISTS} playlists)`);
     try {
       const r = await db.execute(
-        "INSERT INTO playlists (guild_id, name, created_by, created_at) VALUES (?, ?, ?, ?)",
-        [gid, name, db.int(s.userId), Math.floor(Date.now() / 1000)]);
+        "INSERT INTO playlists (guild_id, name, created_by, created_at) SELECT ?, ?, ?, ? " +
+        "WHERE (SELECT COUNT(*) FROM playlists WHERE guild_id = ? AND created_by = ?) < ?",
+        [gid, name, db.int(s.userId), Math.floor(Date.now() / 1000), gid, db.int(s.userId), limits.MAX_PLAYLISTS]);
+      if (!r.changed) throw new HttpError(409, `Limite atteinte (${limits.MAX_PLAYLISTS} playlists)`);
       return send(res, 200, { ok: true, id: r.lastId });
     } catch (e) {
       if (e instanceof db.DBIntegrityError) throw new HttpError(409, "Une playlist porte déjà ce nom");

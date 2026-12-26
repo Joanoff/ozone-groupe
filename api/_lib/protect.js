@@ -93,7 +93,7 @@ async function post(req, res, b) {
     stmts.push(["UPDATE guilds SET bypass_admins = ? WHERE guild_id = ?", [b.bypass_admins ? 1 : 0, gid]]);
   }
   if ("module" in b) {
-    const m = MODULES[b.module];
+    const m = Object.hasOwn(MODULES, b.module) ? MODULES[b.module] : null;
     if (!m) throw new HttpError(400, "Module inconnu");
     stmts.push(["INSERT OR IGNORE INTO modules (guild_id, module, enabled, sanction, params) VALUES (?, ?, 0, ?, '{}')", [gid, b.module, m.sanction]]);
     if ("module_enabled" in b) {
@@ -119,8 +119,9 @@ async function post(req, res, b) {
         throw new HttpError(400, x.kind === "role" ? "Ce rôle n'existe pas sur ce serveur" : "Ce salon n'existe pas sur ce serveur");
       const [{ n }] = await db.query("SELECT COUNT(*) AS n FROM bypass WHERE guild_id = ? AND kind = ?", [gid, kind]);
       if (n >= BYPASS_MAX[x.kind]) throw new HttpError(409, `Limite atteinte (${BYPASS_MAX[x.kind]} par liste)`);
-      stmts.push(["INSERT INTO bypass (guild_id, kind, target_id) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM bypass WHERE guild_id = ? AND kind = ? AND target_id = ?)",
-        [gid, kind, target, gid, kind, target]]);
+      stmts.push(["INSERT INTO bypass (guild_id, kind, target_id) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM bypass WHERE guild_id = ? AND kind = ? AND target_id = ?) " +
+        "AND (SELECT COUNT(*) FROM bypass WHERE guild_id = ? AND kind = ?) < ?",
+        [gid, kind, target, gid, kind, target, gid, kind, BYPASS_MAX[x.kind]]]);
     }
   }
   if (stmts.length === 1) throw new HttpError(400, "Rien à modifier");

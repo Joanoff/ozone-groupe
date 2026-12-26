@@ -71,9 +71,11 @@ async function handle(s, b, gid, res) {
     if (!title) throw new HttpError(400, "Ajoute un titre (il n'a pas pu être retrouvé automatiquement)");
     if (title.length > limits.TITLE_MAX) throw new HttpError(400, `Titre trop long (${limits.TITLE_MAX} max)`);
 
-    await db.execute(
-      "INSERT INTO trending_tracks (guild_id, title, url, duration, uploader, thumbnail, added_by, added_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?)",
-      [gid, title, url, uploader, thumbnail, db.int(s.userId), now]);
+    const added = await db.execute(
+      "INSERT INTO trending_tracks (guild_id, title, url, duration, uploader, thumbnail, added_by, added_at) SELECT ?, ?, ?, NULL, ?, ?, ?, ? " +
+      "WHERE (SELECT COUNT(*) FROM trending_tracks WHERE guild_id = ?) < ? AND NOT EXISTS (SELECT 1 FROM trending_tracks WHERE guild_id = ? AND url = ?)",
+      [gid, title, url, uploader, thumbnail, db.int(s.userId), now, gid, limits.MAX_TRENDING, gid, url]);
+    if (!added.changed) throw new HttpError(409, "Ce titre est déjà dans la liste, ou la liste est pleine");
     return send(res, 200, { ok: true });
   }
 
@@ -95,10 +97,12 @@ async function handle(s, b, gid, res) {
     if (n >= limits.MAX_TRACKS) throw new HttpError(409, `Playlist pleine (${limits.MAX_TRACKS} titres max)`);
     const [dup] = await db.query("SELECT id FROM playlist_tracks WHERE playlist_id = ? AND url = ?", [pid, t.url]);
     if (dup) throw new HttpError(409, `Déjà dans « ${pl.name} »`);
-    await db.execute(
+    const added = await db.execute(
       "INSERT INTO playlist_tracks (playlist_id, position, title, url, duration, uploader, thumbnail, added_by, added_at) " +
-      "SELECT ?, COALESCE(MAX(position), 0) + 1, ?, ?, ?, ?, ?, ?, ? FROM playlist_tracks WHERE playlist_id = ?",
-      [pid, t.title, t.url, t.duration, t.uploader, t.thumbnail, db.int(s.userId), now, pid]);
+      "SELECT ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM playlist_tracks WHERE playlist_id = ?), ?, ?, ?, ?, ?, ?, ? " +
+      "WHERE (SELECT COUNT(*) FROM playlist_tracks WHERE playlist_id = ?) < ? AND NOT EXISTS (SELECT 1 FROM playlist_tracks WHERE playlist_id = ? AND url = ?)",
+      [pid, pid, t.title, t.url, t.duration, t.uploader, t.thumbnail, db.int(s.userId), now, pid, limits.MAX_TRACKS, pid, t.url]);
+    if (!added.changed) throw new HttpError(409, `Déjà dans « ${pl.name} », ou playlist pleine`);
     return send(res, 200, { ok: true, playlist: pl.name });
   }
 

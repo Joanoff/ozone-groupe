@@ -28,10 +28,12 @@ module.exports = route(["POST"], async (req, res) => {
     }
     const [{ n }] = await db.query("SELECT COUNT(*) AS n FROM playlist_tracks WHERE playlist_id = ?", [pid]);
     if (n >= limits.MAX_TRACKS) throw new HttpError(409, `Playlist pleine (${limits.MAX_TRACKS} titres max)`);
-    await db.execute(
+    const added = await db.execute(
       "INSERT INTO playlist_tracks (playlist_id, position, title, url, duration, uploader, thumbnail, added_by, added_at) " +
-      "SELECT ?, COALESCE(MAX(position), 0) + 1, ?, ?, ?, NULL, NULL, ?, ? FROM playlist_tracks WHERE playlist_id = ?",
-      [pid, title, url, duration, db.int(s.userId), Math.floor(Date.now() / 1000), pid]);
+      "SELECT ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM playlist_tracks WHERE playlist_id = ?), ?, ?, ?, NULL, NULL, ?, ? " +
+      "WHERE (SELECT COUNT(*) FROM playlist_tracks WHERE playlist_id = ?) < ?",
+      [pid, pid, title, url, duration, db.int(s.userId), Math.floor(Date.now() / 1000), pid, limits.MAX_TRACKS]);
+    if (!added.changed) throw new HttpError(409, `Playlist pleine (${limits.MAX_TRACKS} titres max)`);
     return send(res, 200, { ok: true });
   }
 

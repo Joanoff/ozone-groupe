@@ -21,7 +21,10 @@ function parseCookies(req) {
   const out = {};
   for (const part of (req.headers.cookie || "").split(";")) {
     const i = part.indexOf("=");
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i <= 0) continue;
+    const value = part.slice(i + 1).trim();
+    // Un cookie mal encodé (même d'un autre outil) ne doit pas provoquer une erreur 500.
+    try { out[part.slice(0, i).trim()] = decodeURIComponent(value); } catch { out[part.slice(0, i).trim()] = value; }
   }
   return out;
 }
@@ -37,10 +40,17 @@ function assertSameOrigin(req) {
   if (!/^application\/json/i.test(req.headers["content-type"] || "")) throw new HttpError(415, "JSON attendu");
 }
 
+// Une clé « toString » ou « valueOf » fait planter String(...) : on la refuse dès l'entrée.
+function unsafe(v, depth = 0) {
+  if (!v || typeof v !== "object") return false;
+  if (depth > 20) return true;
+  return Object.keys(v).some((k) => k === "toString" || k === "valueOf" || unsafe(v[k], depth + 1));
+}
+
 function body(req) {
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = null; } }
-  if (!b || typeof b !== "object") throw new HttpError(400, "Corps JSON invalide");
+  if (!b || typeof b !== "object" || unsafe(b)) throw new HttpError(400, "Corps JSON invalide");
   return b;
 }
 

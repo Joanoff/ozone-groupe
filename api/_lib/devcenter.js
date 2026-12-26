@@ -284,8 +284,12 @@ async function postRich(ctx, b) {
   if (!cols.length) bad("Rien à modifier");
   if (old) return db.execute(`UPDATE ${spec.table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE ${where}`, [...args, now, ...key]);
   if (spec.max) {
-    if ((await count(db, `SELECT COUNT(*) AS n FROM ${spec.table} WHERE bot_id = ? AND guild_id = ?`, [bot, gid])) >= spec.max) bad(`${spec.max} messages maximum`);
     cols.push("id"); args.push(require("crypto").randomBytes(12).toString("hex"));
+    // Limite vérifiée dans l'insertion elle-même, pour résister aux requêtes simultanées.
+    const added = await db.execute(`INSERT INTO ${spec.table} (bot_id, guild_id, ${cols.join(", ")}, created_at, updated_at) SELECT ?, ?, ${cols.map(() => "?").join(", ")}, ?, ? ` +
+      `WHERE (SELECT COUNT(*) FROM ${spec.table} WHERE bot_id = ? AND guild_id = ?) < ?`, [bot, gid, ...args, now, now, bot, gid, spec.max]);
+    if (!added.changed) bad(`${spec.max} messages maximum`);
+    return added;
   }
   return db.execute(`INSERT INTO ${spec.table} (bot_id, guild_id, ${cols.join(", ")}, created_at, updated_at) VALUES (?, ?, ${cols.map(() => "?").join(", ")}, ?, ?)`, [bot, gid, ...args, now, now]);
 }

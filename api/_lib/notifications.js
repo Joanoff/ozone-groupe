@@ -70,7 +70,8 @@ async function announce(b) {
   const url = String(b.url ?? "").trim() || null;
   if (!title || title.length > 80) throw new HttpError(400, "Titre : 1 à 80 caractères");
   if (message.length > 300) throw new HttpError(400, "Message : 300 caractères maximum");
-  if (url && (url.length > 500 || !/^(\/(?![\/\\])|https:\/\/)/.test(url))) throw new HttpError(400, "Lien : « /page » ou « https://… »");
+  // Les navigateurs ignorent tabulations et retours à la ligne : « /\t/site » deviendrait « //site ».
+  if (url && (url.length > 500 || /[\s\x00-\x1f\\]/.test(url) || !/^(\/(?![\/\\])|https:\/\/)/.test(url))) throw new HttpError(400, "Lien : « /page » ou « https://… »");
   await add({ type: "annonce", title, message, url });
   return title;
 }

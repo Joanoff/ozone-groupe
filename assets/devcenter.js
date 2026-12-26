@@ -79,16 +79,18 @@
     function inline(s) {
       var keep = [];
       function hold(html) { keep.push(html); return "\u0000" + (keep.length - 1) + "\u0000"; }
+      s = s.replace(/\u0000/g, "");
       s = s.replace(/`([^`]+)`/g, function (m, c) { return hold("<code>" + c + "</code>"); });
-      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m, t, u) { return hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + "</a>"); });
-      s = s.replace(/(https?:\/\/[^\s<]+)/g, function (m) { return hold('<a href="' + m + '" target="_blank" rel="noopener noreferrer">' + m + "</a>"); });
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)\u0000]+)\)/g, function (m, t, u) { return hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + "</a>"); });
+      s = s.replace(/(https?:\/\/[^\s<\u0000]+)/g, function (m) { return hold('<a href="' + m + '" target="_blank" rel="noopener noreferrer">' + m + "</a>"); });
       s = s.replace(/&lt;@[!&amp;]*(\d+)&gt;/g, function () { return hold('<span class="dmd-men">@membre</span>'); })
         .replace(/&lt;#\d+&gt;/g, function () { return hold('<span class="dmd-men">#salon</span>'); })
         .replace(/&lt;a?:(\w+):\d+&gt;/g, function (m, n) { return ":" + n + ":"; });
       s = s.replace(/\*\*\*(.+?)\*\*\*/g, "<b><i>$1</i></b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>")
         .replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/(^|[^\w])_(.+?)_(?!\w)/g, "$1<i>$2</i>").replace(/~~(.+?)~~/g, "<s>$1</s>")
         .replace(/\|\|(.+?)\|\|/g, '<span class="dmd-spoil">$1</span>');
-      return s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return keep[+i]; });
+      function back(t) { return t.replace(/\u0000(\d+)\u0000/g, function (m, i) { return back(keep[+i]); }); }
+      return back(s);
     }
     function md(src) {
       var out = [];

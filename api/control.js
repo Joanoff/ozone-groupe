@@ -32,7 +32,7 @@ module.exports = route(["POST"], async (req, res) => {
   const b = body(req);
   session.guildOf(s, b.guild);
   const botId = b.bot == null ? player.DEFAULT_BOT : String(b.bot);
-  const bot = player.BOTS[botId];
+  const bot = Object.hasOwn(player.BOTS, botId) ? player.BOTS[botId] : null;
   if (!bot) throw new HttpError(400, "Bot inconnu");
   const isPlayer = PLAYER_ACTIONS.has(b.action);
   if (!isPlayer && !LAUNCH_ACTIONS.has(b.action)) throw new HttpError(400, "Action inconnue");
@@ -82,8 +82,11 @@ module.exports = route(["POST"], async (req, res) => {
   if (n >= 5) throw new HttpError(429, "Trop d'ordres en attente, patiente un instant");
 
   const r = await db.execute(
-    "INSERT INTO player_commands (guild_id, bot_id, user_id, action, arg, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-    [gid, bid, db.int(s.userId), b.action, arg, now]);
+    // La limite est revérifiée dans l'insertion : des requêtes simultanées ne peuvent pas la dépasser.
+    "INSERT INTO player_commands (guild_id, bot_id, user_id, action, arg, created_at) SELECT ?, ?, ?, ?, ?, ? " +
+    "WHERE (SELECT COUNT(*) FROM player_commands WHERE guild_id = ? AND bot_id = ? AND (done_at IS NULL OR result = 'running') AND created_at > ?) < 5",
+    [gid, bid, db.int(s.userId), b.action, arg, now, gid, bid, now - 60]);
+  if (!r.changed) throw new HttpError(429, "Trop d'ordres en attente, patiente un instant");
 
   const deadline = Date.now() + WAIT_MS;
   while (Date.now() < deadline) {
