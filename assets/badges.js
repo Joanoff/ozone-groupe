@@ -125,6 +125,8 @@
       if (got.length) row.append(mini(got));
       t.append(row, el("p", "bdg-muted", u.role === "founder" ? "Fondateur d'Ozone" : u.role ? "Équipe Ozone" : "Membre"),
         el("p", "", got.length + " badges sur " + d.total));
+      var total = el("progress", "bdg-total"); total.max = d.total; total.value = got.length; total.setAttribute("aria-label", "Badges obtenus");
+      t.append(total);
       var photo = el("span", "ozd");
       photo.append(img);
       if (u.decoration) { var frame = el("img", "ozd-frame"); frame.alt = ""; frame.src = u.decoration; photo.append(frame); }
