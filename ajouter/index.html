@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>document.documentElement.className += " js";</script>
+  <script src="/assets/js-flag.js?v=1"></script>
   <script src="/assets/theme.js?v=101"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css?v=106">
@@ -230,22 +230,7 @@
 
     <p class="aj-help reveal">Besoin d’aide pour l’installation&nbsp;? Rejoignez le <a href="https://discord.gg/yZ7w5r4Csm" target="_blank" rel="noopener">serveur Discord</a> ou écrivez à <a href="mailto:support.ozone.groupe@gmail.com">support.ozone.groupe@gmail.com</a>.</p>
   </main>
-  <script>
-  (function () {
-    var chips = document.querySelectorAll('.aj-chip'), cards = document.querySelectorAll('.aj-card'), count = document.getElementById('ajCount');
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        var f = c.getAttribute('data-filter'), n = 0;
-        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
-        cards.forEach(function (card) {
-          var show = f === 'all' || card.getAttribute('data-cat') === f;
-          card.hidden = !show; if (show) { n++; card.classList.add('is-visible'); }
-        });
-        count.textContent = n + (n > 1 ? ' bots' : ' bot');
-      });
-    });
-  })();
-  </script>
+  <script src="/assets/page-ajouter.js?v=1"></script>
 
   <footer class="wf-foot">
     <div class="container">
