@@ -201,4 +201,23 @@ async function guildCatalog(guildId, envName = "PROTECT_BOT_TOKEN") {
   return data;
 }
 
-module.exports = { API, call, bearer, canManage, botGuildIds, botGuildList, botGuildStats, botIn, guildCatalog };
+// Décoration d'avatar Discord. Lue avec le bot : marche aussi quand le propriétaire du profil est absent.
+const decorations = new Map();
+async function userDecoration(userId) {
+  const token = ["DISCORD_BOT_TOKEN", "DEVCENTER_BOT_TOKEN", "PROTECT_BOT_TOKEN"].map((n) => readToken(n)).find(Boolean);
+  if (!token) return null;
+  const hit = decorations.get(userId);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.url;
+  try {
+    const u = await call(`/users/${userId}`, { headers: { Authorization: `Bot ${token}` }, signal: AbortSignal.timeout(2500) });
+    const asset = u.avatar_decoration_data && u.avatar_decoration_data.asset;
+    const url = /^\w+$/.test(asset || "") ? `https://cdn.discordapp.com/avatar-decoration-presets/${asset}.png?size=240&passthrough=true` : null;
+    decorations.set(userId, { at: Date.now(), url });
+    return url;
+  } catch (e) {
+    console.warn("[API] décoration indisponible :", e.message);
+    return hit ? hit.url : null;
+  }
+}
+
+module.exports = { userDecoration, API, call, bearer, canManage, botGuildIds, botGuildList, botGuildStats, botIn, guildCatalog };

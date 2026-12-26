@@ -14,9 +14,10 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const [present, prot, p2, dc] = await Promise.all([discord.botGuildIds(), discord.botGuildIds("PROTECT_BOT_TOKEN"), discord.botGuildIds("PLAYER2_BOT_TOKEN"), discord.botGuildIds("DEVCENTER_BOT_TOKEN")]);
   const admin = await admins.roleOf(s.userId).catch(() => null);
   const profile = await account.profile(s.userId).catch(() => null);
+  const decoration = await discord.userDecoration(s.userId);
   send(res, 200, {
     admin,
-    user: { id: s.userId, username: profile ? profile.username : s.username, avatar: s.avatar },
+    user: { id: s.userId, username: profile ? profile.username : s.username, avatar: s.avatar, decoration },
     guilds: s.guilds.map((g) => ({ ...g, bot: present ? present.has(g.id) : null, protect: prot ? prot.has(g.id) : null, p2: p2 ? p2.has(g.id) : null, dc: dc ? dc.has(g.id) : null }))
       .filter((g) => g.manage || g.bot !== false || g.protect === true || g.p2 === true || g.dc === true),
   });

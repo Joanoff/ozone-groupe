@@ -3,6 +3,7 @@ const store = require("./admindb");
 const session = require("./session");
 const admins = require("./admins");
 const account = require("./account");
+const discord = require("./discord");
 const { HttpError, send } = require("./http");
 
 // Une source indisponible ne doit pas casser toute la page.
@@ -38,6 +39,7 @@ async function handle(req, res) {
   const badge = (id, name, task, value, goal) => ({ id, name, task, goal, value: value === null ? null : Math.min(value, goal), earned: value !== null && value >= goal });
 
   const who = mine ? s : shared;
+  const decoration = await safe(discord.userDecoration(uid));
   const list = [
       badge("team", "Équipe Ozone", "Faire partie de l'équipe Ozone. Ce badge ne se débloque pas avec une tâche.", role || member ? 1 : 0, 1),
       badge("welcome", "Bienvenue", "Te connecter au dashboard avec Discord.", 1, 1),
@@ -51,7 +53,7 @@ async function handle(req, res) {
     mine,
     public: !!(shared && shared.public),
     total: list.length,
-    user: { id: uid, username: (profile && profile.username) || who.username, avatar: who.avatar, role: role || null },
+    user: { id: uid, username: (profile && profile.username) || who.username, avatar: who.avatar, decoration, role: role || null },
     // Les visiteurs ne voient que les badges obtenus, pas la progression.
     badges: mine ? list : list.filter((b) => b.earned),
   });

@@ -179,10 +179,13 @@
   function avatar(kind, id, hash, label, square) {
     var cls = "dash-avatar" + (square ? " sq" : "");
     if (hash) {
-      return h("img", {
+      var img = h("img", {
         class: cls, alt: "", width: 40, height: 40, referrerpolicy: "no-referrer",
         src: "https://cdn.discordapp.com/" + kind + "/" + id + "/" + hash + ".png?size=64"
       });
+      var me = state.me && state.me.user;
+      if (kind !== "avatars" || !me || id !== me.id || !me.decoration) return img;
+      return h("span", { class: "ozd" }, img, h("img", { class: "ozd-frame", alt: "", referrerpolicy: "no-referrer", src: me.decoration }));
     }
     return h("span", { class: cls, "aria-hidden": "true", text: (label || "?").charAt(0).toUpperCase() });
   }

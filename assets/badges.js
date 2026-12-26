@@ -85,15 +85,11 @@
     };
     return b;
   }
-  function load(root, draw, id, skeleton) {
-    var wait = el("div", "bdg-load");
+  function load(root, draw, id) {
+    // Le même squelette animé que le reste du dashboard.
+    var wait = el("div", "sk-wrap sk-flat");
     wait.setAttribute("role", "status"); wait.setAttribute("aria-label", "Chargement");
-    wait.innerHTML = '<span class="liquid liquid-auto" aria-hidden="true"><i></i></span>';
-    // Sur le profil : le même squelette animé que le dashboard.
-    if (skeleton) {
-      wait.className = "sk-wrap";
-      wait.innerHTML = ["sk-title", "sk-line", "sk-card", "sk-card sk-short"].map(function (c) { return '<div class="sk ' + c + '"></div>'; }).join("");
-    }
+    wait.innerHTML = ["sk-title", "sk-line", "sk-card", "sk-card sk-short"].map(function (c) { return '<div class="sk ' + c + '"></div>'; }).join("");
     root.replaceChildren(wait);
     fetch("/api/me?view=badges" + (id ? "&id=" + encodeURIComponent(id) : ""), { credentials: "same-origin" }).then(function (r) {
       if (r.status === 401) { location.replace("/login"); return null; }
@@ -101,7 +97,7 @@
       if (!r.ok) throw new Error();
       return r.json();
     }).then(function (d) { if (d) draw(d); }).catch(function () {
-      var retry = el("button", "bdg-link", "Réessayer"); retry.type = "button"; retry.onclick = function () { load(root, draw, id, skeleton); };
+      var retry = el("button", "bdg-link", "Réessayer"); retry.type = "button"; retry.onclick = function () { load(root, draw, id); };
       root.replaceChildren(el("p", "bdg-muted", "Impossible de charger les badges."), retry);
     });
   }
@@ -125,7 +121,10 @@
       if (got.length) row.append(mini(got));
       t.append(row, el("p", "bdg-muted", u.role === "founder" ? "Fondateur d'Ozone" : u.role ? "Équipe Ozone" : "Membre"),
         el("p", "", got.length + " badges sur " + d.total));
-      head.append(img, t);
+      var photo = el("span", "ozd");
+      photo.append(img);
+      if (u.decoration) { var frame = el("img", "ozd-frame"); frame.alt = ""; frame.src = u.decoration; photo.append(frame); }
+      head.append(photo, t);
       var nav = el("nav", "bdg-head"); nav.append(el("span"));
       if (d.mine) {
         t.append(el("p", "bdg-muted", d.public ? "Profil public : toute personne avec le lien peut le voir." : "Profil privé : toi seul peux le voir."));
@@ -141,7 +140,7 @@
       if (todo.length) body.append(section("À débloquer", todo));
       sheet.append(el("div", "bdg-banner"), head, nav, body);
       root.replaceChildren(sheet);
-    }, m && m[1], true);
+    }, m && m[1]);
   }
   window.OzoneBadges = { view: view, profile: profile };
 })();
