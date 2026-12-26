@@ -147,3 +147,33 @@ html[data-theme="dark"] .dash-page .dc { --ok: #4ade80; }
 }
 .dash-page .dash-main .dc.tk .dv-box { padding: 24px 28px; }
 .dash-page .dash-main .dc.tk .dv-title { margin: 0; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 600; }
+
+/* Sélecteur salons / rôles */
+.dash-page .dash-main .dc select.dc-native { display: none !important; }
+.dash-page .dc .dc-pick { width: 100%; min-width: 0; max-width: 100%; text-align: left; }
+.dash-page .dc .dc-line .dc-pick { flex: 1 1 220px; width: auto; }
+.dash-page .dc .dc-pick-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 6px 12px; background: var(--bg2); border: 1px solid var(--bd); border-radius: 6px; color: var(--tx); font: 500 13px var(--font); text-align: left; cursor: pointer; transition: border-color .2s; }
+.dash-page .dc .dc-pick-b:hover, .dash-page .dc .dc-pick.open .dc-pick-b { border-color: var(--soft); }
+.dash-page .dc .dc-pick-b:disabled { opacity: .5; cursor: default; }
+.dash-page .dc .dc-pick-v { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.dash-page .dc .dc-pick-v.empty { color: var(--soft); }
+.dash-page .dc .dc-pick-tag { padding: 3px 8px; border: 1px solid var(--bd); border-radius: 4px; background: var(--bg1); font-size: 12px; }
+.dash-page .dc .dc-pick-a { flex: none; width: 7px; height: 7px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .25s; }
+.dash-page .dc .dc-pick.open .dc-pick-a { transform: rotate(225deg); }
+.dash-page .dc .dc-pick-p { margin-top: 6px; padding: 6px; background: var(--bg1); border: 1px solid var(--bd); border-radius: 8px; animation: dcIn .25s var(--ease); }
+.dash-page .dash-main .dc .dc-pick-p input.dc-pick-s { width: 100%; box-sizing: border-box; min-height: 34px; padding: 6px 10px; margin-bottom: 6px; }
+.dash-page .dc .dc-pick-l { max-height: 232px; overflow-y: auto; overscroll-behavior: contain; }
+.dash-page .dc .dc-pick-o { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--tx); font: 400 13px var(--font); text-align: left; cursor: pointer; }
+.dash-page .dc .dc-pick-o:hover, .dash-page .dc .dc-pick-o:focus-visible { background: var(--bg2); }
+.dash-page .dc .dc-pick-o[aria-selected="true"] { background: var(--bg2); font-weight: 600; }
+.dash-page .dc .dc-pick-o[aria-selected="true"]::after { content: "✓"; }
+.dash-page .dc .dc-pick-none { margin: 0; padding: 8px 10px; color: var(--soft); font-size: 13px; }
+.dash-page .dash-main .dc .pt-row:has(.dc-pick.open) { align-items: start !important; }
+
+/* Espacement bouton / message */
+.dash-page .dash-main .dc .dash-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.dash-page .dash-main .dc .dash-actions + .dc-note { margin: 12px 0 0; padding: 12px 14px; }
+.dash-page .dash-main .dc .dash-card .dash-actions { margin: 16px 0 14px !important; }
+.dash-page .dash-main .dc .dash-card .dash-actions + p.dc-note { margin: 0 !important; }
+.dash-page .dash-main .dc .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.dash-page .dc .ct-row .dc-pick { flex: 1 1 220px; width: auto; }
