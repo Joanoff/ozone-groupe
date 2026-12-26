@@ -5,15 +5,19 @@ const admins = require("./_lib/admins");
 const limits = require("./_lib/limits");
 const protect = require("./_lib/protect");
 const devcenter = require("./_lib/devcenter");
+const containers = require("./_lib/containers");
 const { route, send, body, HttpError } = require("./_lib/http");
 
 const isColor = (c) => Number.isInteger(c) && c >= 0 && c <= 0xFFFFFF;
 
 module.exports = route(["GET", "POST"], async (req, res) => {
   if (req.method === "GET") {
-    return new URL(req.url, "http://x").searchParams.get("scope") === "devcenter" ? devcenter.get(req, res) : protect.get(req, res);
+    const scope = new URL(req.url, "http://x").searchParams.get("scope");
+    if (scope === "container") return containers.get(req, res);
+    return scope === "devcenter" ? devcenter.get(req, res) : protect.get(req, res);
   }
   const b = body(req);
+  if (b.scope === "container") return containers.post(req, res, b);
   if (b.scope === "devcenter") return devcenter.post(req, res, b);
   if (b.scope === "protect" || "module" in b || "enabled" in b || "bypass_admins" in b) return protect.post(req, res, b);
   const s = await session.require(req);

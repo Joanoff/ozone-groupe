@@ -72,7 +72,7 @@ async function get(req, res) {
 
   const [guildRow, moderation, blacklist, levels, captcha, logs, antiraid, tickets, giveawayCfg,
     cases, warnings, recent, blEntries, lvMembers, top, tkOpen, tkTotal, gwActive, gwTotal,
-    xInvites, xPartner, xJ2c, xAero, xRules, xStaff, xInfo, xHoraire, xRoles, catalog] = await Promise.all([
+    xInvites, xPartner, xJ2c, xAero, xRules, xStaff, xInfo, xHoraire, xRoles, xContainers, catalog] = await Promise.all([
     cfg("guilds", "prefix"),
     cfg("moderation_configs", "log_channel_id, mute_role_id, warn_expiry_days, case_counter, warning_counter"),
     cfg("blacklist_configs", "enabled, punishment, duration, log_channel"),
@@ -95,6 +95,7 @@ async function get(req, res) {
     has("invitations_configs"), has("partnership_configs"), has("j2c_configs"), has("aeroport_configs"), has("rules_configs"),
     has("stafflist_configs"), has("information_panel_configs"), has("message_horaire_configs"),
     n("reactionrole_panels"),
+    n("containers"),
     discord.guildCatalog(id, TOKEN_ENV),
   ]);
 
@@ -107,6 +108,7 @@ async function get(req, res) {
   const names = await memberNames(gid, (top || []).map((r) => String(r.user_id)));
   send(res, 200, {
     bot: { id: bot },
+    containers: xContainers,
     prefix: guildRow ? guildRow.prefix : null,
     catalog,
     moderation: moderation && {

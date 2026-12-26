@@ -9,7 +9,7 @@ const cache = new Map();
 
 const get = (path, token) => fetch(API + path, { headers: { Authorization: `Bot ${token}` }, signal: AbortSignal.timeout(3000) });
 
-// Renvoie { member, manage, owner }, ou null si aucun de nos bots ne peut lire ce serveur.
+// Renvoie { member, manage, owner, admin }, ou null si aucun de nos bots ne peut lire ce serveur.
 async function ask(guildId, userId) {
   for (const name of TOKENS) {
     const token = readToken(name);
@@ -19,14 +19,15 @@ async function ask(guildId, userId) {
     if (!g.ok) throw new Error(`Discord ${g.status}`);
     const guild = await g.json();
     const m = await get(`/guilds/${guildId}/members/${userId}`, token);
-    if (m.status === 404) return { member: false, manage: false, owner: false };
+    if (m.status === 404) return { member: false, manage: false, owner: false, admin: false };
     if (!m.ok) throw new Error(`Discord ${m.status}`);
     const mine = new Set([String(guildId), ...((await m.json()).roles || [])]);
     const owner = String(guild.owner_id) === String(userId);
     let bits = 0n;
     for (const r of guild.roles || []) if (mine.has(r.id)) bits |= BigInt(r.permissions || 0);
     // 0x8 : administrateur, 0x20 : gérer le serveur.
-    return { member: true, owner, manage: owner || (bits & 0x28n) !== 0n };
+    // Le propriétaire et les administrateurs ont aussi « Gérer le serveur ».
+    return { member: true, owner, manage: owner || (bits & 0x28n) !== 0n, admin: owner || (bits & 0x8n) !== 0n };
   }
   return null;
 }
@@ -73,4 +74,4 @@ async function refresh(req, userId, guilds) {
   return out;
 }
 
-module.exports = { refresh };
+module.exports = { refresh, check };

@@ -21,7 +21,8 @@
     dcrules: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     dcstaff: '<path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/>',
     dcinfo: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
-    dchor: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
+    dchor: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    dccontainer: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M11 8h6M11 12h6M11 16h3"/>'
   };
 
   var DEFS = [
@@ -42,7 +43,8 @@
     ["dcrules", "dc-reglement", "Règlement", 3, "Règlement du serveur, avec bouton d'acceptation et rôle donné.", "c'est lui qui gère le règlement."],
     ["dcstaff", "dc-staff", "Liste du staff", 3, "Liste du staff mise à jour automatiquement.", "c'est lui qui tient la liste du staff."],
     ["dcinfo", "dc-infos", "Panneau d'informations", 3, "Statistiques du serveur actualisées automatiquement.", "c'est lui qui publie le panneau d'informations."],
-    ["dchor", "dc-horaires", "Messages horaires", 3, "Messages envoyés à intervalle régulier (10 au maximum).", "ce sont ses messages programmés."]
+    ["dchor", "dc-horaires", "Messages horaires", 3, "Messages envoyés à intervalle régulier (10 au maximum).", "ce sont ses messages programmés."],
+    ["dccontainer", "container", "Container", 3, "Créez et personnalisez un container de A à Z, puis publiez-le.", "c'est lui qui publie les containers."]
   ];
   var MODULES = DEFS.map(function (d) { return { tab: d[0], slug: d[1], title: d[2], group: d[3], desc: d[4], lock: d[5], ic: ICONS[d[0]] }; });
   var BY_TAB = {};
@@ -416,7 +418,7 @@
     function rich(P, key) { return (P.d.rich[key] || [])[0] || null; }
 
     var ICONS = { dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
-      dctk: "file", dcj2c: "mic", dcaero: "package", dcrules: "paper", dcstaff: "crown", dcinfo: "message", dchor: "timer" };
+      dctk: "file", dcj2c: "mic", dcaero: "package", dcrules: "paper", dcstaff: "crown", dcinfo: "message", dchor: "timer", dccontainer: "package" };
     function ico(name) { return h("img", { class: "dc-ico", src: "/assets/dc/" + name + ".png", alt: "" }); }
     function head(tab, chip, extra) {
       var m = BY_TAB[tab];
@@ -474,7 +476,8 @@
       dcrules: { chip: function (d) { return pairEnabled(d.forms.rules); }, flat: "rules", can: function () { return true; } },
       dcstaff: { chip: function (d) { return pairEnabled((d.rich.stafflist || [])[0]); }, rich: "stafflist", can: function (d) { return !!(d.rich.stafflist || [])[0]; } },
       dcinfo: { chip: function (d) { return pairEnabled((d.rich.informationpanel || [])[0]); }, rich: "informationpanel", can: function (d) { return !!(d.rich.informationpanel || [])[0]; } },
-      dchor: { chip: function (d) { var n = (d.rich.horaire || []).length; return n ? ["on", n + (n > 1 ? " messages" : " message")] : ["none", "Aucun message"]; } }
+      dchor: { chip: function (d) { var n = (d.rich.horaire || []).length; return n ? ["on", n + (n > 1 ? " messages" : " message")] : ["none", "Aucun message"]; } },
+      dccontainer: { chip: function (d) { var n = d.containers || 0; return n ? ["on", n + (n > 1 ? " projets" : " projet")] : ["none", "Aucun projet"]; } }
     };
 
     function bOverview(P) {
@@ -1343,9 +1346,15 @@
       return out;
     }
 
+    function bContainer(P) {
+      var chip = OV.dccontainer.chip(P.d);
+      if (!window.OzoneContainer) return [head("dccontainer", chip), dcNote("L'éditeur n'a pas pu être chargé. Recharge la page.")];
+      return [head("dccontainer", chip), window.OzoneContainer.create({ h: h, toast: toast, fail: fail, busy: busy, api: api, md: md, P: P })];
+    }
+
     var BUILD = {
       dc: bOverview, dcmod: bModeration, dcbl: bBlacklist, dcar: bAntiraid, dccap: bCaptcha, dclog: bLogs, dclv: bLevels, dcgw: bGiveaways, dcinv: bInvitations,
-      dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire
+      dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire, dccontainer: bContainer
     };
 
     function view(tab) {
