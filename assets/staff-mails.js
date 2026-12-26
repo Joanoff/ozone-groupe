@@ -64,7 +64,7 @@
       frame.srcdoc = '<!doctype html><meta charset="utf-8">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:">' +
         '<meta name="referrer" content="no-referrer"><base target="_blank">' +
-        '<style>html,body{height:auto!important}body{margin:0;padding:16px;font-family:sans-serif;color:#1f1f1f;overflow-wrap:anywhere}img{max-width:100%}</style>' +
+        '<style>html,body{height:auto!important}body{margin:0;padding:13px;font-family:sans-serif;color:#1f1f1f;overflow-wrap:anywhere}img{max-width:100%}</style>' +
         message.html;
     }
     function fit() {
