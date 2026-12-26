@@ -1112,7 +1112,7 @@
       });
       put(general, [
         h("div", { class: "dv-box" + (C.categories.length ? " on" : "") },
-          h("h2", { class: "dv-title" }, ico("file"), " 〃 Tickets"),
+          h("h2", { class: "dv-title" }, ico("file"), " Tickets"),
           h("p", { class: "dv-sub", text: "Catégories personnalisables, claim, logs et avis" }),
           q("Catégories", code(C.categories.length + "/" + TK_MAX)),
           q("Ouverture", code(C.type === "select" ? "Menu déroulant" : "Boutons")),

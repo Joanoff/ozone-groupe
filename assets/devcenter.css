@@ -1,26 +1,68 @@
-/* Devcenter : bleu uniquement. Les tickets gardent leur structure d'origine. */
+/* Devcenter : une seule teinte (bleu) */
 .dash-page .dash-main > .dc, .dash-page .dash-main div:has(> .dc) { max-width: none; width: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) :is(.dash-card, details.dc-mod) { background: #070b14 !important; border: 1px solid #1c2b4a; border-radius: 8px; margin: 0 0 12px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dc-head { border-top: 3px solid #2563eb; padding: 24px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk):has(> .dc-toc) { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 12px; align-items: start; }
-.dash-page .dash-main .dc:not(.ov):not(.tk):has(> .dc-toc) > :is(.dc-head, .dc-bar) { grid-column: 1 / -1; }
-.dash-page .dash-main .dc .dc-toc { display: flex; flex-direction: column; background: #070b14; border: 1px solid #1c2b4a; border-radius: 8px; overflow: hidden; }
-.dash-page .dash-main .dc .dc-toc button { padding: 12px 16px; text-align: left; background: none; border: 0; border-left: 3px solid transparent; color: var(--muted); font: 500 14px var(--font); cursor: pointer; }
-.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { color: #fff; background: #14213d; border-left-color: #3b82f6; }
+.dash-page .dash-main .dc { }
+.dash-page .dash-main .dc :is(.dash-card, details.dc-mod, .dv-box):not(.dc-head):not(.stat) { background: var(--bg1) !important; border: 1px solid var(--bd); border-radius: 12px; box-shadow: none; margin: 0 0 16px; }
+.dash-page .dash-main .dc .dash-card.dc-head { background: var(--bg1) !important; border: 1px solid var(--bd); border-radius: 12px; padding: 28px 32px; margin: 0 0 16px; color: var(--tx); }
+.dash-page .dash-main .dc .dc-head :is(h2, .hint) { color: var(--tx); }
+.dash-page .dash-main .dc .dc-head h2 { font-size: 30px; letter-spacing: -.02em; }
+.dash-page .dash-main .dc .dc-head .hint { opacity: .8; font-size: 14px; max-width: none; }
+.dash-page .dash-main .dc .dc-head .dc-ico { display: none; }
+.dash-page .dash-main .dc .dc-head .dc-chip { background: var(--bg2); border: 1px solid var(--bd); color: var(--tx); }
+.dash-page .dash-main .dc:has(> .dc-toc) { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 16px; align-items: start; align-content: start; }
+.dash-page .dash-main .dc:has(> .dc-toc) > :is(.dc-head, .dc-bar) { grid-column: 1 / -1; }
+.dash-page .dash-main .dc .dc-toc { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; position: sticky; top: 72px; }
+.dash-page .dash-main .dc .dc-toc button { padding: 10px 14px; text-align: left; border: 0; border-radius: 8px; background: none; color: var(--soft); font: 500 14px var(--font); cursor: pointer; }
+.dash-page .dash-main .dc .dc-toc button:hover { background: var(--bg2); color: var(--tx); }
+.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { background: var(--ac); color: var(--on); }
 .dash-page .dash-main .dc [hidden] { display: none !important; }
 .dash-page .dash-main .dc .dc-main { min-width: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; padding: 20px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > * { flex: 1 1 100%; min-width: 0; margin: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .pt-row { flex: 1 1 300px; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid #1c2b4a; border-radius: 8px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .pt-row.dc-wide { flex-basis: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .pt-row .pt-t { border: 0; padding: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) .dash-card:not(.dc-head):not(.stat) > .btn { flex: none; }
-.dash-page .dash-main .dc .pt-sw { position: relative; display: inline-block; width: 48px; height: 26px; flex: none; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) { padding: 24px 28px; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > h2 { font-size: 19px; margin: 0 0 4px; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .hint { max-width: none; color: var(--soft); margin: 0 0 12px; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .pt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; gap: 24px; padding: 18px 0; margin: 0; border: 0; border-top: 1px solid var(--bd); }
+.dash-page .dash-main .dc .pt-row .pt-t { border: 0; padding: 0; }
+.dash-page .dash-main .dc .pt-row .pt-t strong { font-size: 14px; }
+.dash-page .dash-main .dc .pt-row .pt-t span { color: var(--soft); font-size: 13px; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .pt-row .pt-c { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; max-width: none; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .pt-row .pt-c > :is(.dc-text, .dc-area, select) { width: 100%; max-width: 100%; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .pt-row.dc-wide { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .pt-row.dc-wide .pt-c { display: block; }
+.dash-page .dash-main .dc :is(input[type="text"], input[type="number"], input:not([type]), textarea, select) { background: var(--bg2); border: 1px solid var(--bd); border-radius: 8px; color: var(--tx); min-height: 40px; }
+.dash-page .dash-main .dc :is(input, textarea, select):focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+.dash-page .dash-main .dc .btn-primary, .dash-page .dash-main .dc .dv-btn.blurple { background: var(--ac) !important; color: var(--on) !important; border: 0; }
+.dash-page .dash-main .dc .stat { background: var(--bg1) !important; border: 1px solid var(--bd); border-radius: 12px; padding: 18px 24px; margin: 0 0 16px; }
+.dash-page .dash-main .dc .pt-sw { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; }
 .dash-page .dash-main .dc .pt-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
-.dash-page .dash-main .dc .pt-sw .pt-knob { position: absolute; inset: 0; border-radius: 13px; background: #2a3550 !important; border: 0; }
+.dash-page .dash-main .dc .pt-sw .pt-knob { position: absolute; inset: 0; border-radius: 13px; background: var(--off) !important; border: 0; }
 .dash-page .dash-main .dc .pt-sw .pt-knob::before { content: none; }
-.dash-page .dash-main .dc .pt-sw .pt-knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transform: none; }
-.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: #2563eb !important; }
-.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob::after { left: 25px; }
-.dash-page .dash-main .dc .pt-sw input:focus-visible + .pt-knob { outline: 2px solid #93c5fd; outline-offset: 2px; }
-@media (max-width: 900px) { .dash-page .dash-main .dc:not(.ov):not(.tk):has(> .dc-toc) { grid-template-columns: minmax(0, 1fr); } }
+.dash-page .dash-main .dc .pt-sw .pt-knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--knob); transform: none; }
+.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: var(--ac) !important; }
+.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob::after { left: 23px; }
+.dash-page .dash-main .dc.ov .dc-mcard { background: var(--bg1) !important; border: 1px solid var(--bd); border-radius: 12px; }
+.dash-page .dash-main .dc.tk :is(.dmd-embed, .dmd-live) { background: var(--bg2); border-color: var(--bd); border-left-color: var(--ac); }
+@media (max-width: 900px) {
+  .dash-page .dash-main .dc:has(> .dc-toc) { grid-template-columns: minmax(0, 1fr); }
+  .dash-page .dash-main .dc .dc-toc { position: static; }
+  .dash-page .dash-main .dc:not(.tk):not(.ov) .dash-card:not(.dc-head):not(.stat) > .pt-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Tickets */
+.dash-page .dash-main .dc.tk .dv-box { padding: 28px 32px; gap: 12px; }
+.dash-page .dash-main .dc.tk .dv-title { margin: -28px -32px 8px; padding: 28px 32px; font-size: 30px; color: var(--tx); border-bottom: 1px solid var(--bd); border-radius: 11px 11px 0 0; background: var(--bg1); }
+.dash-page .dash-main .dc.tk .dv-title .dc-ico { display: none; }
+.dash-page .dash-main .dc.tk .dv-q { display: flex; justify-content: space-between; gap: 16px; border: 0; border-bottom: 1px solid var(--bd); padding: 10px 0; margin: 0; }
+.dash-page .dash-main .dc.tk .dv-sec { margin: 20px 0 0; font-size: 17px; }
+.dash-page .dash-main .dc.tk .dv-box select { max-width: none; width: 100%; }
+.dash-page .dash-main .dc.tk .dv-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dash-page .dash-main .dc.tk .dv-btn { background: var(--bg2); border: 1px solid var(--bd); border-radius: 8px; color: var(--tx); padding: 9px 14px; font: 500 13px var(--font); }
+.dash-page .dash-main .dc.tk .dv-btn:disabled { opacity: .45; }
+.dash-page .dash-main .dc .stat :is(strong, .stat-value) { display: block; font: 700 30px var(--display); margin-top: 6px; }
+
+/* Noir et blanc, tout le tableau de bord */
+.dash-page { --bg1: #fff; --bg2: #f5f5f5; --bd: #e2e2e2; --soft: #5c5c5c; --tx: #0a0a0a; --ac: #0a0a0a; --on: #fff; --off: #c4c4c4; --knob: #fff; }
+html[data-theme="dark"] .dash-page { --bg1: #0a0a0a; --bg2: #141414; --bd: #262626; --soft: #9a9a9a; --tx: #fafafa; --ac: #fafafa; --on: #000; --off: #3a3a3a; --knob: #fff; }
+.dash-page .dc .pt-sw input:checked + .pt-knob::after { background: var(--on) !important; }
+html[data-theme="dark"] body.dash-page, html[data-theme="dark"] .dash-page .dash { --g: #fafafa; --g-dark: #fff; --on-g: #000; --g-soft: #171717; --g-line: #404040; --acc: #fafafa; --acc-solid: #fafafa; }
+html[data-theme="dark"] .dash-page .dash-navbtn[aria-current="page"] { background: #fafafa; color: #000; }
+html[data-theme="dark"] .dash-page .dash-navbtn[aria-current="page"] .ic { color: #000; }
+html[data-theme="dark"] body.dash-page .btn.btn-primary { background: #fafafa; border-color: #fafafa; color: #000; }
