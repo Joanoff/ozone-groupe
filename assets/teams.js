@@ -141,7 +141,7 @@
     sec.appendChild(el("h2", "", "L'équipe arrive bientôt"));
     var p = el("p", "", "La liste n'est pas encore disponible. En attendant, tu peux nous retrouver directement sur le ");
     var a = el("a", "", "serveur Discord");
-    a.href = "https://discord.gg/yZ7w5r4Csm"; a.target = "_blank"; a.rel = "noopener";
+    a.href = "https://discord.gg/5bCEhHYwe3"; a.target = "_blank"; a.rel = "noopener";
     p.appendChild(a); p.appendChild(document.createTextNode("."));
     sec.appendChild(p);
     return sec;

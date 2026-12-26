@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="https://ozone-groupe.vercel.app/">Site officiel</a> ·
-  <a href="https://discord.gg/yZ7w5r4Csm">Discord</a> ·
+  <a href="https://discord.gg/5bCEhHYwe3">Discord</a> ·
   <a href="https://github.com/Joanoff/ozone-groupe">GitHub</a>
 </p>
 
@@ -186,7 +186,7 @@ Les suggestions et contributions sont les bienvenues !
 ## Liens utiles
 
 - **Site officiel :** https://ozone-groupe.vercel.app/
-- **Discord :** https://discord.gg/yZ7w5r4Csm
+- **Discord :** https://discord.gg/5bCEhHYwe3
 - **GitHub :** https://github.com/Joanoff/ozone-groupe
 - **Turso :** https://turso.tech/
 

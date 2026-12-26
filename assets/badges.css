@@ -82,3 +82,6 @@ html[data-theme="dark"] #profile .sk { background-image: linear-gradient(90deg, 
 #profile .bdg-rows li.on { background: linear-gradient(135deg, rgba(91,124,240,.12), var(--card) 60%); }
 #profile .bdg-rows .bdg-medal { width: 62px; height: 62px; }
 #bar .dash-bar { min-height: 57px; }
+/* Page Badges : même barre pleine largeur que sur le profil */
+.dash-page .dash .dash-bar.flat { justify-content: flex-end; min-height: 57px; margin: 0; padding-inline: clamp(12px, 2vw, 24px); border-width: 0 0 1px; border-radius: 0; }
+.dash-page .dash:has(.dash-bar.flat) .dash-back { display: none; }

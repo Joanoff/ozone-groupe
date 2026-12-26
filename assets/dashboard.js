@@ -275,7 +275,9 @@
     if (replace !== true) history.pushState(null, "", "/dashboard/badges");
     stopLive(); if (DC) DC.forget(); setHero(false);
     var root = h("section", { class: "bdg" });
-    view.replaceChildren(userBar(), root);
+    var bar = userBar();
+    bar.classList.add("flat");
+    view.replaceChildren(bar, root);
     window.OzoneBadges.view(root);
   }
   function userBar() {
@@ -574,13 +576,21 @@
     });
     rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
     missing.forEach(function (server) {
+      var label = server.name + (server.manage ? " · Ajouter un bot" : " · Permission insuffisante");
+      var pic = avatar("icons", server.id, server.icon, server.name, true);
+      if (!server.manage) {
+        rail.appendChild(h("button", {
+          class: "dash-server-btn missing", type: "button", title: label, "aria-label": label,
+          onclick: function () { toast("Permission insuffisante : il faut la permission « Gérer le serveur » sur " + server.name + ".", true); }
+        }, pic));
+        return;
+      }
       rail.appendChild(h("a", {
-        class: "dash-server-btn missing", href: "/ajouter",
-        title: server.name + " · Ajouter un bot", "aria-label": server.name + " · Ajouter un bot",
+        class: "dash-server-btn missing", href: "/ajouter", title: label, "aria-label": label,
         onclick: function (e) {
           if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter quand même ?")) e.preventDefault();
         }
-      }, avatar("icons", server.id, server.icon, server.name, true)));
+      }, pic));
     });
     if (missing.length) rail.appendChild(h("span", { class: "dash-rail-divider", "aria-hidden": "true" }));
     rail.appendChild(h("a", { class: "dash-rail-add", href: "/ajouter", title: "Ajouter un bot", "aria-label": "Ajouter un bot" }, icon(IC.plus)));
@@ -763,7 +773,7 @@
             d.logs.length ? logs : h("p", { class: "as-empty", text: "Aucune intervention sur ce serveur." })),
           h("div", { class: "dash-card as-help" },
             h("div", {}, h("h3", { text: "Besoin d'un coup de main ?" }), h("p", { class: "hint", text: "Explique ton problème à l'équipe sur notre serveur Discord." })),
-            h("a", { class: "btn btn-primary btn-sm", href: "https://discord.gg/yZ7w5r4Csm", target: "_blank", rel: "noopener" }, "Rejoindre le Discord"))]);
+            h("a", { class: "btn btn-primary btn-sm", href: "https://discord.gg/5bCEhHYwe3", target: "_blank", rel: "noopener" }, "Rejoindre le Discord"))]);
       }, fail);
     }
     load();

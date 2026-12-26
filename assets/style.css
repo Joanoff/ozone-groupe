@@ -5634,3 +5634,40 @@ html[data-theme="dark"] body.home .kpi:hover::after { opacity: 1; }
 @keyframes liquid-rise { from { top: 90%; } to { top: 10%; } }
 .boot .boot-line { display: none; }
 @media (prefers-reduced-motion: reduce) { .liquid i::before { animation: none; } }
+
+/* Menu hamburger : adaptation à toutes les tailles d'écran */
+@media (max-width: 1020px) {
+  .drawer-panel {
+    height: 100vh;
+    height: 100dvh;
+    bottom: auto;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    overflow: hidden;
+  }
+  .drawer-panel > nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .drawer-link { min-height: 48px; padding-block: clamp(9px, 1.5vh, 17px); font-size: clamp(17px, 2.5vh, 21px); }
+  .drawer-foot { flex: none; padding-top: 16px; gap: 10px; }
+  .drawer.open .drawer-list li:nth-child(8) { transition-delay: 0.34s; }
+  .drawer.open .drawer-list li:nth-child(9) { transition-delay: 0.36s; }
+  .drawer.open .drawer-list li:nth-child(10) { transition-delay: 0.38s; }
+}
+
+/* Écrans bas (téléphone en paysage) : deux colonnes, tout le panneau défile */
+@media (max-width: 1020px) and (max-height: 560px) {
+  .drawer-panel { overflow-y: auto; }
+  .drawer-panel > nav { flex: none; overflow: visible; }
+  .drawer-link { min-height: 44px; padding-block: 8px; font-size: 16px; }
+  .drawer-meta { display: none; }
+}
+@media (min-width: 560px) and (max-width: 1020px) and (max-height: 560px) {
+  .drawer-panel { width: min(640px, 100%); }
+  .drawer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+}
+@media (max-width: 1020px) and (min-height: 561px) and (max-height: 640px) {
+  .drawer-panel { padding-top: var(--header-h); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .drawer-link { min-height: 42px; padding-block: 6px; font-size: 16px; }
+  .drawer-foot { padding-top: 10px; }
+  .drawer-foot .btn { padding-block: 11px; }
+  .drawer-meta { display: none; }
+}
