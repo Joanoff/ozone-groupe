@@ -251,7 +251,7 @@
   }
   function userMenu() {
     var u = state.me.user;
-    return window.OzoneAccount.menu({ h: h, icon: icon, avatar: avatar("avatars", u.id, u.avatar, u.username), open: openAccount, logout: logout });
+    return window.OzoneAccount.menu({ h: h, icon: icon, avatar: avatar("avatars", u.id, u.avatar, u.username), open: openAccount, badges: openBadges, logout: logout });
   }
   function openAccount(replace) {
     if (state.page !== "account") {
@@ -265,6 +265,15 @@
       back: function () { state.page = null; history.pushState(null, "", state.from || "/dashboard"); route(); },
       saved: function (name) { state.me.user.username = name; },
       deleted: function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } location.href = "/login"; } });
+  }
+  function openBadges(replace) {
+    if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter quand même ?")) return;
+    state.page = "badges";
+    if (replace !== true) history.pushState(null, "", "/dashboard/badges");
+    stopLive(); if (DC) DC.forget(); setHero(false);
+    var root = h("section", { class: "bdg" });
+    view.replaceChildren(userBar(), root);
+    window.OzoneBadges.view(root);
   }
   function userBar() {
     var u = state.me.user;
@@ -2071,6 +2080,7 @@
     if (!state.me) return;
     var parts = location.pathname.replace(/\/+$/, "").split("/");
     if (parts[2] === "parametres") return openAccount(true);
+    if (parts[2] === "badges") return openBadges(true);
     state.page = null;
     var tab = TAB_OF[parts[2]], id = /^\d+$/.test(parts[3] || "") ? parts[3] : location.hash.replace("#", "");
     if (state.me.admin && id && new URLSearchParams(location.search).get("assist") === "1") return routeAssist(tab, id);

@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/profil/:id",
+      "destination": "/profil/index.html"
+    },
+    {
       "source": "/admin/bots/console/:bot",
       "destination": "/admin/index.html"
     },

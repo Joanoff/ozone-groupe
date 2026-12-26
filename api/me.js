@@ -2,10 +2,12 @@ const session = require("./_lib/session");
 const admins = require("./_lib/admins");
 const account = require("./_lib/account");
 const discord = require("./_lib/discord");
+const badges = require("./_lib/badges");
 const { route, send } = require("./_lib/http");
 
 module.exports = route(["GET", "POST"], async (req, res) => {
   if (/[?&]view=account(&|$)/.test(req.url || "")) return account.handle(req, res);
+  if (req.method === "GET" && /[?&]view=badges(&|$)/.test(req.url || "")) return badges.handle(req, res);
   if (req.method !== "GET") return send(res, 405, { error: "Méthode non autorisée" });
   if (/(^|[?&])soft=1(&|$)/.test(req.url || "") && !(await session.get(req))) return send(res, 200, { guest: true });
   const s = await session.require(req);

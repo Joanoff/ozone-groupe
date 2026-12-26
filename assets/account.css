@@ -4,7 +4,7 @@
 .um-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 210px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.25); }
 .um-panel[hidden] { display: none; }
 .um-item, .um-modes button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
-.um-item { width: 100%; padding: 10px; }
+.um-item { width: 100%; padding: 10px; text-decoration: none; }
 .um-item:hover, .um-modes button:hover, .um-modes button[aria-pressed="true"] { background: rgba(127,127,127,.16); }
 .um-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; padding: 6px 0; border-block: 1px solid var(--line); }
 .um-modes button { justify-content: center; height: 36px; }
@@ -27,6 +27,7 @@
 .ac-body h2 { font-size: 16px; margin-top: 8px; }
 .ac-field { display: grid; grid-template-columns: 220px 1fr; align-items: center; gap: 12px; width: 100%; font-size: 14px; }
 .ac-body input, .ac-body select { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+a.ac-btn { text-decoration: none; }
 .ac-muted { color: var(--muted); font-size: 13.5px; }
 .ac-list { display: grid; gap: 8px; width: 100%; list-style: none; }
 .ac-list li { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }

@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   var P = {
+    badge: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -28,6 +29,8 @@
     });
     panel.append(
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.open(); } }, ic("user"), h("span", { text: "Paramètres" })),
+      h("button", { class: "um-item", type: "button", onclick: function () { close(); o.badges(); } }, ic("badge"), h("span", { text: "Badges" })),
+      h("a", { class: "um-item", href: "/profil" }, ic("user"), h("span", { text: "Mon profil" })),
       h("button", { class: "um-item", type: "button", onclick: function () { close(); o.logout(); } }, ic("out"), h("span", { text: "Déconnexion" })));
     return box;
   }
@@ -74,6 +77,17 @@
       form.timezone = h("select", {}, zones.map(function (z) { return h("option", { value: z, text: z }); }));
       form.username.value = p.username; form.email.value = p.email; form.timezone.value = p.timezone;
     }
+    function visibility() {
+      var sel = h("select", { "aria-label": "Visibilité du profil" }, h("option", { value: "0", text: "Privé" }), h("option", { value: "1", text: "Public" }));
+      sel.value = data.public ? "1" : "0";
+      sel.addEventListener("change", function () {
+        sel.disabled = true;
+        post({ action: "visibility", public: sel.value === "1" }).then(function (d) {
+          data = d; show(tab); o.toast(d.public ? "Profil public" : "Profil privé");
+        }, function (e) { sel.disabled = false; sel.value = data.public ? "1" : "0"; o.fail(e); });
+      });
+      return sel;
+    }
     function show(t) {
       tab = t;
       if (!data) return;
@@ -82,6 +96,10 @@
       if (t === "compte") content.replaceChildren(
         field("Nom d'utilisateur", form.username), field("E-mail", form.email), field("Fuseau horaire", form.timezone),
         h("p", { class: "ac-muted", text: "La connexion reste gérée par Discord. Ces informations ne modifient pas ton compte Discord." }),
+        h("h2", { text: "Confidentialité du profil" }),
+        visibility(),
+        h("p", { class: "ac-muted", text: data.public ? "Ton nom, ton avatar, ton rôle et tes badges sont visibles par toute personne ayant le lien." : "Toi seul peux voir ton profil." }),
+        h("a", { class: "ac-btn", href: "/profil", text: data.public ? "Voir et partager mon profil" : "Voir mon profil" }),
         h("h2", { text: "Appareils connectés" }),
         h("ul", { class: "ac-list" }, data.sessions.map(function (s) {
           return h("li", {}, h("strong", { text: s.device + (s.current ? " · Cet appareil" : "") }), h("span", { text: "Dernière activité : " + date(s.seenAt) + " · Connecté le " + date(s.createdAt) }));
