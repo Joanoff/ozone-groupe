@@ -1372,6 +1372,7 @@
       dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire, dccontainer: bContainer
     };
 
+    var openSub = {};
     function view(tab) {
       var box = h("div", { class: "pt dc" + (tab === "dctk" ? " tk" : "") + (tab === "dc" ? " ov" : "") + " pg-" + tab }, core.skPanels());
       function render(force) {
@@ -1385,9 +1386,19 @@
           nodes.push(P.bar);
           nodes = nodes.filter(Boolean);
           var parts = nodes.filter(function (n) { return n.matches && n.matches(".dash-card:not(.dc-head), details.dc-mod") && n.querySelector("h2"); });
-          if (tab !== "dc" && tab !== "dctk" && parts.length > 1) nodes.splice(1, 0, h("nav", { class: "dc-toc", "aria-label": "Sections de la page" }, parts.map(function (n) {
-            return h("button", { type: "button", text: n.querySelector("h2").textContent, onclick: function () { if (n.tagName === "DETAILS") n.open = true; n.scrollIntoView({ behavior: "smooth", block: "start" }); } });
-          })));
+          if (tab !== "dc" && tab !== "dctk" && parts.length) {
+            var btns = parts.map(function (n, k) {
+              n.style.setProperty("--s", (k * 67 + 215) % 360);
+              return h("button", { type: "button", text: n.querySelector("h2").textContent, onclick: function () { pick(k); } });
+            });
+            var pick = function (k) {
+              openSub[tab] = k;
+              parts.forEach(function (n, x) { n.hidden = x !== k; if (n.tagName === "DETAILS" && x === k) n.open = true; btns[x].setAttribute("aria-pressed", String(x === k)); });
+            };
+            btns.forEach(function (b, k) { b.style.setProperty("--s", (k * 67 + 215) % 360); });
+            nodes.splice(1, 0, h("nav", { class: "dc-toc", "aria-label": "Sections de la page" }, btns));
+            pick(Math.min(openSub[tab] || 0, parts.length - 1));
+          }
           core.swap(box, nodes);
           box.dataset.done = "1";
           if (state.tab === tab) core.setOnline("Devcenter", true);

@@ -30,26 +30,31 @@
 .dash-page .dash-main .dc .dc-facts div:last-child { border: 0; }
 .dash-page .dash-main .dc .dc-facts dt { font-size: 13px; color: var(--muted); }
 .dash-page .dash-main .dc .dc-facts dd { margin: 3px 0 0; font: 600 22px var(--display); font-variant-numeric: tabular-nums; }
-.dash-page .dash-main .dc .dc-toc { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 20px; border-bottom: 1px solid var(--l); }
-.dash-page .dash-main .dc .dc-toc button { background: none; border: 0; border-radius: 6px; padding: 8px 10px; color: var(--muted); font: 500 13px var(--font); cursor: pointer; }
-.dash-page .dash-main .dc .dc-toc button:hover, .dash-page .dash-main .dc .dc-toc button:focus-visible { color: var(--text); background: hsl(var(--c) 70% 52% / .14); }
-.dash-page .dash-main .dc > :not(.dc-head):not(.dc-toc):not(.dc-bar) { border-bottom: 1px solid var(--l); }
 .dash-page .dash-main .dc > .dash-card:not(.dc-head), .dash-page .dash-main .dc > details.dc-mod { padding: 34px 28px; scroll-margin-top: 70px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 34px; min-height: 150px; padding-left: 328px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > * { flex: 1 1 100%; min-width: 0; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > h2 { position: absolute; left: 28px; top: 34px; width: 260px; font-size: 18px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > h2 + .hint { position: absolute; left: 28px; top: 68px; width: 260px; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > .pt-row { flex: 1 1 340px; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; padding: 16px 0; border: 0; border-top: 1px solid var(--l); }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > .pt-row.dc-wide { flex-basis: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > .pt-row .pt-c, .dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > .pt-row .pt-c :is(.dc-text, .dc-area, select) { width: 100%; max-width: 100%; }
-.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > .pt-row .pt-c .pt-sw { width: max-content; }
 .dash-page .dash-main .dc .pt-t strong { font-size: 14px; }
 .dash-page .dash-main .dc :is(.dc-text, .dc-area, .dc-num, select) { min-height: 42px; border-radius: 8px; }
 .dash-page .dash-main .dc :is(input, textarea, select):focus-visible { outline: 2px solid var(--a); outline-offset: 1px; }
-.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: var(--a); border-color: var(--a); }
 .dash-page .dash-main .dc.ov > * { width: 100%; }
 .dash-page .dash-main .dc.tk .dmd-embed { border-left-color: var(--a); border-radius: 10px; }
-@media (max-width: 900px) {
-  .dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) { padding-left: 28px; }
-  .dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > h2, .dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head):not(details) > h2 + .hint { position: static; width: auto; }
-}
+
+.dash-page .dash-main .dc [hidden] { display: none !important; }
+.dash-page .dash-main .dc .dc-toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; padding: 16px 0; }
+.dash-page .dash-main .dc .dc-toc button { padding: 14px 16px; text-align: left; cursor: pointer; color: var(--text); font: 600 14px var(--font); border: 1px solid hsl(var(--s) 70% 52% / .4); border-bottom: 4px solid hsl(var(--s) 70% 52%); border-radius: 6px; background: hsl(var(--s) 70% 52% / .08); }
+.dash-page .dash-main .dc .dc-toc button[aria-pressed="true"] { background: hsl(var(--s) 65% 40%); color: #fff; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-content: start; padding: 0 16px 16px; border: 1px solid hsl(var(--s, var(--c)) 70% 52% / .45); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > h2 { margin: 0 -16px; padding: 18px 20px 4px; font-size: 20px; background: hsl(var(--s, var(--c)) 70% 52% / .18); }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > h2 + .hint { margin: -12px -16px 4px; padding: 0 20px 16px; background: hsl(var(--s, var(--c)) 70% 52% / .18); }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 14px; padding: 16px; border: 1px solid var(--l); border-left: 3px solid hsl(var(--s, var(--c)) 70% 52%); border-radius: 6px; background: hsl(var(--s, var(--c)) 70% 52% / .05); }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row.dc-wide { grid-column: 1 / -1; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row .pt-c, .dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .pt-row .pt-c :is(.dc-text, .dc-area, select) { width: 100%; max-width: 100%; }
+.dash-page .dash-main .dc:not(.ov):not(.tk) > .dash-card:not(.dc-head) > .btn { justify-self: start; }
+.dash-page .dash-main .dc .stat { border: 1px solid var(--l); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
+.dash-page .dash-main .dc .pt-sw { position: relative; display: inline-block; width: 52px !important; height: 28px !important; flex: none; }
+.dash-page .dash-main .dc .pt-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.dash-page .dash-main .dc .pt-sw .pt-knob { position: absolute; inset: 0; border-radius: 14px; background: #6b6b73 !important; border: 0; }
+.dash-page .dash-main .dc .pt-sw .pt-knob::before { content: none; }
+.dash-page .dash-main .dc .pt-sw .pt-knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transform: none; transition: left .15s; }
+.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob { background: #1f9d55 !important; }
+.dash-page .dash-main .dc .pt-sw input:checked + .pt-knob::after { left: 28px; }
+.dash-page .dash-main .dc .pt-sw input:focus-visible + .pt-knob { outline: 2px solid var(--text); outline-offset: 2px; }
