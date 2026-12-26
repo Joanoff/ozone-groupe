@@ -1,26 +1,30 @@
 (function () {
   "use strict";
-  // [forme, couleur claire, couleur foncée, pictogramme]
-  var HEX = "M60 6 107 33v54L60 114 13 87V33z", SHIELD = "M60 6 106 22v36c0 29-20 47-46 57C34 105 14 87 14 58V22z",
-    ROUND = "M60 8a52 52 0 1 1 0 104 52 52 0 0 1 0-104z", DIAMOND = "M60 5 115 60 60 115 5 60z",
-    STAR = "M60 3 75 17l20-3 4 20 18 10-9 18 9 18-18 10-4 20-20-3-15 14-15-14-20 3-4-20L3 80l9-18-9-18 18-10 4-20 20 3z";
+  // [clair, moyen, foncé, pictogramme] : chaque badge reprend l'anneau chromé du logo Ozone.
   var LOOK = {
-    team: [STAR, "#ffe59a", "#c8860d"],
-    welcome: [ROUND, "#7ee8c7", "#0f8f72", '<path d="M44 62l11 11 22-25"/>'],
-    identity: [SHIELD, "#9cc8ff", "#2b5fd0", '<circle cx="60" cy="50" r="11"/><path d="M41 82c2-24 36-24 38 0"/>'],
-    playlist: [HEX, "#d9b3ff", "#7a35c9", '<path d="M54 76V42l24-5v33"/><circle cx="47" cy="76" r="7"/><circle cx="71" cy="70" r="7"/>'],
-    dj: [DIAMOND, "#ffb0cf", "#c92a6d", '<circle cx="60" cy="60" r="23"/><circle cx="60" cy="60" r="5"/><path d="M60 46a14 14 0 0 1 14 14"/>'],
-    pilot: [SHIELD, "#ffc59a", "#c9551c", '<path d="M40 74l-3-32 14 13 9-19 9 19 14-13-3 32z"/>'],
-    loyal: [HEX, "#ff9d8f", "#b7261f", '<path d="M62 36c4 14 18 17 17 32a19 19 0 0 1-38 0c0-10 7-15 10-21 2 7 5 9 8 10 3-6 4-13 3-21z"/>']
+    team: ["#ffffff", "#a9adb5", "#17181c", '<path d="M60 38l6 14 15 1.5-11.5 10 3.5 15L60 70.5 47 78.5l3.5-15L39 53.5l15-1.5z"/>'],
+    welcome: ["#d9fff3", "#2fd3a6", "#06503f", '<path d="M42 61l12 12 24-27"/>'],
+    identity: ["#dcebff", "#4d8dff", "#0c2a72", '<circle cx="60" cy="49" r="11"/><path d="M41 81c2-24 36-24 38 0"/>'],
+    playlist: ["#f1e2ff", "#a96cf5", "#35106b", '<path d="M54 76V42l24-5v33"/><circle cx="47" cy="76" r="7"/><circle cx="71" cy="70" r="7"/>'],
+    dj: ["#ffe1ee", "#f4579b", "#6d0c37", '<circle cx="60" cy="60" r="23"/><circle cx="60" cy="60" r="5"/><path d="M60 46a14 14 0 0 1 14 14"/>'],
+    pilot: ["#ffead6", "#ff9142", "#6e2a04", '<path d="M40 74l-3-32 14 13 9-19 9 19 14-13-3 32z"/>'],
+    loyal: ["#ffdcd6", "#ff5a47", "#6c0b07", '<path d="M62 36c4 14 18 17 17 32a19 19 0 0 1-38 0c0-10 7-15 10-21 2 7 5 9 8 10 3-6 4-13 3-21z"/>']
   };
+  // Anneau : contour extérieur puis trou central.
+  var RING = "M41 17h38c21 0 38 17 38 38v8c0 21-17 38-38 38H41C20 101 3 84 3 63v-8c0-21 17-38 38-38zM46 37c-10 0-18 8-18 18v8c0 10 8 18 18 18h28c10 0 18-8 18-18v-8c0-10-8-18-18-18z";
   var n = 0;
   function medal(id) {
     var l = LOOK[id] || LOOK.welcome, g = "bdg" + (++n);
-    var art = id === "team"
-      ? '<circle cx="60" cy="60" r="33" fill="#0b0b0b"/><image href="/assets/logo.png" x="38" y="38" width="44" height="44"/>'
-      : '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + l[3] + "</g>";
-    return '<svg class="bdg-medal" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + l[1] + '"/><stop offset="1" stop-color="' + l[2] + '"/></linearGradient></defs>' +
-      '<path d="' + l[0] + '" fill="url(#' + g + ')"/><path d="' + l[0] + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" transform="translate(9 9) scale(.85)"/>' + art + "</svg>";
+    function stops(list) { return list.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join(""); }
+    function ring(extra) { return '<path fill-rule="evenodd" d="' + RING + '" ' + extra + "/>"; }
+    return '<svg class="bdg-medal" viewBox="0 0 120 120" aria-hidden="true"><defs>' +
+      // Reflets « métal liquide » en bandes diagonales.
+      '<linearGradient id="' + g + 'f" x1="0" y1="0" x2="1" y2="1">' + stops([[0, l[1]], [.18, l[0]], [.38, l[2]], [.56, l[1]], [.68, l[0]], [.84, l[2]], [1, l[1]]]) + "</linearGradient>" +
+      '<linearGradient id="' + g + 'e" x1="0" y1="0" x2="0" y2="1">' + stops([[0, "#fff"], [.5, l[1]], [1, l[2]]]) + "</linearGradient></defs>" +
+      // Épaisseur, face, puis arête éclairée pour le relief.
+      ring('fill="' + l[2] + '" transform="translate(0 7)"') + ring('fill="url(#' + g + 'f)"') +
+      ring('fill="none" stroke="url(#' + g + 'e)" stroke-width="2.5"') +
+      '<g transform="translate(60 59) scale(.75) translate(-60 -60)" fill="none" stroke="' + l[1] + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">' + l[3] + "</g></svg>";
   }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -142,5 +146,32 @@
       root.replaceChildren(sheet);
     }, m && m[1]);
   }
-  window.OzoneBadges = { view: view, profile: profile };
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (k === "text") e.textContent = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) e.setAttribute(k === "class" ? "class" : k, v === true ? "" : v);
+    });
+    [].slice.call(arguments, 2).forEach(function (c) { if (c) e.append(c); });
+    return e;
+  }
+  // Même barre que le dashboard. Les visiteurs non connectés ne la voient pas.
+  function bar(root) {
+    fetch("/api/me?soft=1", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (me) {
+      if (!me.user || !window.OzoneAccount) return;
+      var u = me.user, pic = h("img", { class: "dash-avatar", alt: "", src: u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=64" : "https://cdn.discordapp.com/embed/avatars/0.png" });
+      if (u.decoration) pic = h("span", { class: "ozd" }, pic, h("img", { class: "ozd-frame", alt: "", src: u.decoration }));
+      var menu = window.OzoneAccount.menu({
+        h: h, avatar: pic,
+        icon: function (p) { var s = h("span", {}); s.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; return s; },
+        open: function () { location.href = "/dashboard/parametres"; },
+        badges: function () { location.href = "/dashboard/badges"; },
+        logout: function () { fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function () { location.href = "/login"; }); }
+      });
+      root.replaceChildren(h("div", { class: "dash-bar" }, h("div", { class: "dash-bar-r" }, me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin", text: "Panel admin" }) : null, menu)));
+    }).catch(function () {});
+  }
+  window.OzoneBadges = { view: view, profile: profile, bar: bar };
 })();
