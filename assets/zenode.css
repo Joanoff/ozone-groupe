@@ -8,14 +8,6 @@
 .zx-hero { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 55px; align-items: center; padding-bottom: 72px; }
 .zx .zx-lead { margin-top: 21px; font-size: 18px; max-width: 46ch; }
 .zx-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 34px; }
-.zx-rack { margin: 0; padding: 13px; border: 1px solid var(--line-strong); border-radius: 13px; background: var(--card); }
-.zx-rack ul { list-style: none; display: grid; gap: 5px; padding: 0 13px; border-inline: 6px dotted var(--line-strong); }
-.zx-rack li { display: flex; align-items: center; gap: 13px; padding: 13px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
-.zx-rack img { border-radius: 8px; }
-.zx-rack span { flex: 1; display: grid; line-height: 1.35; }
-.zx-rack small, .zx-rack figcaption { font-size: 13px; color: var(--muted); }
-.zx-rack i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 9px #22c55e; }
-.zx-rack figcaption { padding: 13px 5px 0; }
 .zx-sec { padding-block: 72px; border-top: 1px solid var(--line); }
 .zx-split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 55px; }
 .zx .zx-motto { margin-top: 34px; font: 600 24px var(--display); color: var(--text); }
@@ -44,3 +36,29 @@
   .zx-list span { grid-column: 1 / -1; grid-row: 2; }
   .zx-soon { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Mini baie d'hébergement : reste sombre dans les deux thèmes, comme du matériel. */
+.zx-rack { margin: 0; color: #f4f4f4; }
+.zx-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 13px; padding: 13px 21px; border: 1px solid #333; border-radius: 13px 13px 0 0; background: #17181b; font-size: 13px; }
+.zx-top span { color: #9a9a9a; }
+.zx-frame-r { display: grid; gap: 8px; padding: 13px 24px; border: solid #333; border-width: 0 1px 1px; border-radius: 0 0 13px 13px; background: radial-gradient(circle, #000 3px, #555 4px, transparent 5px) 4px 0 / 16px 24px repeat-y, radial-gradient(circle, #000 3px, #555 4px, transparent 5px) right 4px top 0 / 16px 24px repeat-y, #0a0a0b; }
+.zx-frame-r ul { list-style: none; display: grid; gap: 8px; padding: 0; }
+.zx-srv, .zx-switch, .zx-power { border: 1px solid #3a3b40; border-radius: 4px; background: linear-gradient(#26272c, #17181b); box-shadow: inset 0 1px 0 #ffffff14; }
+.zx-srv { display: flex; align-items: center; gap: 11px; padding: 13px; min-height: 66px; }
+.zx-srv img { border-radius: 6px; }
+.zx-srv span { display: grid; line-height: 1.35; white-space: nowrap; }
+.zx-srv small { font-size: 12px; color: #a5a5ab; }
+.zx-vent { flex: 1; min-width: 0; height: 32px; background: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 7px); border-radius: 3px; }
+.zx-leds { display: grid; gap: 7px; }
+.zx-leds u, .zx-switch i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 7px #22c55e; }
+.zx-leds u + u { background: #3b82f6; box-shadow: 0 0 7px #3b82f6; animation: zx-blink 1.3s steps(1) infinite; }
+.zx-srv:nth-child(even) u + u { animation-duration: .8s; }
+.zx-switch { display: grid; grid-template-columns: repeat(12,1fr); justify-items: center; padding: 11px 13px; }
+.zx-switch i:nth-child(3n) { animation: zx-blink .9s steps(1) infinite; }
+.zx-power { display: flex; gap: 11px; padding: 8px 13px; }
+.zx-power i { width: 17px; height: 17px; border-radius: 4px; background: #000; border: 1px solid #44454b; }
+.zx-power i:last-child { margin-left: auto; background: #b91c1c; }
+.zx-rack figcaption { margin-top: 11px; font-size: 12px; color: var(--muted); }
+@keyframes zx-blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .zx-rack * { animation: none !important; } }
+@media (max-width: 420px) { .zx-vent { visibility: hidden; } }

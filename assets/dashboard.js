@@ -355,7 +355,7 @@
   Object.keys(DCX.aliases).forEach(function (k) { TAB_OF[k] = DCX.aliases[k]; });
   function allowed(g, tab) { return tab && SLUG[tab] && (g.manage || !MANAGE_ONLY[tab]) && !(g.assist && NO_ASSIST[tab]); }
   function pathFor(g, tab) {
-    var base = /^dc/.test(tab) ? "/devcenter/" + (tab === "dc" ? "vue-ensemble" : SLUG[tab].replace(/^dc-/, "")) : "/app/" + SLUG[tab];
+    var base = /^dc/.test(tab) ? "/app/devcenter/" + (tab === "dc" ? "vue-ensemble" : SLUG[tab].replace(/^dc-/, "")) : "/app/" + SLUG[tab];
     return base + "/" + g.id + (g.assist ? "?assist=1" : ""); }
 
   function lockedFor(g, tab) {
@@ -2111,7 +2111,8 @@
   function route() {
     if (!state.me) return;
     var parts = location.pathname.replace(/\/+$/, "").split("/");
-    // /devcenter/<page>/<serveur> est traduit vers les noms d'onglets internes.
+    // /app/devcenter/<page>/<serveur> est traduit vers les noms d'onglets internes.
+    if (parts[1] === "app" && parts[2] === "devcenter" && parts[3] && !/^\d+$/.test(parts[3])) parts.splice(1, 1);
     if (parts[1] === "devcenter") parts[2] = parts[2] === "vue-ensemble" || !parts[2] ? "devcenter" : TAB_OF["dc-" + parts[2]] ? "dc-" + parts[2] : parts[2];
     if (parts[2] === "parametres") return openAccount(true);
     if (parts[2] === "badges") return openBadges(true);

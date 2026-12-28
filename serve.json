@@ -1,6 +1,8 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/app/devcenter/:page/:id", "destination": "/app/index.html" },
+    { "source": "/app/devcenter/:page", "destination": "/app/index.html" },
     {
       "source": "/app/profil",
       "destination": "/app/profil/index.html"
