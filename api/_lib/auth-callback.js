@@ -8,7 +8,7 @@ const { origin, parseCookies, cookie } = require("./http");
 function back(req, res, query, extra = []) {
   res.statusCode = 302;
   res.setHeader("Set-Cookie", [cookie(req, "ozone_state", "", 0), ...extra]);
-  res.setHeader("Location", "/dashboard" + query);
+  res.setHeader("Location", "/app" + query);
   res.setHeader("Cache-Control", "no-store");
   res.end();
 }

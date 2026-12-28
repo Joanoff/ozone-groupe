@@ -2,12 +2,12 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/dashboard/profil",
-      "destination": "/dashboard/profil/index.html"
+      "source": "/app/profil",
+      "destination": "/app/profil/index.html"
     },
     {
-      "source": "/dashboard/profil/:id",
-      "destination": "/dashboard/profil/index.html"
+      "source": "/app/profil/:id",
+      "destination": "/app/profil/index.html"
     },
     {
       "source": "/admin/bots/console/:bot",
@@ -18,17 +18,19 @@
       "destination": "/admin/index.html"
     },
     {
-      "source": "/dashboard/:tab",
-      "destination": "/dashboard/index.html"
+      "source": "/app/:tab",
+      "destination": "/app/index.html"
     },
     {
-      "source": "/dashboard/:tab/:id(\\d+)",
-      "destination": "/dashboard/index.html"
+      "source": "/app/:tab/:id(\\d+)",
+      "destination": "/app/index.html"
     }
   ],
   "redirects": [
+    {"source": "/dashboard", "destination": "/app", "type": 302},
+    {"source": "/dashboard/:path*", "destination": "/app/:path*", "type": 302},
     {
-      "source": "/dashboard/login",
+      "source": "/app/login",
       "destination": "/login",
       "type": 302
     },

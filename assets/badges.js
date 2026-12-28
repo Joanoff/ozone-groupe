@@ -79,7 +79,7 @@
   }
   function grid(list) { var u = el("ul", "bdg-grid"); list.forEach(function (b) { u.append(card(b)); }); return u; }
   function share(id, box) {
-    var url = location.origin + "/dashboard/profil/" + id;
+    var url = location.origin + "/app/profil/" + id;
     var b = el("button", "bdg-link", "Partager mon profil"); b.type = "button";
     function show() { var i = el("input", "bdg-link"); i.readOnly = true; i.value = url; i.setAttribute("aria-label", "Lien de mon profil"); box.append(i); i.select(); }
     b.onclick = function () {
@@ -110,14 +110,14 @@
       var got = d.badges.filter(function (b) { return b.earned; }).length;
       var head = el("header", "bdg-head"), t = el("div");
       t.append(el("h1", "", "Badges"), el("p", "bdg-muted", got + " obtenus sur " + d.badges.length + ". Accomplis les tâches pour débloquer les autres."));
-      head.append(t, link("/dashboard/profil", "Voir mon profil"), link("/dashboard", "Retour au dashboard"));
+      head.append(t, link("/app/profil", "Voir mon profil"), link("/app", "Retour au dashboard"));
       root.replaceChildren(head, grid(d.badges));
     });
   }
   function profile(root) {
-    var m = location.pathname.match(/^\/dashboard\/profil\/(\d+)/);
+    var m = location.pathname.match(/^\/app\/profil\/(\d+)/);
     load(root, function (d) {
-      if (d.mine) history.replaceState(null, "", "/dashboard/profil/" + d.user.id);
+      if (d.mine) history.replaceState(null, "", "/app/profil/" + d.user.id);
       var u = d.user, got = d.badges.filter(function (b) { return b.earned; });
       var head = el("header", "bdg-profile"), img = el("img"), t = el("div", "bdg-id"), row = el("div", "bdg-name");
       img.alt = ""; img.src = u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=256" : "https://cdn.discordapp.com/embed/avatars/0.png";
@@ -134,9 +134,9 @@
       var nav = el("nav", "bdg-head"); nav.append(el("span"));
       if (d.mine) {
         t.append(el("p", "bdg-muted", d.public ? "Profil public : toute personne avec le lien peut le voir." : "Profil privé : toi seul peux le voir."));
-        nav.append(d.public ? share(u.id, nav) : link("/dashboard/parametres", "Rendre mon profil public"));
-        if (d.public) nav.append(link("/dashboard/parametres", "Confidentialité"));
-        nav.append(link("/dashboard/badges", "Toutes les tâches"), link("/dashboard", "Dashboard"));
+        nav.append(d.public ? share(u.id, nav) : link("/app/parametres", "Rendre mon profil public"));
+        if (d.public) nav.append(link("/app/parametres", "Confidentialité"));
+        nav.append(link("/app/badges", "Toutes les tâches"), link("/app", "Dashboard"));
       } else nav.append(link("/", "Découvrir Ozone"));
       var sheet = el("article", "bdg-sheet"), body = el("div", "bdg-body");
       // Le badge d'équipe ne se gagne pas : il n'apparaît pas dans les badges à débloquer.
@@ -176,8 +176,8 @@
       var menu = window.OzoneAccount.menu({
         h: h, avatar: pic,
         icon: function (p) { var s = h("span", {}); s.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; return s; },
-        open: function () { location.href = "/dashboard/parametres"; },
-        badges: function () { location.href = "/dashboard/badges"; },
+        open: function () { location.href = "/app/parametres"; },
+        badges: function () { location.href = "/app/badges"; },
         logout: function () { fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function () { try { localStorage.removeItem(BAR_KEY); } catch (x) {} location.href = "/login"; }); }
       });
       root.replaceChildren(h("div", { class: "dash-bar" }, h("div", { class: "dash-bar-r" }, me.admin ? h("a", { class: "btn btn-ghost btn-sm", href: "/admin", text: "Panel admin" }) : null, menu)));

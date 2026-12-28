@@ -22,7 +22,7 @@ async function assistance(actor, guildId, action) {
     [String(guildId), message, now() - GROUP]);
   if (recent) return;
   await add({ type: "assistance", title: "Intervention de l'assistance", message,
-    url: `/dashboard/assistance/${guildId}`, guildId, actorId: actor.userId });
+    url: `/app/assistance/${guildId}`, guildId, actorId: actor.userId });
 }
 
 const PARTNER_TITLES = {

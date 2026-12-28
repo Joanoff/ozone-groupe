@@ -144,7 +144,7 @@
         h("button", { class: "dash-close", type: "button", "aria-label": "Fermer le menu", onclick: function () { setNav(false); } }, icon("x"))),
       h("div", { class: "dash-side-body" }, nav,
         h("div", { class: "dash-account" },
-          action("back", "Retour au dashboard", function () { location.href = "/dashboard"; }),
+          action("back", "Retour au dashboard", function () { location.href = "/app"; }),
           action("logout", "Se déconnecter", function () { api("/api/auth/logout", {}).then(function () { try { localStorage.removeItem("ozone-seen"); } catch (e) {   } location.href = "/login"; }, fail); })),
         h("div", { class: "dash-side-foot" }, userSlot = h("div", { class: "dash-user", hidden: true }))));
     var inner = h("div", { class: "dash-side-inner" });
@@ -241,7 +241,7 @@
                 h("span", { class: "adm-support-avatar", "aria-hidden": "true", text: (g.name || "?").charAt(0).toUpperCase() }),
                 h("div", { class: "grow" }, h("strong", { text: g.name }), h("small", { text: "ID " + g.id }))),
               h("div", { class: "adm-support-bots" }, ...bots.map(function (bot) { return h("span", { class: "staff-tag", text: bot }); })),
-              g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/dashboard/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
+              g.allowed ? h("a", { class: "btn btn-primary btn-sm", href: "/app/" + (g.bot ? "vue-ensemble" : g.protect ? "protection" : "devcenter") + "/" + g.id + "?assist=1", text: "Ouvrir la configuration" })
                 : h("span", { class: "staff-tag off", text: "Assistance refusée par le propriétaire" }));
           }));
         }, function (e) {

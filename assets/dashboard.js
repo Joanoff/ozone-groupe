@@ -256,20 +256,20 @@
   function openAccount(replace) {
     if (state.page !== "account") {
       if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter quand même ?")) return;
-      state.from = location.pathname.indexOf("/dashboard/parametres") === 0 ? "/dashboard" : location.pathname + location.search;
+      state.from = location.pathname.indexOf("/app/parametres") === 0 ? "/app" : location.pathname + location.search;
     }
     state.page = "account";
-    if (replace !== true) history.pushState(null, "", "/dashboard/parametres");
+    if (replace !== true) history.pushState(null, "", "/app/parametres");
     stopLive(); if (DC) DC.forget(); setHero(false);
     window.OzoneAccount.view({ h: h, api: api, toast: toast, fail: fail, root: view,
-      back: function () { state.page = null; history.pushState(null, "", state.from || "/dashboard"); route(); },
+      back: function () { state.page = null; history.pushState(null, "", state.from || "/app"); route(); },
       saved: function (name) { state.me.user.username = name; },
       deleted: function () { try { localStorage.removeItem(SEEN_KEY); } catch (x) {   } location.href = "/login"; } });
   }
   function openBadges(replace) {
     if (DC && DC.hasUnsaved() && !window.confirm("Des modifications ne sont pas enregistrées. Quitter quand même ?")) return;
     state.page = "badges";
-    if (replace !== true) history.pushState(null, "", "/dashboard/badges");
+    if (replace !== true) history.pushState(null, "", "/app/badges");
     stopLive(); if (DC) DC.forget(); setHero(false);
     var root = h("section", { class: "bdg" });
     var bar = userBar();
@@ -287,7 +287,7 @@
     stopLive();
     setHero(true);
     state.guild = null; state.data = null;
-    history.replaceState(null, "", "/dashboard");
+    history.replaceState(null, "", "/app");
     var gs = state.me.guilds;
     var first = gs.find(function (g) { return g.bot !== false || g.p2 === true || (g.manage && (g.protect !== false || g.dc !== false)); });
     if (autoOpen === true && first) return openGuild(first, state.want, true);
@@ -353,7 +353,7 @@
   Object.keys(DCX.aliases).forEach(function (k) { TAB_OF[k] = DCX.aliases[k]; });
   function allowed(g, tab) { return tab && SLUG[tab] && (g.manage || !MANAGE_ONLY[tab]) && !(g.assist && NO_ASSIST[tab]); }
   function pathFor(g, tab) {
-    var base = /^dc/.test(tab) ? "/devcenter/" + (tab === "dc" ? "vue-ensemble" : SLUG[tab].replace(/^dc-/, "")) : "/dashboard/" + SLUG[tab];
+    var base = /^dc/.test(tab) ? "/devcenter/" + (tab === "dc" ? "vue-ensemble" : SLUG[tab].replace(/^dc-/, "")) : "/app/" + SLUG[tab];
     return base + "/" + g.id + (g.assist ? "?assist=1" : ""); }
 
   function lockedFor(g, tab) {

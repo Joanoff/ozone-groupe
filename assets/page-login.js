@@ -4,7 +4,7 @@
       if (Object.prototype.hasOwnProperty.call(messages, code)) { box.textContent = messages[code]; box.hidden = false; }
       fetch("/api/me?soft=1", { headers: { Accept: "application/json" } })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (me) { if (me && me.user) location.replace("/dashboard"); })
+        .then(function (me) { if (me && me.user) location.replace("/app"); })
         .catch(function () {   });
     })();
   

@@ -64,11 +64,11 @@
     }
   ],
   "rewrites": [
-    { "source": "/devcenter/:tab/:id(\\d+)", "destination": "/dashboard" },
-    { "source": "/devcenter/:tab", "destination": "/dashboard" },
+    { "source": "/devcenter/:tab/:id(\\d+)", "destination": "/app" },
+    { "source": "/devcenter/:tab", "destination": "/app" },
     {
-      "source": "/dashboard/profil/:id(\\d+)",
-      "destination": "/dashboard/profil"
+      "source": "/app/profil/:id(\\d+)",
+      "destination": "/app/profil"
     },
     {
       "source": "/api/mails",
@@ -91,23 +91,25 @@
       "destination": "/api/settings"
     },
     {
-      "source": "/dashboard/:tab(vue-ensemble|direct|du-moment|playlists|reglages|protection|devcenter|dc-moderation|dc-liste-noire|dc-anti-raid|dc-captcha|dc-logs|dc-profil|dc-niveaux|dc-giveaways|dc-invitations|dc-partenariats|dc-roles-reactions|dc-tickets|dc-vocaux|dc-aeroport|dc-reglement|dc-staff|dc-infos|dc-horaires|dc-securite|dc-communaute|createur-embed|container|assistance|parametres|badges|login)",
-      "destination": "/dashboard"
+      "source": "/app/:tab(vue-ensemble|direct|du-moment|playlists|reglages|protection|devcenter|dc-moderation|dc-liste-noire|dc-anti-raid|dc-captcha|dc-logs|dc-profil|dc-niveaux|dc-giveaways|dc-invitations|dc-partenariats|dc-roles-reactions|dc-tickets|dc-vocaux|dc-aeroport|dc-reglement|dc-staff|dc-infos|dc-horaires|dc-securite|dc-communaute|createur-embed|container|assistance|parametres|badges|login)",
+      "destination": "/app"
     },
     {
-      "source": "/dashboard/:tab(vue-ensemble|direct|du-moment|playlists|reglages|protection|devcenter|dc-moderation|dc-liste-noire|dc-anti-raid|dc-captcha|dc-logs|dc-profil|dc-niveaux|dc-giveaways|dc-invitations|dc-partenariats|dc-roles-reactions|dc-tickets|dc-vocaux|dc-aeroport|dc-reglement|dc-staff|dc-infos|dc-horaires|dc-securite|dc-communaute|createur-embed|container|assistance)/:id(\\d+)",
-      "destination": "/dashboard"
+      "source": "/app/:tab(vue-ensemble|direct|du-moment|playlists|reglages|protection|devcenter|dc-moderation|dc-liste-noire|dc-anti-raid|dc-captcha|dc-logs|dc-profil|dc-niveaux|dc-giveaways|dc-invitations|dc-partenariats|dc-roles-reactions|dc-tickets|dc-vocaux|dc-aeroport|dc-reglement|dc-staff|dc-infos|dc-horaires|dc-securite|dc-communaute|createur-embed|container|assistance)/:id(\\d+)",
+      "destination": "/app"
     }
   ],
   "redirects": [
+    {"source": "/dashboard", "destination": "/app", "permanent": false},
+    {"source": "/dashboard/:path*", "destination": "/app/:path*", "permanent": false},
     {
       "source": "/profil",
-      "destination": "/dashboard/profil",
+      "destination": "/app/profil",
       "permanent": false
     },
     {
       "source": "/profil/:id(\\d+)",
-      "destination": "/dashboard/profil/:id",
+      "destination": "/app/profil/:id",
       "permanent": false
     },
     {
@@ -116,7 +118,7 @@
       "permanent": false
     },
     {
-      "source": "/dashboard/login",
+      "source": "/app/login",
       "destination": "/login",
       "permanent": false
     },
