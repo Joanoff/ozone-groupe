@@ -1,6 +1,7 @@
 // Profil Bot depuis le site. Le panel envoyé au support doit rester identique à celui du bot
 // (src/bot/utils/profilbot/approval.ts) : c'est le bot qui traite les boutons Accepter / Refuser.
 const readToken = require("./tokens");
+const { call } = require("./discord");
 const { HttpError } = require("./http");
 
 const API = "https://discord.com/api/v10";
@@ -28,7 +29,8 @@ const parse = (s) => { try { return JSON.parse(s) || null; } catch { return null
 
 async function read(db, bot, gid) {
   try {
-    const m = await discord("GET", `/guilds/${gid}/members/${bot}`);
+    // call() attend et réessaie quand Discord limite les requêtes (429).
+    const m = await call(`/guilds/${gid}/members/${bot}`, { headers: { Authorization: `Bot ${readToken("DEVCENTER_BOT_TOKEN")}` } });
     const cdn = (kind, hash) => hash ? `https://cdn.discordapp.com/guilds/${gid}/users/${bot}/${kind}/${hash}.png?size=512` : null;
     const rows = await db.query("SELECT bio, name_style FROM bot_profiles WHERE bot_id = ? AND guild_id = ?", [bot, gid]).catch(() => []);
     return { name: m.user.username, nick: m.nick || null, avatar: cdn("avatars", m.avatar), banner: cdn("banners", m.banner), bio: (rows[0] && rows[0].bio) || null, style: parse(rows[0] && rows[0].name_style) };
