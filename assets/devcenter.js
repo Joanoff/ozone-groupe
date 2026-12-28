@@ -22,6 +22,7 @@
     dcstaff: '<path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/>',
     dcinfo: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
     dchor: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    dcprof: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     dccontainer: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M11 8h6M11 12h6M11 16h3"/>'
   };
 
@@ -38,6 +39,7 @@
     ["dcpart", "dc-partenariats", "Partenariats", 2, "Demandes de partenariat, validation et annonces.", "ce sont ses partenariats."],
     ["dcrr", "dc-roles-reactions", "Rôles-réactions", 2, "Panneaux où les membres choisissent leurs rôles.", "ce sont ses rôles-réactions."],
     ["dctk", "dc-tickets", "Tickets", 2, "Panneau d'assistance, catégories, messages d'ouverture et avis.", "c'est lui qui gère les tickets."],
+    ["dcprof", "dc-profil", "Profil Bot", 3, "Nom, photo, bannière et description du bot sur ce serveur.", "c'est son apparence qui change."],
     ["dcj2c", "dc-vocaux", "Vocaux temporaires", 3, "Rejoindre le salon source crée un vocal personnel.", "ce sont ses salons vocaux temporaires."],
     ["dcaero", "dc-aeroport", "Aéroport", 3, "Messages d'arrivée et de départ, message privé et rôles automatiques.", "c'est lui qui accueille les membres."],
     ["dcrules", "dc-reglement", "Règlement", 3, "Règlement du serveur, avec bouton d'acceptation et rôle donné.", "c'est lui qui gère le règlement."],
@@ -446,7 +448,7 @@
     var richSave = function (P, key, row) { return function (vals) { return P.post({ action: "rich_save", module: key, id: row && row.id, values: vals }); }; };
     function rich(P, key) { return (P.d.rich[key] || [])[0] || null; }
 
-    var ICONS = { dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
+    var ICONS = { dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dcprof: "crown", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
       dctk: "file", dcj2c: "mic", dcaero: "package", dcrules: "paper", dcstaff: "crown", dcinfo: "message", dchor: "timer", dccontainer: "package" };
     function ico(name) { return h("img", { class: "dc-ico", src: "/assets/dc/" + name + ".png", alt: "" }); }
     function head(tab, chip, extra) {
@@ -489,6 +491,7 @@
 
     function pairEnabled(row) { return enabledChip(row); }
     var OV = {
+      dcprof: { chip: function () { return ["cfg", "Validé par le support"]; } },
       dcmod: { chip: function (d) { return d.moderation ? ["cfg", "Configuré"] : ["none", "Par défaut"]; } },
       dcbl: { chip: function (d) { return pairEnabled(d.forms.blacklist); }, flat: "blacklist", can: function () { return true; } },
       dcar: { chip: function (d) { return pairEnabled(d.forms.antiraid); }, flat: "antiraid", can: function (d) { return !!d.forms.antiraid; } },
@@ -742,13 +745,73 @@
     function bLogs(P) {
       var c = P.d.forms.logs;
       if (!c) return needSetup(P, "dclog", c);
+      var r = rich(P, "logs") || {}, save = richSave(P, "logs", r);
+      var cats = [["messages", "Messages"], ["members", "Membres"], ["moderation", "Modération"], ["voice", "Vocal"], ["channels", "Salons"], ["roles", "Rôles"], ["server", "Serveur"], ["invites", "Invitations"], ["threads", "Fils"], ["reactionroles", "Rôles-réactions"], ["tickets", "Tickets"]];
+      var fields = [];
+      cats.forEach(function (k) {
+        fields.push({ path: "events." + k[0], type: "bool", label: k[1], hint: "", def: true },
+          { path: "channels." + k[0], type: "channel", label: "Salon : " + k[1], hint: "Vide : salon principal." });
+      });
       return [head("dclog", enabledChip(c)), form(P, {
-        title: "Réglages", hint: "Les événements suivis (messages, membres, salons, rôles…) se choisissent avec la commande du bot.", row: c, save: flatSave(P, "logs"),
+        title: "Réglages", hint: "", row: c, save: flatSave(P, "logs"),
         fields: [
           { path: "enabled", type: "bool", label: "Logs activés", hint: "" },
-          { path: "channel_id", type: "channel", label: "Salon des logs", hint: "Où le journal est publié." },
+          { path: "channel_id", type: "channel", label: "Salon principal", hint: "Où le journal est publié." },
           { path: "ignore_bots", type: "bool", label: "Ignorer les bots", hint: "Les actions des bots ne sont pas journalisées." }]
-      })];
+      }), form(P, { title: "Événements suivis", hint: "Choisis quoi journaliser, avec un salon à part si besoin.", row: r, save: save, fields: fields }),
+      form(P, { title: "Salons ignorés", hint: "", row: r, save: save,
+        fields: [{ path: "ignored_channels", type: "channels", label: "Salons", hint: "25 au maximum." }] })];
+    }
+
+    function bProfile(P) {
+      var p = P.d.botProfile;
+      if (!p) return [head("dcprof"), dcCard("Indisponible", "Impossible de lire le profil du bot. Recharge la page dans un instant.")];
+      function send(btn, field, value) {
+        btn.disabled = true;
+        P.post({ action: "profile", field: field, value: value })
+          .then(function () { toast(value === null ? "Réinitialisé. Recharge la page pour voir le résultat." : "Demande envoyée au support."); })
+          .catch(fail)
+          .then(function () { btn.disabled = false; });
+      }
+      function card(field, title, hint, current, input, getValue) {
+        var c = dcCard(title, hint);
+        var ask = h("button", { class: "btn btn-sm", type: "button" }, "Demander le changement");
+        ask.addEventListener("click", function () {
+          getValue().then(function (v) { if (v) send(ask, field, v); else toast("Renseigne d'abord une valeur", true); }).catch(fail);
+        });
+        var reset = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Réinitialiser");
+        reset.addEventListener("click", function () { send(reset, field, null); });
+        c.append.apply(c, [current, input, h("div", { class: "pt-ctrls dc-actions" }, ask, reset)].filter(Boolean));
+        return c;
+      }
+      function textCard(field, title, el, value, max) {
+        el.maxLength = max;
+        el.value = value || "";
+        el.style.width = "100%";
+        el.setAttribute("aria-label", title);
+        return card(field, title, max + " caractères maximum.", null, el, function () { return Promise.resolve(el.value.trim()); });
+      }
+      function imageCard(field, title, url) {
+        var el = h("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp", "aria-label": title });
+        var preview = url ? h("img", { src: url, alt: title + " actuelle", style: "max-width:" + (field === "avatar" ? "96px" : "100%") }) : h("p", { class: "hint", text: "Aucune image propre à ce serveur." });
+        return card(field, title, "PNG, JPG, GIF ou WebP, 3 Mo maximum.", preview, el, function () {
+          var f = el.files[0];
+          if (!f) return Promise.resolve(null);
+          if (f.size > 3 * 1024 * 1024) return Promise.reject(new Error("Image trop lourde (3 Mo maximum)"));
+          return new Promise(function (ok, ko) {
+            var r = new FileReader();
+            r.onload = function () { ok(r.result); };
+            r.onerror = function () { ko(new Error("Lecture du fichier impossible")); };
+            r.readAsDataURL(f);
+          });
+        });
+      }
+      return [head("dcprof"),
+        dcCard("Validation par le support", "Chaque changement est envoyé au support, qui l'accepte ou le refuse. La réinitialisation est immédiate."),
+        textCard("nick", "Nom du bot", h("input", { type: "text", placeholder: p.name }), p.nick, 32),
+        imageCard("avatar", "Photo de profil", p.avatar),
+        imageCard("banner", "Bannière", p.banner),
+        textCard("bio", "Description", h("textarea", { rows: 4 }), p.bio, 190)];
     }
 
     function bLevels(P) {
@@ -1310,7 +1373,9 @@
       }));
       [["arrival", "Arrivée", true], ["departure", "Départ", true], ["dm", "Message privé", false]].forEach(function (m) {
         var on = r[m[0]] && r[m[0]].enabled;
-        out.push(form(P, { title: m[1], hint: m[0] === "dm" ? "Envoyé en message privé au nouveau membre." : "", row: r, save: save, fields: tplFields(m[0], m[1], m[2]).slice(1), collapse: true, vars: vars,
+        out.push(form(P, { title: m[1], hint: m[0] === "dm" ? "Envoyé en message privé au nouveau membre." : "", row: r, save: save, fields: tplFields(m[0], m[1], m[2]).slice(1).concat(
+          m[2] ? [{ path: m[0] + ".card", type: "bool", label: "Carte image", hint: "Annonce en container avec une carte, à la place de l'embed." }] : [],
+          [{ path: m[0] + ".template.embed.footerIcon", type: "select", label: "Icône du pied de page", hint: "", def: "none", options: [["none", "Aucune"], ["avatar", "Avatar du membre"], ["server", "Icône du serveur"]] }]), collapse: true, vars: vars,
           status: dcChip(on ? "on" : "off", on ? "Activé" : "Désactivé") }));
       });
       return out;
@@ -1397,7 +1462,7 @@
 
     var BUILD = {
       dc: bOverview, dcmod: bModeration, dcbl: bBlacklist, dcar: bAntiraid, dccap: bCaptcha, dclog: bLogs, dclv: bLevels, dcgw: bGiveaways, dcinv: bInvitations,
-      dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire, dccontainer: bContainer
+      dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcprof: bProfile, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire, dccontainer: bContainer
     };
 
     /* Sélecteur maison pour les salons et les rôles. Le <select> d'origine reste la source de vérité.
