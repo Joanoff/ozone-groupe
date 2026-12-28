@@ -392,3 +392,5 @@ html[data-theme="dark"] .dash-page .dc { --ok: #4ade80; }
   .dash-page .dash-main .dc .dc-step input.dc-num { width: 40px; }
   .dash-page .dc .dc-step-b { width: 30px; }
 }
+
+.nav-new { margin-left: auto; padding: 2px 7px; border-radius: 99px; background: linear-gradient(90deg, #5865f2, #eb459e); color: #fff; font-size: 10px; font-weight: 600; white-space: nowrap; }

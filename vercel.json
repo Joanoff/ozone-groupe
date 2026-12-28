@@ -64,6 +64,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/devcenter/:tab/:id(\\d+)", "destination": "/dashboard" },
+    { "source": "/devcenter/:tab", "destination": "/dashboard" },
     {
       "source": "/dashboard/profil/:id(\\d+)",
       "destination": "/dashboard/profil"
@@ -77,7 +79,7 @@
       "destination": "/admin"
     },
     {
-      "source": "/admin/:tab(ressources|vue-ensemble|statistiques|suivi|assistance|mails|partenariats|annonces|bots|equipe|acces|journal)",
+      "source": "/admin/:tab(ressources|vue-ensemble|statistiques|suivi|assistance|mails|partenariats|annonces|bots|equipe|acces|journal|nouveautes)",
       "destination": "/admin"
     },
     {

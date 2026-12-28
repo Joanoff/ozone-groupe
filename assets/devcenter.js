@@ -832,16 +832,28 @@
           el.value = s.colors[i] == null ? def : "#" + ("000000" + s.colors[i].toString(16)).slice(-6);
           return el;
         });
-        var preview = h("strong", { text: p.nick || p.name });
-        preview.style.cssText = "display:inline-block;font-size:26px;margin:8px 0;color:transparent;-webkit-background-clip:text;background-clip:text";
-        function draw() {
-          var n = count[effect.value];
-          inputs.forEach(function (el, i) { el.hidden = i >= n; });
-          var colors = inputs.slice(0, n).map(function (el) { return el.value; });
-          if (n === 1) colors.push(colors[0]);
-          preview.style.backgroundImage = "linear-gradient(90deg," + colors.join(",") + ")";
+        // Polices Google proches de celles de Discord (les originales ne sont pas publiques).
+        var faces = { 12: "Zilla Slab", 3: "Cherry Bomb One", 4: "Chicle", 6: "MuseoModerno", 7: "Pirata One", 8: "Pixelify Sans", 10: "Grenze Gotisch", 13: "Bungee", 14: "Share Tech Mono", 15: "Metal Mania", 16: "Caveat" };
+        if (!document.getElementById("nameFonts")) {
+          document.head.appendChild(h("link", { id: "nameFonts", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?" + Object.keys(faces).map(function (k) { return "family=" + faces[k].replace(/ /g, "+"); }).join("&") + "&display=swap" }));
         }
-        [effect].concat(inputs).forEach(function (el) { el.addEventListener("input", draw); });
+        var preview = h("span", { text: p.nick || p.name });
+        var stage = h("div", {}, preview);
+        stage.style.cssText = "background:#1e1f22;border-radius:8px;padding:18px;margin:10px 0";
+        function draw() {
+          var n = count[effect.value], fx = Number(effect.value);
+          inputs.forEach(function (el, i) { el.style.display = i < n ? "" : "none"; });
+          var c = inputs.slice(0, n).map(function (el) { return el.value; });
+          var css = "display:inline-block;font-size:32px;line-height:1.3;font-family:'" + (faces[font.value] || "sans-serif") + "',sans-serif;";
+          if (fx === 2 || fx === 7) css += "background:linear-gradient(90deg," + c.join(",") + ");-webkit-background-clip:text;background-clip:text;color:transparent";
+          else if (fx === 8) css += "background:linear-gradient(180deg,#fff," + c[0] + " 60%);-webkit-background-clip:text;background-clip:text;color:transparent";
+          else if (fx === 3) css += "color:#fff;text-shadow:0 0 4px " + c[0] + ",0 0 12px " + c[0] + ",0 0 24px " + c[0];
+          else if (fx === 4) css += "color:" + c[0] + ";-webkit-text-stroke:1px #000;text-shadow:0 3px 0 #000";
+          else if (fx === 5) css += "color:#fff;text-shadow:3px 3px 0 " + c[0];
+          else css += "color:" + c[0];
+          preview.style.cssText = css;
+        }
+        [effect, font].concat(inputs).forEach(function (el) { el.addEventListener("input", draw); el.addEventListener("change", draw); });
         draw();
         function apply(btn, value, done) {
           btn.disabled = true;
@@ -855,8 +867,8 @@
         });
         var off = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Réinitialiser");
         off.addEventListener("click", function () { apply(off, null, "Style réinitialisé."); });
-        var c = dcCard("Couleurs du nom", "Appliqué tout de suite. L'aperçu montre les couleurs, pas la police ni l'effet exact.");
-        c.append(preview, ptRow("Effet", "", effect), ptRow("Police", "", font), ptRow("Couleurs", "", h("div", { class: "pt-ctrls" }, inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])), h("div", { class: "pt-ctrls dc-actions" }, ok, off));
+        var c = dcCard("Couleurs du nom", "Appliqué tout de suite. L'aperçu est une approximation du rendu Discord.");
+        c.append(stage, ptRow("Effet", "", effect), ptRow("Police", "", font), ptRow("Couleurs", "", h("div", { class: "pt-ctrls" }, inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])), h("div", { class: "pt-ctrls dc-actions" }, ok, off));
         return c;
       }
       return [head("dcprof"),

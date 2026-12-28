@@ -352,7 +352,9 @@
   Object.keys(SLUG).forEach(function (k) { TAB_OF[SLUG[k]] = k; });
   Object.keys(DCX.aliases).forEach(function (k) { TAB_OF[k] = DCX.aliases[k]; });
   function allowed(g, tab) { return tab && SLUG[tab] && (g.manage || !MANAGE_ONLY[tab]) && !(g.assist && NO_ASSIST[tab]); }
-  function pathFor(g, tab) { return "/dashboard/" + SLUG[tab] + "/" + g.id + (g.assist ? "?assist=1" : ""); }
+  function pathFor(g, tab) {
+    var base = /^dc/.test(tab) ? "/devcenter/" + (tab === "dc" ? "vue-ensemble" : SLUG[tab].replace(/^dc-/, "")) : "/dashboard/" + SLUG[tab];
+    return base + "/" + g.id + (g.assist ? "?assist=1" : ""); }
 
   function lockedFor(g, tab) {
     if (tab === "assist") return null;
@@ -495,7 +497,7 @@
           setNav(false);
           renderGuild();
         }
-      }, icon(IC[key]), h("span", { class: "lbl", text: label }), lockedFor(state.guild, key) ? icon(IC.lock, "ic lk") : null);
+      }, icon(IC[key]), h("span", { class: "lbl", text: label }), state.badges && state.badges[key] ? h("span", { class: "nav-new", text: state.badges[key] }) : null, lockedFor(state.guild, key) ? icon(IC.lock, "ic lk") : null);
     }
     function actionBtn(key, label, fn, danger) {
       return h("button", { class: "dash-navbtn" + (danger ? " danger" : ""), type: "button", onclick: fn }, icon(IC[key]), h("span", { class: "lbl", text: label }));
@@ -2087,6 +2089,8 @@
   function route() {
     if (!state.me) return;
     var parts = location.pathname.replace(/\/+$/, "").split("/");
+    // /devcenter/<page>/<serveur> est traduit vers les noms d'onglets internes.
+    if (parts[1] === "devcenter") parts[2] = parts[2] === "vue-ensemble" || !parts[2] ? "devcenter" : TAB_OF["dc-" + parts[2]] ? "dc-" + parts[2] : parts[2];
     if (parts[2] === "parametres") return openAccount(true);
     if (parts[2] === "badges") return openBadges(true);
     state.page = null;
@@ -2123,9 +2127,11 @@
     if (me && me.guest) return showLogin();
     state.me = me;
     try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {   }
-    route();
-    window.addEventListener("popstate", route);
-    boot.done();
+    api("/api/settings?scope=navbadges").then(function (r) { state.badges = r.badges; }, function () { state.badges = {}; }).then(function () {
+      route();
+      window.addEventListener("popstate", route);
+      boot.done();
+    });
   }, function (e) {
     if (e.status === 401) return showLogin();
     boot.done();

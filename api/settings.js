@@ -10,13 +10,33 @@ const { route, send, body, HttpError } = require("./_lib/http");
 
 const isColor = (c) => Number.isInteger(c) && c >= 0 && c <= 0xFFFFFF;
 
+// Badges du menu (« Nouveau »…) : lus par tous les connectés, modifiés par les fondateurs.
+const admindb = require("./_lib/admindb");
+const BADGES = ["Nouveau", "Nouveauté", "Mis à jour", "Bêta"];
+async function navBadges(req, res, b) {
+  const s = await session.require(req);
+  if (b) {
+    if ((await admins.roleOf(s.userId)) !== "founder") throw new HttpError(403, "Réservé aux fondateurs.");
+    const entries = Object.entries(b.badges || {});
+    if (entries.length > 60 || !entries.every(([k, v]) => /^[a-z0-9]{1,20}$/.test(k) && BADGES.includes(v))) throw new HttpError(400, "Badges invalides");
+    const c = await admindb.db();
+    await c.execute("INSERT INTO settings (key, value) VALUES ('nav_badges', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(Object.fromEntries(entries))]);
+    return send(res, 200, { ok: true });
+  }
+  if (!admindb.configured()) return send(res, 200, { badges: {} });
+  const [row] = await (await admindb.db()).query("SELECT value FROM settings WHERE key = 'nav_badges'");
+  send(res, 200, { badges: row ? JSON.parse(row.value) : {} });
+}
+
 module.exports = route(["GET", "POST"], async (req, res) => {
   if (req.method === "GET") {
     const scope = new URL(req.url, "http://x").searchParams.get("scope");
+    if (scope === "navbadges") return navBadges(req, res);
     if (scope === "container") return containers.get(req, res);
     return scope === "devcenter" ? devcenter.get(req, res) : protect.get(req, res);
   }
   const b = body(req);
+  if (b.scope === "navbadges") return navBadges(req, res, b);
   if (b.scope === "container") return containers.post(req, res, b);
   if (b.scope === "devcenter") return devcenter.post(req, res, b);
   if (b.scope === "protect" || "module" in b || "enabled" in b || "bypass_admins" in b) return protect.post(req, res, b);

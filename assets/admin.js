@@ -61,6 +61,7 @@
     partenariats: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 6"/><path d="m21 5 1 9h-2M3 5 2 14l6.5 6.5a1.4 1.4 0 0 0 2-2M3 6h8"/>',
     acces: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     equipe: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+    nouveautes: '<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7l-5.3 2.9 1.1-6L3.4 9.4l6-.8z"/>',
     journal: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
     annonces: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9M10 21h4"/>',
     bots: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1"/>',
@@ -79,7 +80,7 @@
     return s;
   }
 
-  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"], ["ressources", "Ressources"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"]]], ["Compte", [["parametres", "Paramètres"]]]];
+  var TABS = [["Pilotage", [["vue-ensemble", "Vue d’ensemble"], ["statistiques", "Statistiques"], ["ressources", "Ressources"]]], ["Support", [["assistance", "Assistance"], ["suivi", "Suivi"], ["mails", "Mails"]]], ["Site", [["partenariats", "Partenariats"], ["annonces", "Annonces"]]], ["Administration", [["bots", "Bots"], ["equipe", "Équipe"], ["acces", "Accès"], ["journal", "Journal"], ["nouveautes", "Nouveautés"]]], ["Compte", [["parametres", "Paramètres"]]]];
   var TITLES = {}, buttons = {}, panels = {};
   var mobile = window.matchMedia("(max-width: 960px)"), mobileQ = mobile;
   var shell, side, burger, title, userSlot, roleTag;
@@ -444,7 +445,7 @@
   function applyAccess(d) {
     granted = d.perms;
     allowed = d.perms.map(function (k) { return k.split(":")[0]; });
-    if (d.role === "founder") allowed.push("bots", "acces");
+    if (d.role === "founder") allowed.push("bots", "acces", "nouveautes");
     allowed.push("parametres");
     // Même ordre que le menu, pour ouvrir la première rubrique autorisée.
     allowed = Object.keys(TITLES).filter(function (k) { return allowed.indexOf(k) >= 0; });
@@ -593,6 +594,38 @@
     return box;
   }
 
+  // Badges du menu du dashboard, réservés aux fondateurs.
+  function loadNews() {
+    api("/api/settings?scope=navbadges").then(function (r) { panels.nouveautes.replaceChildren(newsCard(r.badges || {})); }, fail);
+  }
+  function newsCard(current) {
+    var dc = window.OzoneDevcenter, selects = {};
+    var groups = [["Statistiques", [["overview", "Vue d’ensemble"]]], ["Player 1", [["live", "En direct"], ["trending", "Du moment"], ["playlists", "Playlists"], ["settings", "Réglages"]]], ["Protect", [["protect", "Protection"]]]]
+      .concat(dc.groups.map(function (name, i) { return [name, dc.modules.filter(function (m) { return m.group === i; }).map(function (m) { return [m.tab, m.title]; })]; }))
+      .concat([["Serveur", [["assist", "Assistance"]]]]);
+    var save = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enregistrer", onclick: function () {
+      var badges = {};
+      Object.keys(selects).forEach(function (k) { if (selects[k].value) badges[k] = selects[k].value; });
+      save.disabled = true;
+      api("/api/settings", { scope: "navbadges", badges: badges })
+        .then(function () { toast("Badges enregistrés"); }, fail)
+        .then(function () { save.disabled = false; });
+    } });
+    var box = card("Nouveautés", "Le badge choisi s’affiche pour tous les membres à côté de la page, dans le menu du dashboard.");
+    groups.forEach(function (group) {
+      box.append(h("h3", { text: group[0] }));
+      group[1].forEach(function (p) {
+        var el = h("select", { "aria-label": "Badge de " + p[1] });
+        ["", "Nouveau", "Nouveauté", "Mis à jour", "Bêta"].forEach(function (v) { el.append(h("option", { value: v, text: v || "Aucun badge" })); });
+        el.value = current[p[0]] || "";
+        selects[p[0]] = el;
+        box.append(h("div", { class: "adm-row" }, h("div", { class: "grow" }, h("strong", { text: p[1] })), el));
+      });
+    });
+    box.append(h("div", { class: "staff-actions" }, save));
+    return box;
+  }
+
   function load(done) {
     return api("/api/admin").then(function (d) {
       granted = d.perms;
@@ -601,6 +634,7 @@
       panels.assistance.replaceChildren(search);
       window.OzoneBots.mount(panels.bots, d.role);
       if (d.role === "founder") panels.acces.replaceChildren(accessCards(d));
+      if (d.role === "founder") loadNews();
       applyAccess(d);
       panels.equipe.replaceChildren(teamCard(d));
       panels.journal.replaceChildren(logCard(d.logs));
