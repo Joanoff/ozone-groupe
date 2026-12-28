@@ -31,6 +31,7 @@
   <script src="/assets/theme.js?v=102"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css?v=141">
+  <link rel="stylesheet" href="/assets/ajouter.css?v=1">
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -49,7 +50,6 @@
           <div class="zh-panel" id="zh-bots">
             <div class="zh-col">
               <p class="zh-title">Découvrir</p>
-              <a class="zh-link" href="/#bots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1"/></svg><span><b>Nos bots</b><small>Player 1, Player 2, Devcenter et Protect.</small></span></a>
               <a class="zh-link" href="/ajouter" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span><b>Ajouter un bot</b><small>Installez un bot en un clic.</small></span></a>
             </div>
             <div class="zh-col">
@@ -140,92 +140,74 @@
     </aside>
   </div>
 
-  <main class="container">
-    <header class="aj-hero">
-      <h1 data-split>Ajoutez un bot à <em>votre serveur</em></h1>
-      <p>Choisissez le bot qui vous intéresse et invitez-le sur votre serveur Discord en quelques secondes.</p>
-      <ul class="aj-facts" aria-label="En bref">
-        <li><strong>4</strong> bots disponibles</li>
-        <li><strong>0&nbsp;€</strong> entièrement gratuit</li>
-        <li><strong>1 clic</strong> pour inviter</li>
-        <li data-stat-wrap hidden><strong data-stat="total.servers">–</strong> serveurs</li>
-        <li data-stat-wrap hidden><strong data-stat="total.members">–</strong> membres</li>
-      </ul>
+  <main class="container inv">
+    <header class="inv-head">
+      <h1>Ajoutez vos bots</h1>
+      <p>Quatre bots gratuits. Prenez seulement ceux dont votre serveur a besoin.</p>
     </header>
 
-    <div class="aj-bar">
-      <div class="aj-filters" role="group" aria-label="Filtrer par catégorie">
-        <button class="aj-chip" type="button" data-filter="all" aria-pressed="true">Tous</button>
-        <button class="aj-chip" type="button" data-filter="musique" aria-pressed="false">Musique</button>
-        <button class="aj-chip" type="button" data-filter="protection" aria-pressed="false">Protection</button>
-        <button class="aj-chip" type="button" data-filter="dev" aria-pressed="false">Dev</button>
-      </div>
-      <span class="aj-count" id="ajCount" aria-live="polite">4 bots</span>
-    </div>
+    <ul class="inv-grid">
+      <li class="inv-bot" style="--c:#8b4dff">
+        <div class="inv-logo"><img src="/assets/bots/player-1.webp" alt="" width="200" height="200"></div>
+        <div class="inv-body">
+          <h2>Player 1</h2>
+          <p class="inv-tag">Musique</p>
+          <p>Lancez vos titres, gérez la file d’attente et mettez l’ambiance dans vos salons vocaux.</p>
+          <div class="inv-foot">
+            <a class="inv-add" href="https://discord.com/oauth2/authorize?client_id=1565321668660953139" target="_blank" rel="noopener">Ajouter Player 1</a>
+            <span data-stat-wrap hidden><strong data-stat="bots.player1.servers">–</strong> serveurs</span>
+          </div>
+        </div>
+      </li>
+      <li class="inv-bot" style="--c:#2f6bff">
+        <div class="inv-logo"><img src="/assets/bots/player-2.webp" alt="" width="200" height="200"></div>
+        <div class="inv-body">
+          <h2>Player 2</h2>
+          <p class="inv-tag">Renfort musique</p>
+          <p>Il prend le relais quand Player 1 est déjà occupé dans un autre salon vocal.</p>
+          <div class="inv-foot">
+            <a class="inv-add" href="https://discord.com/oauth2/authorize?client_id=1565374947805892608" target="_blank" rel="noopener">Ajouter Player 2</a>
+            <span data-stat-wrap hidden><strong data-stat="bots.player2.servers">–</strong> serveurs</span>
+          </div>
+        </div>
+      </li>
+      <li class="inv-bot" style="--c:#f0354b">
+        <div class="inv-logo"><img src="/assets/bots/protect.webp" alt="" width="200" height="200"></div>
+        <div class="inv-body">
+          <h2>Protect</h2>
+          <p class="inv-tag">Modération et protection</p>
+          <p>Anti-raid, détection des abus et modération pour garder votre serveur en sécurité.</p>
+          <div class="inv-foot">
+            <a class="inv-add" href="https://discord.com/oauth2/authorize?client_id=1565475547096817674" target="_blank" rel="noopener">Ajouter Protect</a>
+            <span data-stat-wrap hidden><strong data-stat="bots.protect.servers">–</strong> serveurs</span>
+          </div>
+        </div>
+      </li>
+      <li class="inv-bot" style="--c:#3d8fe0">
+        <div class="inv-logo"><img src="/assets/bots/devcenter.webp" alt="" width="200" height="200"></div>
+        <div class="inv-body">
+          <h2>Devcenter</h2>
+          <p class="inv-tag">Communauté et ressources</p>
+          <p>Des informations, des outils et des repères pour animer votre communauté.</p>
+          <div class="inv-foot">
+            <a class="inv-add" href="https://discord.com/oauth2/authorize?client_id=1430999588453744830" target="_blank" rel="noopener">Ajouter Devcenter</a>
+            <span data-stat-wrap hidden><strong data-stat="bots.devcenter.servers">–</strong> serveurs</span>
+          </div>
+        </div>
+      </li>
+    </ul>
 
-    <div class="aj-grid" id="ajGrid">
-      <article class="aj-card wide reveal" data-cat="musique">
-        <div class="aj-top"><div class="aj-avatar"><img src="/assets/bots/player-1.webp" alt="Logo Player 1" width="96" height="96" decoding="async"></div></div>
-        <div class="aj-main">
-          <div class="aj-name"><h2>Player 1 <span class="tm">™</span></h2><span class="aj-flag">Populaire</span></div>
-          <p>Le bot musique d’Ozone Groupe. Lancez vos titres, gérez la file d’attente et mettez l’ambiance sur votre serveur.</p>
-          <div class="aj-tags"><span>Musique</span><span>Vocal</span></div>
-          <div class="aj-foot"><span class="aj-status">En ligne</span><span class="aj-servers" data-stat-wrap hidden><strong data-stat="bots.player1.servers">–</strong> serveurs</span><a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1565321668660953139" target="_blank" rel="noopener">Ajouter Player 1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a></div>
-        </div>
-      </article>
-      <article class="aj-card wide reveal" data-cat="musique">
-        <div class="aj-top"><div class="aj-avatar"><img src="/assets/bots/player-2.webp" alt="Logo Player 2" width="96" height="96" decoding="async"></div></div>
-        <div class="aj-main">
-          <div class="aj-name"><h2>Player 2 <span class="tm">™</span></h2><span class="aj-flag">Avec Player 1</span></div>
-          <p>L’assistant officiel de Player 1. Il prend le relais quand Player 1 est déjà occupé dans un autre salon vocal.</p>
-          <div class="aj-tags"><span>Musique</span><span>Assistant</span></div>
-          <div class="aj-foot"><span class="aj-status">En ligne</span><span class="aj-servers" data-stat-wrap hidden><strong data-stat="bots.player2.servers">–</strong> serveurs</span><a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1565374947805892608" target="_blank" rel="noopener">Ajouter Player 2 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a></div>
-        </div>
-      </article>
-      <article class="aj-card reveal" data-cat="protection">
-        <div class="aj-top"><div class="aj-avatar"><img src="/assets/bots/protect.webp" alt="Logo Protect" width="96" height="96" decoding="async"></div></div>
-        <div class="aj-main">
-          <div class="aj-name"><h2>Protect <span class="tm">™</span></h2></div>
-          <p>Le bouclier du groupe : protection des serveurs, détection des abus et modération.</p>
-          <div class="aj-tags"><span>Protection</span><span>Modération</span><span>Anti-raid</span></div>
-          <div class="aj-foot"><span class="aj-status">En ligne</span><span class="aj-servers" data-stat-wrap hidden><strong data-stat="bots.protect.servers">–</strong> serveurs</span><a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1565475547096817674" target="_blank" rel="noopener">Ajouter Protect <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a></div>
-        </div>
-      </article>
-      <article class="aj-card reveal" data-cat="dev">
-        <div class="aj-top"><div class="aj-avatar"><img src="/assets/bots/devcenter.webp" alt="Logo Devcenter" width="96" height="96" decoding="async"></div></div>
-        <div class="aj-main">
-          <div class="aj-name"><h2>Devcenter <span class="tm">™</span></h2></div>
-          <p>Le centre de ressources du groupe : informations, outils et repères pour les communautés techniques.</p>
-          <div class="aj-tags"><span>Dev</span><span>Ressources</span></div>
-          <div class="aj-foot"><span class="aj-status">En ligne</span><span class="aj-servers" data-stat-wrap hidden><strong data-stat="bots.devcenter.servers">–</strong> serveurs</span><a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1430999588453744830" target="_blank" rel="noopener">Ajouter Devcenter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a></div>
-        </div>
-      </article>
-    </div>
-
-    <section class="aj-section reveal" aria-labelledby="stepsTitle">
-      <h2 id="stepsTitle">Comment ça marche&nbsp;?</h2>
-      <p class="lead">Trois étapes, aucune installation.</p>
-      <ol class="aj-steps">
-        <li><h3>Choisissez un bot</h3><p>Cliquez sur « Ajouter » sur la carte du bot qui vous intéresse.</p></li>
-        <li><h3>Sélectionnez votre serveur</h3><p>Discord vous demande où l’inviter. Il faut la permission « Gérer le serveur ».</p></li>
-        <li><h3>Autorisez, c’est prêt</h3><p>Validez les permissions et le bot rejoint votre serveur immédiatement.</p></li>
+    <section class="inv-how" aria-labelledby="howTitle">
+      <h2 id="howTitle">En trois étapes</h2>
+      <ol>
+        <li><strong>Choisissez un bot</strong>Cliquez sur son bouton « Ajouter ».</li>
+        <li><strong>Sélectionnez votre serveur</strong>Il faut la permission « Gérer le serveur ».</li>
+        <li><strong>Autorisez</strong>Validez les permissions, le bot arrive aussitôt.</li>
       </ol>
-      <p class="aj-tip"><strong>Astuce&nbsp;:</strong> pour une musique sans interruption, ajoutez Player 1 <em>et</em> Player 2&nbsp;: le second prend le relais quand le premier est occupé.</p>
     </section>
 
-    <section class="aj-section reveal" aria-labelledby="teamTitle">
-      <h2 id="teamTitle">Les développeurs</h2>
-      <p class="lead">Les bots sont créés et maintenus par l’équipe d’Ozone Groupe.</p>
-      <ul class="aj-team" data-team>
-        <li><span aria-hidden="true">J</span>Joan</li>
-        <li><span aria-hidden="true">A</span>Aenon</li>
-        <li><span aria-hidden="true">P</span>Pulsevoid</li>
-      </ul>
-    </section>
-
-    <p class="aj-help reveal">Besoin d’aide pour l’installation&nbsp;? Rejoignez le <a href="https://discord.gg/5bCEhHYwe3" target="_blank" rel="noopener">serveur Discord</a> ou écrivez à <a href="mailto:support.ozone.groupe@gmail.com">support.ozone.groupe@gmail.com</a>.</p>
+    <p class="inv-help">Besoin d’aide ? Rejoignez le <a href="https://discord.gg/5bCEhHYwe3" target="_blank" rel="noopener">serveur Discord</a> ou écrivez à <a href="mailto:support.ozone.groupe@gmail.com">support.ozone.groupe@gmail.com</a>.</p>
   </main>
-  <script src="/assets/page-ajouter.js?v=2"></script>
 
   <footer class="oz-foot"><div class="container">
 <div class="oz-foot-grid"><div class="oz-foot-intro"><a class="brand" href="/" aria-label="Ozone Groupe, accueil"><img class="wordmark" src="/assets/wordmark.png" alt="Ozone Groupe" width="1085" height="165"></a><p>Quatre bots Discord, un seul tableau de bord.</p><a class="oz-foot-discord" href="https://discord.gg/5bCEhHYwe3" target="_blank" rel="noopener">Rejoindre le Discord</a></div>
@@ -234,7 +216,6 @@
 
   <script src="/assets/script.js?v=4"></script>
   <script src="/assets/public-stats.js?v=4" defer></script>
-  <script src="/assets/team.js" defer></script>
   <script src="/assets/ozzy.js?v=2" defer></script>
 </body>
 </html>
