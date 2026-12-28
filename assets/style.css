@@ -5652,3 +5652,60 @@ h4 { font-size: 16px; }
 html body .wf-copy h1 { font-size: 55px !important; }
 @media (min-width: 700px) { html body .wf-copy h1 { font-size: 89px !important; } }
 @media (min-width: 1200px) { html body .wf-copy h1 { font-size: 144px !important; } }
+
+
+/* Navbar flottante arrondie */
+html[data-theme] .site-header{background:transparent;border:0;padding-top:10px}
+html[data-theme] .site-header .nav,html[data-theme] .site-header.is-scrolled .nav,html[data-theme] .site-header.menu-open .nav{max-width:900px;height:54px;padding:0 14px;background:#0d0d0d;border:1px solid #222;border-radius:16px;box-shadow:0 8px 24px #0008}
+#header .nav-links{margin-inline:auto}
+html[data-theme] .site-header .nav-add{background:#00e62e;border-color:#00e62e;color:#041206;border-radius:999px;font-weight:600}
+.drawer-foot .btn-primary{background:#00e62e;border-color:#00e62e;color:#041206}
+/* Section finale */
+.oz-final{padding-block:64px}
+.oz-final-head{text-align:center;margin-bottom:28px}
+.oz-final h2{font-size:clamp(28px,4.5vw,48px);letter-spacing:-.03em;margin:0 0 10px}
+.oz-final p,.oz-bots small{color:#999}
+.oz-bots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.oz-bots a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px;border:1px solid #222;border-radius:20px;background:#0d0d0d}
+.oz-bots img{border-radius:14px;margin-bottom:14px}
+.oz-bots span{margin-top:14px;align-self:stretch;text-align:center;padding:9px;border-radius:999px;background:#f4f4f4;color:#080808;font-weight:600}
+.oz-bots a:hover{border-color:#555}.oz-bots a:hover span{background:#00e62e}
+/* Footer */
+.oz-foot{padding:40px 0 24px;overflow:hidden}
+.oz-foot-card{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:28px;padding:36px;border:1px solid #222;border-radius:24px;background:#0b0b0b}
+.oz-foot-intro img{width:170px;height:auto}
+.oz-foot p{color:#999;margin:14px 0 20px}
+.oz-foot-intro div{display:flex;flex-wrap:wrap;gap:8px}
+.oz-btn{padding:9px 18px;border-radius:999px;background:#00e62e;color:#041206;font-weight:600;font-size:14px}
+.oz-btn.alt{background:transparent;color:#eee;border:1px solid #333}
+.oz-foot h4{margin:0 0 14px}
+.oz-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:#999;font-size:14px}
+.oz-foot li a:hover{color:#00e62e}
+.oz-foot-word{font:700 clamp(64px,21vw,270px)/1 "Space Grotesk",sans-serif;text-align:center;color:transparent;-webkit-text-stroke:1px #2a2a2a;margin-top:20px}
+.oz-foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#777;font-size:13px}
+/* Page Pourquoi Ozone */
+.pq{padding:28px 16px 40px;background:#cfdce3;color:#211313;font-family:Figtree,sans-serif}
+.pq-card{position:relative;background:#f4f4f4;border-radius:22px;padding:40px 14px 14px}
+.pq h1{margin:0;padding:0 28px 32px;font-size:clamp(54px,9vw,108px);line-height:1;text-transform:uppercase;color:inherit;font-family:inherit}
+.pq h1 em{display:block;font-weight:300}
+.pq-panel{background:#e3e1f8;border-radius:16px;padding:32px 28px;min-height:270px}
+.pq-panel p{max-width:36ch;font-size:18px;margin:0 0 26px}
+.pq-btn{display:inline-block;padding:13px 26px;border-radius:999px;background:#211313;color:#fff}
+.pq-phone{position:absolute;right:6%;top:50px;width:280px;margin:0;padding:8px;background:#161018;border:2px solid #9c93ab;border-radius:46px;box-shadow:0 24px 40px #2113}
+.pq-screen{background:#fff;border-radius:38px;overflow:hidden;font-size:12px}
+.pq-top{background:#d6f1fd;padding:10px 18px 14px}
+.pq-top em{display:block;width:84px;height:22px;margin:0 auto 12px;border-radius:20px;background:#161018}
+.pq-top b{display:block;font-size:22px}
+.pq ul{list-style:none;margin:0;padding:10px}
+.pq li{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #e8e8e8;border-radius:10px;margin-bottom:6px}
+.pq li img{border-radius:8px}.pq li small{display:block;color:#777}
+.pq li i{margin-left:auto;width:8px;height:8px;border-radius:9px;background:#1fbf4a}
+.pq-box{margin:0 10px;padding:12px;border-radius:12px;background:#e4e9d4}
+.pq-box p{display:flex;justify-content:space-between;margin:8px 0 0}
+.pq-box i{width:30px;height:16px;border-radius:9px;background:#aaa}
+.pq-box i.on{background:#211313}
+.pq-tabs{display:flex;justify-content:space-around;padding:16px 8px;color:#777}
+.pq-why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:70px}
+.pq-why h2{font-size:24px;margin:0 0 8px;color:inherit}
+@media(max-width:900px){.oz-bots{grid-template-columns:1fr 1fr}.oz-foot-card{grid-template-columns:1fr 1fr;padding:24px}.oz-foot-intro{grid-column:1/-1}.pq-phone{position:static;margin:24px auto 8px}.pq-why{grid-template-columns:1fr;padding-top:28px}#header .nav-links+.nav-cta{margin-left:auto}}
+@media(max-width:420px){.oz-bots{grid-template-columns:1fr}}
