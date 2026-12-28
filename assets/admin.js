@@ -595,34 +595,105 @@
   }
 
   // Badges du menu du dashboard, réservés aux fondateurs.
+  var newsDirty = false;
+  window.addEventListener("beforeunload", function (e) { if (newsDirty) { e.preventDefault(); e.returnValue = ""; } });
   function loadNews() {
-    api("/api/settings?scope=navbadges").then(function (r) { panels.nouveautes.replaceChildren(newsCard(r.badges || {})); }, fail);
+    if (newsDirty) return; // ne pas écraser un brouillon quand le panel se recharge
+    api("/api/settings?scope=navbadges").then(function (r) {
+      if (!newsDirty) panels.nouveautes.replaceChildren(newsCard(r.badges || {}));
+    }, function (e) {
+      if (e.status === 401) return fail(e);
+      panels.nouveautes.replaceChildren(card("Nouveautés", "Impossible de charger les badges : " + e.message,
+        h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Réessayer", onclick: loadNews })));
+    });
   }
   function newsCard(current) {
-    var dc = window.OzoneDevcenter, selects = {};
+    var dc = window.OzoneDevcenter, items = [], only = false, busy = false, saved = {};
+    var BADGES = ["Nouveau", "Nouveauté", "Mis à jour", "Bêta"];
     var groups = [["Statistiques", [["overview", "Vue d’ensemble"]]], ["Player 1", [["live", "En direct"], ["trending", "Du moment"], ["playlists", "Playlists"], ["settings", "Réglages"]]], ["Protect", [["protect", "Protection"]]]]
       .concat(dc.groups.map(function (name, i) { return [name, dc.modules.filter(function (m) { return m.group === i; }).map(function (m) { return [m.tab, m.title]; })]; }))
       .concat([["Serveur", [["assist", "Assistance"]]]]);
-    var save = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enregistrer", onclick: function () {
-      var badges = {};
-      Object.keys(selects).forEach(function (k) { if (selects[k].value) badges[k] = selects[k].value; });
-      save.disabled = true;
-      api("/api/settings", { scope: "navbadges", badges: badges })
-        .then(function () { toast("Badges enregistrés"); }, fail)
-        .then(function () { save.disabled = false; });
-    } });
-    var box = card("Nouveautés", "Le badge choisi s’affiche pour tous les membres à côté de la page, dans le menu du dashboard.");
-    groups.forEach(function (group) {
-      box.append(h("h3", { text: group[0] }));
-      group[1].forEach(function (p) {
-        var el = h("select", { "aria-label": "Badge de " + p[1] });
-        ["", "Nouveau", "Nouveauté", "Mis à jour", "Bêta"].forEach(function (v) { el.append(h("option", { value: v, text: v || "Aucun badge" })); });
-        el.value = current[p[0]] || "";
-        selects[p[0]] = el;
-        box.append(h("div", { class: "adm-row" }, h("div", { class: "grow" }, h("strong", { text: p[1] })), el));
-      });
+    function pill(text) { return h("span", { class: "adm-news-pill", "data-badge": text, text: text }); }
+    function button(cls, text, fn) { return h("button", { class: "btn " + cls + " btn-sm", type: "button", text: text, onclick: fn }); }
+
+    var query = h("input", { type: "search", class: "staff-search", placeholder: "Chercher une page…", "aria-label": "Chercher une page", oninput: paint });
+    var fAll = h("button", { type: "button", onclick: function () { only = false; paint(); } });
+    var fBadged = h("button", { type: "button", onclick: function () { only = true; paint(); } });
+    var empty = h("p", { class: "staff-empty" });
+    var list = h("div", {});
+    var preview = h("div", { class: "adm-news-preview-body" });
+    var status = h("p", { role: "status" });
+    var clear = button("btn-ghost", "Retirer tous les badges", function () { items.forEach(function (i) { i.select.value = ""; }); paint(); });
+    var cancel = button("btn-ghost", "Annuler", function () { items.forEach(function (i) { i.select.value = saved[i.key] || ""; }); paint(); });
+    var save = button("btn-primary", "Enregistrer", function () {
+      var sent = draft();
+      busy = true; paint();
+      api("/api/settings", { scope: "navbadges", badges: sent })
+        .then(function () { saved = sent; toast("Badges enregistrés"); }, function (e) {
+          if (e.status === 401) { newsDirty = false; return fail(e); }
+          toast("Non enregistré : " + e.message, true);
+        })
+        .then(function () { busy = false; paint(); });
     });
-    box.append(h("div", { class: "staff-actions" }, save));
+
+    function draft() {
+      var out = {};
+      items.forEach(function (i) { if (i.select.value) out[i.key] = i.select.value; });
+      return out;
+    }
+    function paint() {
+      var q = query.value.trim().toLocaleLowerCase("fr"), changes = 0, badged = 0, found = 0, byGroup = {};
+      items.forEach(function (i) {
+        var v = i.select.value, changed = v !== (saved[i.key] || "");
+        if (changed) changes++;
+        if (v) { badged++; (byGroup[i.group] = byGroup[i.group] || []).push(i); }
+        i.row.classList.toggle("changed", changed);
+        i.row.hidden = (only && !v) || (i.group + " " + i.label).toLocaleLowerCase("fr").indexOf(q) < 0;
+        if (!i.row.hidden) found++;
+        i.select.disabled = busy;
+      });
+      [].forEach.call(list.children, function (s) { s.hidden = !s.querySelector(".adm-news-row:not([hidden])"); });
+      empty.hidden = found > 0;
+      empty.textContent = only && !badged ? "Aucune page n’a de badge." : "Aucune page ne correspond à cette recherche.";
+      fAll.textContent = "Toutes (" + items.length + ")";
+      fBadged.textContent = "Avec badge (" + badged + ")";
+      fAll.setAttribute("aria-pressed", String(!only));
+      fBadged.setAttribute("aria-pressed", String(only));
+      var shown = Object.keys(byGroup).map(function (name) {
+        return h.apply(null, ["div", {}, h("h4", { text: name })].concat(byGroup[name].map(function (i) {
+          return h("div", { class: "adm-news-line" }, h("span", { text: i.label }), pill(i.select.value));
+        })));
+      });
+      preview.replaceChildren.apply(preview, shown.length ? shown : [h("p", { class: "hint", text: "Choisis un badge : la page apparaîtra ici." })]);
+      newsDirty = changes > 0;
+      status.textContent = busy ? "Enregistrement…" : changes ? changes + (changes > 1 ? " modifications non enregistrées" : " modification non enregistrée") : "Tout est enregistré";
+      save.disabled = cancel.disabled = busy || !changes;
+      clear.disabled = busy || !badged;
+    }
+
+    groups.forEach(function (group) {
+      if (!group[1].length) return;
+      var section = h("div", { class: "adm-news-group" }, h("h3", { text: group[0] }));
+      group[1].forEach(function (p) {
+        var el = h("select", { "aria-label": "Badge de " + p[1], onchange: paint });
+        [""].concat(BADGES).forEach(function (v) { el.append(h("option", { value: v, text: v || "Aucun badge" })); });
+        el.value = BADGES.indexOf(current[p[0]]) < 0 ? "" : current[p[0]];
+        if (el.value) saved[p[0]] = el.value;
+        var row = h("div", { class: "adm-news-row" }, h("span", { text: p[1] }), el);
+        items.push({ key: p[0], label: p[1], group: group[0], select: el, row: row });
+        section.append(row);
+      });
+      list.append(section);
+    });
+
+    var box = card("Nouveautés", "Le badge choisi s’affiche pour tous les membres à côté de la page, dans le menu du dashboard.",
+      h("div", { class: "adm-news-tools" }, query, h("div", { class: "adm-seg", role: "group", "aria-label": "Filtrer les pages" }, fAll, fBadged)),
+      h("div", { class: "adm-news-layout" },
+        h("div", {}, list, empty),
+        h("aside", { class: "adm-news-preview", "aria-label": "Aperçu du menu" }, h("h3", { text: "Aperçu du menu" }), preview, clear)),
+      h("div", { class: "adm-news-bar" }, status, cancel, save));
+    box.classList.add("adm-news");
+    paint();
     return box;
   }
 
