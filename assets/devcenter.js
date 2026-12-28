@@ -781,6 +781,15 @@
         });
         var reset = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Réinitialiser");
         reset.addEventListener("click", function () { send(reset, field, null); });
+        if (input.type === "file") {
+          var name = h("span", { class: "hint", text: "Aucun fichier choisi" });
+          var pick = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Choisir une image");
+          pick.addEventListener("click", function () { input.click(); });
+          input.addEventListener("change", function () { name.textContent = input.files[0] ? input.files[0].name : "Aucun fichier choisi"; });
+          input.hidden = true;
+          c.append(current, input, h("div", { class: "pt-ctrls dc-actions" }, pick, name));
+          current = input = null;
+        }
         c.append.apply(c, [current, input, h("div", { class: "pt-ctrls dc-actions" }, ask, reset)].filter(Boolean));
         return c;
       }
@@ -806,8 +815,53 @@
           });
         });
       }
+      function styleCard() {
+        var s = p.style || { font: 11, effect: 2, colors: [0x5865f2, 0xeb459e] };
+        var defaults = ["#5865f2", "#eb459e", "#fee75c", "#57f287", "#ed4245"];
+        var count = { 1: 1, 2: 2, 3: 1, 4: 1, 5: 1, 8: 1, 7: 5 };
+        function choice(label, list, value) {
+          var el = h("select", { "aria-label": label });
+          list.forEach(function (o) { el.appendChild(h("option", { value: o[0], text: o[1] })); });
+          el.value = value;
+          return el;
+        }
+        var effect = choice("Effet", [[1, "Uni"], [2, "Dégradé"], [3, "Néon"], [4, "Toon"], [5, "Pop"], [8, "Gummy"], [7, "Prisme (5 couleurs)"]], s.effect);
+        var font = choice("Police", [[11, "gg sans (défaut)"], [12, "Tempo"], [3, "Sakura"], [4, "Jellybean"], [6, "Modern"], [7, "Medieval"], [8, "8Bit"], [10, "Vampyre"], [13, "Monkey Bars"], [14, "Mainframe"], [15, "Headbang"], [16, "Journal"]], s.font);
+        var inputs = defaults.map(function (def, i) {
+          var el = h("input", { type: "color", "aria-label": "Couleur " + (i + 1) });
+          el.value = s.colors[i] == null ? def : "#" + ("000000" + s.colors[i].toString(16)).slice(-6);
+          return el;
+        });
+        var preview = h("strong", { text: p.nick || p.name });
+        preview.style.cssText = "display:inline-block;font-size:26px;margin:8px 0;color:transparent;-webkit-background-clip:text;background-clip:text";
+        function draw() {
+          var n = count[effect.value];
+          inputs.forEach(function (el, i) { el.hidden = i >= n; });
+          var colors = inputs.slice(0, n).map(function (el) { return el.value; });
+          if (n === 1) colors.push(colors[0]);
+          preview.style.backgroundImage = "linear-gradient(90deg," + colors.join(",") + ")";
+        }
+        [effect].concat(inputs).forEach(function (el) { el.addEventListener("input", draw); });
+        draw();
+        function apply(btn, value, done) {
+          btn.disabled = true;
+          P.post({ action: "profile", field: "style", value: value })
+            .then(function () { toast(done); }).catch(fail)
+            .then(function () { btn.disabled = false; });
+        }
+        var ok = h("button", { class: "btn btn-sm", type: "button" }, "Appliquer les couleurs");
+        ok.addEventListener("click", function () {
+          apply(ok, { font: Number(font.value), effect: Number(effect.value), colors: inputs.slice(0, count[effect.value]).map(function (el) { return parseInt(el.value.slice(1), 16); }) }, "Style appliqué.");
+        });
+        var off = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Réinitialiser");
+        off.addEventListener("click", function () { apply(off, null, "Style réinitialisé."); });
+        var c = dcCard("Couleurs du nom", "Appliqué tout de suite. L'aperçu montre les couleurs, pas la police ni l'effet exact.");
+        c.append(preview, ptRow("Effet", "", effect), ptRow("Police", "", font), ptRow("Couleurs", "", h("div", { class: "pt-ctrls" }, inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])), h("div", { class: "pt-ctrls dc-actions" }, ok, off));
+        return c;
+      }
       return [head("dcprof"),
         dcCard("Validation par le support", "Chaque changement est envoyé au support, qui l'accepte ou le refuse. La réinitialisation est immédiate."),
+        styleCard(),
         textCard("nick", "Nom du bot", h("input", { type: "text", placeholder: p.name }), p.nick, 32),
         imageCard("avatar", "Photo de profil", p.avatar),
         imageCard("banner", "Bannière", p.banner),

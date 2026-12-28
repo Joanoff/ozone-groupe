@@ -24,12 +24,14 @@ async function discord(method, path, body) {
   return data;
 }
 
+const parse = (s) => { try { return JSON.parse(s) || null; } catch { return null; } };
+
 async function read(db, bot, gid) {
   try {
     const m = await discord("GET", `/guilds/${gid}/members/${bot}`);
     const cdn = (kind, hash) => hash ? `https://cdn.discordapp.com/guilds/${gid}/users/${bot}/${kind}/${hash}.png?size=512` : null;
-    const rows = await db.query("SELECT bio FROM bot_profiles WHERE bot_id = ? AND guild_id = ?", [bot, gid]).catch(() => []);
-    return { name: m.user.username, nick: m.nick || null, avatar: cdn("avatars", m.avatar), banner: cdn("banners", m.banner), bio: (rows[0] && rows[0].bio) || null };
+    const rows = await db.query("SELECT bio, name_style FROM bot_profiles WHERE bot_id = ? AND guild_id = ?", [bot, gid]).catch(() => []);
+    return { name: m.user.username, nick: m.nick || null, avatar: cdn("avatars", m.avatar), banner: cdn("banners", m.banner), bio: (rows[0] && rows[0].bio) || null, style: parse(rows[0] && rows[0].name_style) };
   } catch (e) {
     console.error("[profil bot]", e.message);
     return null;
@@ -87,7 +89,27 @@ async function request(ctx, field, value) {
   recent.set(key, Date.now());
 }
 
+// Style du nom : appliqué tout de suite, comme sur Discord.
+const FONTS = [11, 12, 3, 4, 6, 7, 8, 10, 13, 14, 15, 16];
+const EFFECTS = { 1: 1, 2: 2, 3: 1, 4: 1, 5: 1, 8: 1, 7: 5 }; // effet : nombre de couleurs
+
+async function style(ctx, v) {
+  const ok = v === null || (v && FONTS.includes(v.font) && Object.prototype.hasOwnProperty.call(EFFECTS, v.effect) &&
+    Array.isArray(v.colors) && v.colors.length === EFFECTS[v.effect] && v.colors.every((c) => Number.isInteger(c) && c >= 0 && c <= 0xffffff));
+  if (!ok) throw new HttpError(400, "Style invalide");
+  const clean = v && { font: v.font, effect: v.effect, colors: v.colors };
+  await discord("PATCH", `/guilds/${ctx.gid}/members/@me`, {
+    display_name_font_id: clean && clean.font, display_name_effect_id: clean && clean.effect, display_name_colors: clean && clean.colors,
+  });
+  const now = Date.now();
+  await ctx.db.execute(
+    "INSERT INTO bot_profiles (bot_id, guild_id, name_style, created_at, updated_at) VALUES (?, ?, ?, ?, ?) " +
+    "ON CONFLICT(bot_id, guild_id) DO UPDATE SET name_style = excluded.name_style, updated_at = excluded.updated_at",
+    [ctx.bot, ctx.gid, clean && JSON.stringify(clean), now, now]);
+}
+
 async function post(ctx, b) {
+  if (b.field === "style") return style(ctx, b.value);
   if (!Object.prototype.hasOwnProperty.call(TITLES, b.field)) throw new HttpError(400, "Champ inconnu");
   if (b.value === null) await reset(ctx, b.field);
   else await request(ctx, b.field, b.value);
