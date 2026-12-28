@@ -340,7 +340,9 @@
         withDc.length || gs.some(function (g) { return g.manage; })
           ? section("Devcenter", "Modération, sécurité, niveaux, tickets, giveaways et plus encore.", "dc", withDc) : null);
     }
-    view.replaceChildren(userBar(), body);
+    view.replaceChildren(userBar(), body, h("p", { class: "hint" },
+      "Un serveur manque, ou tu l'as quitté et il est encore là ? ",
+      h("a", { href: "/api/auth/login" }, "Actualiser mes serveurs")));
   }
 
 
@@ -376,9 +378,29 @@
     setHero(false);
     view.replaceChildren(skeleton());
     api("/api/guild?id=" + g.id).then(function (d) { state.data = d; renderGuild(); }, function (e) {
-      fail(e); if (state.me) renderGuilds();
+      fail(e);
+      if (!state.me) return;
+      if (e.status === 403) state.me.guilds = state.me.guilds.filter(function (x) { return x.id !== g.id; });
+      renderGuilds();
     });
   }
+
+  // Au retour sur l'onglet, relit la liste : un serveur quitté entre-temps disparaît.
+  var lastSync = Date.now();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !state.me || Date.now() - lastSync < 60000) return;
+    lastSync = Date.now();
+    api("/api/me").then(function (me) {
+      if (!state.me) return;
+      state.me = me;
+      if (state.page || (state.guild && state.guild.assist)) return;
+      if (!state.guild) return renderGuilds();
+      var id = state.guild.id;
+      if (me.guilds.some(function (x) { return x.id === id; })) return;
+      toast("Tu n'es plus sur « " + state.guild.name + " ».", true);
+      renderGuilds();
+    }, function (e) { if (e.status === 401) fail(e); });
+  });
 
   function setHero(on) {
     document.getElementById("app").classList.toggle("in-guild", !on);

@@ -31,6 +31,7 @@
   <script src="/assets/theme.js?v=102"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css?v=141">
+  <link rel="stylesheet" href="/assets/zenode.css?v=1">
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -139,124 +140,75 @@
     </aside>
   </div>
 
-  <main class="container">
-    <div class="legal-hero">
-      <div class="zn-hero">
-        <div>
-          <h1 data-split>Zenode héberge nos bots</h1>
-          <p class="zn-lead">Player 1, Player 2, Devcenter et Protect tournent sur les serveurs de <strong>Zenode</strong>, une association française à but non lucratif basée à Nantes. Voici qui ils sont et ce qu'ils font.</p>
-          <div class="zn-actions">
-            <a class="btn btn-primary" href="https://zenode.fr" target="_blank" rel="noopener">Visiter zenode.fr <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
-            <a class="btn btn-ghost" href="https://zenode.fr/association" target="_blank" rel="noopener">Découvrir l'association</a>
-          </div>
-        </div>
-        <div class="zn-logo-card" role="img" aria-label="Logo Zenode">
-          <span class="zn-wordmark" aria-hidden="true">Zenode<span class="us">_</span></span>
-          <small>Association loi 1901 · Nantes</small>
-        </div>
+  <main class="container zx">
+    <section class="zx-hero">
+      <div>
+        <h1 data-split>Nos bots vivent chez Zenode</h1>
+        <p class="zx-lead">Zenode est une association loi 1901 qui héberge ses machines à Treillières, près de Nantes. C’est sur elles que tournent les quatre bots d’Ozone Groupe&nbsp;™.</p>
+        <div class="zx-actions"><a class="btn btn-primary" href="https://zenode.fr" target="_blank" rel="noopener">Visiter zenode.fr <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a><a class="btn btn-ghost" href="https://zenode.fr/association" target="_blank" rel="noopener">Découvrir l’association</a></div>
       </div>
-      <p class="updated">Dernière mise à jour&nbsp;: 8 novembre 2026</p>
-    </div>
+      <figure class="zx-rack">
+        <ul><li><img src="/assets/bots/player-1.webp" alt="" width="34" height="34"><span><b>Player 1</b><small>Musique en vocal</small></span><i aria-hidden="true"></i></li><li><img src="/assets/bots/player-2.webp" alt="" width="34" height="34"><span><b>Player 2</b><small>Renfort musique</small></span><i aria-hidden="true"></i></li><li><img src="/assets/bots/devcenter.webp" alt="" width="34" height="34"><span><b>Devcenter</b><small>Outils et communauté</small></span><i aria-hidden="true"></i></li><li><img src="/assets/bots/protect.webp" alt="" width="34" height="34"><span><b>Protect</b><small>Modération et anti-raid</small></span><i aria-hidden="true"></i></li></ul>
+        <figcaption>Hébergés par Zenode à Treillières. Édités et opérés par Ozone Groupe&nbsp;™.</figcaption>
+      </figure>
+    </section>
 
-    <div class="zn-wrap">
-      <section class="reveal" id="association">
-        <h2>Une association, pas un hébergeur comme les autres</h2>
-        <p>Zenode est née en 2026 de l'initiative de lycéens nantais. Elle réunit aujourd'hui des étudiants, des développeurs indépendants et des particuliers qui veulent apprendre, partager leurs compétences et construire ensemble un projet numérique commun. Leur devise&nbsp;: <strong>apprendre, partager, héberger</strong>.</p>
-        <p>Son objet est de promouvoir l'informatique et le logiciel libre, et de mettre une infrastructure communautaire à disposition de ses membres et du public. Elle vise à proposer un hébergement qui ne dépende plus des géants du numérique.</p>
-        <div class="zn-stats">
-          <div class="zn-stat"><b>Loi 1901</b><span>Association non lucrative</span></div>
-          <div class="zn-stat"><b>Nantes</b><span>Serveurs hébergés en France</span></div>
-          <div class="zn-stat"><b>2026</b><span>Année de création</span></div>
-          <div class="zn-stat"><b>Bénévoles</b><span>Projet porté par la communauté</span></div>
-        </div>
-      </section>
+    <section class="zx-sec zx-split reveal" id="association">
+      <div>
+        <h2>Un collectif, pas un hébergeur classique</h2>
+        <p>Lancée à Nantes en 2025 par deux lycéens, Zenode réunit des bénévoles qui veulent apprendre en faisant, partager ce qu’ils découvrent et proposer une alternative accessible aux géants du cloud.</p>
+        <p>Pas d’actionnaires&nbsp;: les abonnements, les dons et les cotisations paient le matériel, l’électricité et le réseau. S’il reste un surplus, il reste dans le projet.</p>
+        <p class="zx-motto">Apprendre, partager, héberger.</p>
+      </div>
+      <dl class="zx-values">
+        <div><dt>Hébergé en France</dt><dd>Le site, les données et les instances sont sur leurs machines, près de Nantes.</dd></div>
+        <div><dt>Porté par des bénévoles</dt><dd>Une jeune équipe administre l’infrastructure, sans promesses d’entreprise&nbsp;: elle fait au mieux avec ses moyens.</dd></div>
+        <div><dt>Ouvert</dt><dd>Une partie du code est publique, sur <a href="https://github.com/ZenodeCie" target="_blank" rel="noopener">leur GitHub</a>.</dd></div>
+      </dl>
+    </section>
 
-      <section class="reveal" id="engagements">
-        <h2>Ce qui guide leur projet</h2>
-        <div class="zn-grid">
-          <div class="zn-card"><span class="num">01</span><h3>Associatif</h3><p>Une association à but non lucratif, portée par des bénévoles. Les activités économiques restent accessoires et au service de l'objet.</p></div>
-          <div class="zn-card"><span class="num">02</span><h3>Libre et accessible</h3><p>Des outils libres et des solutions abordables, ouvertes à tous : particuliers, associations et entreprises.</p></div>
-          <div class="zn-card"><span class="num">03</span><h3>Souverain</h3><p>Production et données hébergées en France, sur une infrastructure située près de Nantes.</p></div>
-        </div>
-      </section>
+    <section class="zx-sec reveal" id="services">
+      <h2>Leurs projets</h2>
+      <p>Des services activables depuis l’espace client, sans obligation d’adhérer à l’association.</p>
+      <ul class="zx-list">
+        <li><a href="https://zenode.fr/projets/pingz" target="_blank" rel="noopener"><b>Pingz</b><span>Votre bot Discord sans code, avec votre token, votre nom et votre logo.</span><em>Gratuit à vie</em></a></li>
+        <li><a href="https://zenode.fr/projets/links" target="_blank" rel="noopener"><b>Linkz</b><span>Des liens courts et lisibles avec go.zenode.fr.</span><em>Gratuit</em></a></li>
+        <li><a href="https://zenode.fr/projets/libz" target="_blank" rel="noopener"><b>Libz</b><span>Gitea, Uptime Kuma ou Prometheus déployés en un clic.</span><em>Open source</em></a></li>
+        <li><a href="https://zenode.fr/projets/nidz" target="_blank" rel="noopener"><b>Nidz</b><span>Votre code Node.js, Python ou PHP : bot, API ou site.</span><em>Hébergement de code</em></a></li>
+        <li><a href="https://zenode.fr/projets/zcompta" target="_blank" rel="noopener"><b>ZCompta</b><span>La comptabilité des associations loi 1901, open source.</span><em>3 € / mois ou auto-hébergé</em></a></li>
+      </ul>
+      <h3>En préparation</h3>
+      <ul class="zx-soon">
+        <li><b>Craftz</b><span>Serveur Minecraft Vanilla</span></li>
+        <li><b>Virtz</b><span>VPS simples</span></li>
+        <li><b>ZTransfert</b><span>Envoi de gros fichiers</span></li>
+      </ul>
+      <p>Un besoin particulier&nbsp;? L’équipe propose aussi du <a href="https://zenode.fr/sur-mesure" target="_blank" rel="noopener">sur mesure</a>.</p>
+    </section>
 
-      <section class="reveal" id="apercu">
-        <h2>Un aperçu de leur site</h2>
-        <p>Voici à quoi ressemble <a href="https://zenode.fr" target="_blank" rel="noopener">zenode.fr</a>, le site de l'association.</p>
-        <div class="zn-grid two">
-          <a class="zn-shot" href="https://zenode.fr" target="_blank" rel="noopener">
-            <div class="zn-frame" aria-hidden="true"><i></i><i></i><i></i><span>zenode.fr</span></div>
-            <img src="/assets/zenode/accueil.webp" width="1356" height="648" loading="lazy" decoding="async" alt="Page d'accueil de zenode.fr : « Votre hébergement, associatif et français. »">
-            <span class="zn-cap">Accueil</span>
-          </a>
-          <a class="zn-shot" href="https://zenode.fr/projets" target="_blank" rel="noopener">
-            <div class="zn-frame" aria-hidden="true"><i></i><i></i><i></i><span>zenode.fr/projets</span></div>
-            <img src="/assets/zenode/projets.webp" width="1356" height="648" loading="lazy" decoding="async" alt="Page projets de zenode.fr : ZenodeBots, ZenodeLinks, ZenodeApps, ZenodeHost, ZenodePanel et ZenodeAssoCompta">
-            <span class="zn-cap">Nos projets</span>
-          </a>
-        </div>
-      </section>
+    <section class="zx-sec zx-split reveal" id="soutenir">
+      <div>
+        <h2>Soutenir Zenode</h2>
+        <p>Adhérez, donnez un peu de temps ou faites un don. La cotisation n’est pas nécessaire pour utiliser leurs services.</p>
+        <p class="zx-price"><b>10&nbsp;€</b> par an, ou 8&nbsp;€ pour les étudiants</p>
+        <div class="zx-actions"><a class="btn btn-primary" href="https://www.helloasso.com/associations/zenode/adhesions/cotisation" target="_blank" rel="noopener">Adhérer sur HelloAsso <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a><a class="btn btn-ghost" href="https://zenode.fr/soutenir" target="_blank" rel="noopener">Autres façons d’aider</a></div>
+      </div>
+      <ul class="zx-links">
+        <li><a href="https://zenode.fr/status" target="_blank" rel="noopener">État des services</a></li>
+        <li><a href="https://zenode.fr/docs" target="_blank" rel="noopener">Documentation</a></li>
+        <li><a href="https://zenode.fr/faq" target="_blank" rel="noopener">Questions fréquentes</a></li>
+        <li><a href="https://discord.gg/rRV9FhTc29" target="_blank" rel="noopener">Discord de Zenode</a></li>
+        <li><a href="https://zenode.fr/contact" target="_blank" rel="noopener">Contacter Zenode</a></li>
+      </ul>
+    </section>
 
-      <section class="reveal" id="services">
-        <h2>Ce que Zenode propose</h2>
-        <p>Des outils concrets pour des projets personnels ou collectifs, aux tarifs les plus abordables possible.</p>
-        <div class="zn-grid two">
-          <a class="zn-card" href="https://zenode.fr/bots" target="_blank" rel="noopener"><h3>ZenodeBots</h3><p>Créer et héberger un bot Discord, sans écrire de code.</p><div class="zn-tags"><span>Discord</span><span>No-code</span><span>Gratuit à vie</span></div></a>
-          <a class="zn-card" href="https://zenode.fr/apps" target="_blank" rel="noopener"><h3>ZenodeApps</h3><p>Des logiciels libres prêts à l'emploi, installés en un clic : Gitea, Uptime Kuma, Prometheus.</p><div class="zn-tags"><span>Gitea</span><span>Uptime Kuma</span><span>Prometheus</span></div></a>
-          <a class="zn-card" href="https://zenode.fr/host" target="_blank" rel="noopener"><h3>ZenodeHost</h3><p>Héberger votre propre code : un bot, une API, un site.</p><div class="zn-tags"><span>Node.js</span><span>Python</span><span>PHP</span><span>dès 0,99&nbsp;€/mois</span></div></a>
-          <a class="zn-card" href="https://zenode.fr/links" target="_blank" rel="noopener"><h3>ZenodeLinks</h3><p>Raccourcir et partager vos liens avec go.zenode.fr.</p><div class="zn-tags"><span>go.zenode.fr</span><span>Gratuit</span></div></a>
-          <a class="zn-card" href="https://zenode.fr/panel" target="_blank" rel="noopener"><h3>ZenodePanel</h3><p>Louer un VPS simple, sans configuration compliquée.</p><div class="zn-tags"><span>VPS</span><span>Bientôt</span></div></a>
-          <a class="zn-card" href="https://zenode.fr/compta" target="_blank" rel="noopener"><h3>Zenode Compta</h3><p>La comptabilité des associations loi 1901, en open source.</p><div class="zn-tags"><span>Association</span><span>Open source</span></div></a>
-        </div>
-        <p style="margin-top:13px;">Il existe aussi des offres étudiantes et associatives, ainsi qu'un état des services sur <a href="https://zenode.fr/status" target="_blank" rel="noopener">ZenodeStatus</a>.</p>
-      </section>
-
-      <section class="reveal" id="bots">
-        <h2>Ce que Zenode héberge pour Ozone Groupe ™</h2>
-        <p>Sans cet hébergement, nos bots ne pourraient pas rester en ligne&nbsp;: merci à toute l'équipe.</p>
-        <ul class="zn-bots">
-          <li>๖̶ζ͜͡Ozone — Player 1</li>
-          <li>๖̶ζ͜͡Ozone — Player 2</li>
-          <li>๖̶ζ͜͡Devcenter</li>
-          <li>๖̶ζ͜͡Ozone Protect</li>
-        </ul>
-        <div class="legal-note">Ces bots restent édités et opérés par Ozone Groupe ™. Zenode fournit uniquement les serveurs sur lesquels ils s'exécutent. Ce site et le dashboard sont diffusés par Vercel, comme indiqué dans les <a href="/legal/mentions-legales">mentions légales</a>.</div>
-      </section>
-
-      <section class="reveal" id="soutenir">
-        <div class="zn-join">
-          <div>
-            <h2>Soutenir Zenode</h2>
-            <p>Devenez adhérent·e pour voter en assemblée générale et vous engager dans la gouvernance. L'adhésion est distincte des offres d'hébergement.</p>
-          </div>
-          <div>
-            <div class="zn-price">10&nbsp;€<small> / an</small></div><p class="zn-source" style="margin-top:3px;">8&nbsp;€ / an pour les étudiants</p>
-            <a class="btn btn-primary btn-sm" style="margin-top:8px;" href="https://zenode.fr/association" target="_blank" rel="noopener">Adhérer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
-          </div>
-        </div>
-        <div class="zn-links">
-          <a href="https://zenode.fr/docs" target="_blank" rel="noopener">Documentation</a>
-          <a href="https://github.com/ZenodeCie" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.youtube.com/@zenodeofficiel" target="_blank" rel="noopener">YouTube</a>
-          <a href="https://www.instagram.com/zenode.bot/" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://buymeacoffee.com/factorybots" target="_blank" rel="noopener">Faire un don</a>
-          <a href="https://zenode.fr/contact" target="_blank" rel="noopener">Contacter Zenode</a>
-        </div>
-      </section>
-
-      <section class="reveal" id="contact">
-        <h2>Une question&nbsp;?</h2>
-        <p>Écris-nous à <a href="mailto:support.ozone.groupe@gmail.com">support.ozone.groupe@gmail.com</a> ou passe sur le <a href="https://discord.gg/5bCEhHYwe3" target="_blank" rel="noopener">serveur Discord</a>.</p>
-        <p class="zn-source">Informations issues de <a href="https://zenode.fr" target="_blank" rel="noopener">zenode.fr</a> (novembre 2026). Pour les tarifs et conditions à jour, référez-vous à leur site.</p>
-        <p><a href="/">← Retour à l'accueil</a></p>
-      </section>
-    </div>
+    <p class="zx-source">Informations relevées sur zenode.fr le 28 décembre 2026. Une question sur nos bots&nbsp;? <a href="/contact">Écrivez-nous</a>. L’hébergeur de ce site est indiqué dans les <a href="/legal/mentions-legales">mentions légales</a>.</p>
   </main>
 
 
   <footer class="oz-foot"><div class="container">
 <div class="oz-foot-grid"><div class="oz-foot-intro"><a class="brand" href="/" aria-label="Ozone Groupe, accueil"><img class="wordmark" src="/assets/wordmark.png" alt="Ozone Groupe" width="1085" height="165"></a><p>Quatre bots Discord, un seul tableau de bord.</p><a class="oz-foot-discord" href="https://discord.gg/5bCEhHYwe3" target="_blank" rel="noopener">Rejoindre le Discord</a></div>
-<nav aria-label="Produits"><p class="oz-foot-title">Produits</p><ul><li><a href="/#bots">Nos bots</a></li><li><a href="/ajouter">Ajouter un bot</a></li><li><a href="/app">Mon espace</a></li><li><a href="/pourquoi-ozone">Pourquoi Ozone</a></li></ul></nav><nav aria-label="Communauté"><p class="oz-foot-title">Communauté</p><ul><li><a href="/teams">Équipe</a></li><li><a href="/partenaires">Partenaires</a></li><li><a href="/ozzy">Ozzy, la mascotte</a></li><li><a href="/github">GitHub</a></li></ul></nav><nav aria-label="Aide et légal"><p class="oz-foot-title">Aide et légal</p><ul><li><a href="/contact">Contact</a></li><li><a href="/zenode">Hébergement des bots</a></li><li><a href="/legal">Informations légales</a></li><li><a href="/legal/confidentialite">Confidentialité</a></li></ul></nav></div>
+<nav aria-label="Produits"><p class="oz-foot-title">Produits</p><ul><li><a href="/ajouter">Ajouter un bot</a></li><li><a href="/app">Mon espace</a></li><li><a href="/pourquoi-ozone">Pourquoi Ozone</a></li></ul></nav><nav aria-label="Communauté"><p class="oz-foot-title">Communauté</p><ul><li><a href="/teams">Équipe</a></li><li><a href="/partenaires">Partenaires</a></li><li><a href="/ozzy">Ozzy, la mascotte</a></li><li><a href="/github">GitHub</a></li></ul></nav><nav aria-label="Aide et légal"><p class="oz-foot-title">Aide et légal</p><ul><li><a href="/contact">Contact</a></li><li><a href="/zenode">Hébergement des bots</a></li><li><a href="/legal">Informations légales</a></li><li><a href="/legal/confidentialite">Confidentialité</a></li></ul></nav></div>
 <div class="oz-foot-bottom"><span>© <span id="year">2026</span> Ozone Groupe ™. Tous droits réservés.</span><span>Discord n’est pas affilié à ce projet.</span></div></div></footer>
 
   <script src="/assets/script.js?v=4"></script>

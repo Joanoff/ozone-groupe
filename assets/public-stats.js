@@ -85,7 +85,7 @@
 
       var section = document.querySelector("[data-stats-section]");
       if (!section) return;
-      var shown = section.querySelectorAll(".kpi:not([hidden])").length > 0;
+      var shown = section.querySelectorAll("[data-stat-wrap]:not([hidden])").length > 0;
 
       var bots = d.bots || {}, maxS = 1, any = false;
       Object.keys(bots).forEach(function (k) { maxS = Math.max(maxS, bots[k].servers); });

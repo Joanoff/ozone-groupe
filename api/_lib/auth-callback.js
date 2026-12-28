@@ -39,6 +39,8 @@ module.exports = async (req, res) => {
     ]);
 
     const mine = guilds.map((g) => ({ id: g.id, name: g.name, icon: g.icon || null, manage: discord.canManage(g), owner: !!g.owner }));
+    const old = parseCookies(req)[session.COOKIE];
+    if (old) await session.destroy(old).catch(() => {});
     const sid = await session.create(user, mine, req);
     await account.record(user.id, "login", req);
     await account.fillEmail(user);

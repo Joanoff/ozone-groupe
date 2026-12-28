@@ -3,6 +3,7 @@ const admins = require("./_lib/admins");
 const account = require("./_lib/account");
 const discord = require("./_lib/discord");
 const badges = require("./_lib/badges");
+const livePerms = require("./_lib/live-perms");
 const { route, send } = require("./_lib/http");
 
 module.exports = route(["GET", "POST"], async (req, res) => {
@@ -21,10 +22,10 @@ module.exports = route(["GET", "POST"], async (req, res) => {
   const admin = await admins.roleOf(s.userId).catch(() => null);
   const profile = await account.profile(s.userId).catch(() => null);
   const decoration = await discord.userDecoration(s.userId);
+  const guilds = await livePerms.prune(s.userId, s.guilds.map((g) => ({ ...g, bot: present ? present.has(g.id) : null, protect: prot ? prot.has(g.id) : null, p2: p2 ? p2.has(g.id) : null, dc: dc ? dc.has(g.id) : null })));
   send(res, 200, {
     admin,
     user: { id: s.userId, username: profile ? profile.username : s.username, avatar: s.avatar, decoration },
-    guilds: s.guilds.map((g) => ({ ...g, bot: present ? present.has(g.id) : null, protect: prot ? prot.has(g.id) : null, p2: p2 ? p2.has(g.id) : null, dc: dc ? dc.has(g.id) : null }))
-      .filter((g) => g.manage || g.bot !== false || g.protect === true || g.p2 === true || g.dc === true),
+    guilds: guilds.filter((g) => g.manage || g.bot !== false || g.protect === true || g.p2 === true || g.dc === true),
   });
 });

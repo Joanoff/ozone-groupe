@@ -10,8 +10,9 @@ const cache = new Map();
 const get = (path, token) => fetch(API + path, { headers: { Authorization: `Bot ${token}` }, signal: AbortSignal.timeout(3000) });
 
 // Renvoie { member, manage, owner, admin }, ou null si aucun de nos bots ne peut lire ce serveur.
-async function ask(guildId, userId) {
-  for (const name of TOKENS) {
+async function ask(guildId, userId, first) {
+  // Commence par un bot connu comme présent, pour éviter des appels inutiles.
+  for (const name of first ? [first, ...TOKENS.filter((t) => t !== first)] : TOKENS) {
     const token = readToken(name);
     if (!token) continue;
     const g = await get(`/guilds/${guildId}`, token);
@@ -32,12 +33,12 @@ async function ask(guildId, userId) {
   return null;
 }
 
-async function check(guildId, userId) {
+async function check(guildId, userId, first) {
   const key = `${guildId}:${userId}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.data;
   try {
-    const data = await ask(guildId, userId);
+    const data = await ask(guildId, userId, first);
     if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value);
     cache.set(key, { at: Date.now(), data });
     return data;
@@ -74,4 +75,20 @@ async function refresh(req, userId, guilds) {
   return out;
 }
 
-module.exports = { refresh, check };
+// Retire de la liste les serveurs que la personne a quittés depuis sa connexion.
+// Seuls les serveurs où l'un de nos bots est présent peuvent être vérifiés.
+async function prune(userId, guilds) {
+  const flags = { bot: "DISCORD_BOT_TOKEN", p2: "PLAYER2_BOT_TOKEN", protect: "PROTECT_BOT_TOKEN", dc: "DEVCENTER_BOT_TOKEN" };
+  const out = [];
+  for (let i = 0; i < guilds.length; i += 5) {
+    out.push(...await Promise.all(guilds.slice(i, i + 5).map(async (g) => {
+      const flag = Object.keys(flags).find((k) => g[k] === true);
+      const now = flag ? await check(g.id, userId, flags[flag]) : null;
+      if (!now) return g;
+      return now.member ? { ...g, manage: now.manage, owner: now.owner } : null;
+    })));
+  }
+  return out.filter(Boolean);
+}
+
+module.exports = { refresh, check, prune };

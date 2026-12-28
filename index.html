@@ -32,6 +32,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css?v=141">
     <link rel="stylesheet" href="/assets/notifications.css?v=3">
+  <link rel="stylesheet" href="/assets/live-stats.css?v=1">
 </head>
 <body class="home">
 
@@ -152,65 +153,23 @@
       </div>
     </section>
 
-
-    <section class="section container home-steps" aria-labelledby="stepsTitle">
-      <h2 id="stepsTitle">Prêt en trois étapes</h2>
-      <ol>
-        <li class="reveal"><span aria-hidden="true">1</span><h3>Ajoutez un bot</h3><p>Choisissez-le ci-dessus et autorisez-le sur votre serveur Discord.</p></li>
-        <li class="reveal"><span aria-hidden="true">2</span><h3>Ouvrez le dashboard</h3><p>Connectez-vous avec Discord, puis sélectionnez votre serveur.</p></li>
-        <li class="reveal"><span aria-hidden="true">3</span><h3>Réglez à votre façon</h3><p>Ajustez les réglages et créez vos playlists depuis une seule interface.</p></li>
-      </ol>
-      <a class="btn btn-ghost" href="/app">Ouvrir le dashboard</a>
-    </section>
-
-    <section class="section container" id="statistiques" data-stats-section hidden>
-      <div class="section-head reveal">
+    <section class="section container ls" id="statistiques" data-stats-section hidden>
+      <div class="ls-head">
         <h2>Ozone&nbsp;Groupe&nbsp;™, en direct.</h2>
-        <p>Des chiffres réels, agrégés sur l'ensemble des serveurs. Aucun contenu de message n'est stocké, seulement des compteurs. <span class="emo" aria-hidden="true">^_^</span></p>
+        <p>Des compteurs réels, additionnés sur tous les serveurs. Aucun contenu de message n’est stocké.</p>
       </div>
-
-      <div class="kpi-grid">
-        <div class="kpi reveal" data-stat-wrap hidden>
-          <span class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></span>
-          <strong data-stat="total.servers">–</strong><span class="kpi-label">serveurs équipés</span>
-        </div>
-        <div class="kpi reveal" data-stat-wrap hidden>
-          <span class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.7 3 5.6"/></svg></span>
-          <strong data-stat="total.members">–</strong><span class="kpi-label">membres touchés</span>
-        </div>
-        <div class="kpi reveal" data-stat-wrap hidden>
-          <span class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
-          <strong data-stat="usage.tracks">–</strong><span class="kpi-label">titres lancés</span>
-        </div>
-        <div class="kpi reveal" data-stat-wrap hidden>
-          <span class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-          <strong data-stat="usage.voice_hours">–</strong><span class="kpi-label">heures en vocal</span>
-        </div>
-        <div class="kpi reveal" data-stat-wrap hidden>
-          <span class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4"/><path d="M12 17h7"/></svg></span>
-          <strong data-stat="usage.commands">–</strong><span class="kpi-label">commandes exécutées</span>
-        </div>
-      </div>
-
-      <div class="stats-split">
-        <div class="stat-panel reveal" data-activity hidden>
-          <div class="stat-panel-head">
-            <h3>Activité · 14 derniers jours</h3>
-            <ul class="legend" aria-hidden="true"><li><i class="lg-bar"></i>Titres</li><li><i class="lg-line"></i>Commandes</li></ul>
+      <div class="ls-board">
+        <dl class="ls-figures"><div data-stat-wrap hidden><dd data-stat="total.servers">–</dd><dt>serveurs équipés</dt></div><div data-stat-wrap hidden><dd data-stat="total.members">–</dd><dt>membres touchés</dt></div><div data-stat-wrap hidden><dd data-stat="usage.tracks">–</dd><dt>titres lancés</dt></div><div data-stat-wrap hidden><dd data-stat="usage.voice_hours">–</dd><dt>heures en vocal</dt></div><div data-stat-wrap hidden><dd data-stat="usage.commands">–</dd><dt>commandes exécutées</dt></div></dl>
+        <div class="ls-split">
+          <div data-activity hidden>
+            <div class="ls-title"><h3>Les 14 derniers jours</h3><ul class="legend" aria-hidden="true"><li><i class="lg-bar"></i>Titres</li><li><i class="lg-line"></i>Commandes</li></ul></div>
+            <div class="chart" data-chart role="img" aria-label="Titres lancés et commandes sur les 14 derniers jours"></div>
+            <p class="stat-foot" data-activity-foot></p>
           </div>
-          <div class="chart" data-chart role="img" aria-label="Titres lancés et commandes sur les 14 derniers jours"></div>
-          <p class="stat-foot" data-activity-foot></p>
-        </div>
-
-        <div class="stat-panel reveal" data-bots-panel hidden>
-          <div class="stat-panel-head"><h3>Répartition par bot</h3></div>
-          <ul class="bot-bars">
-            <li data-bot="player1" hidden><div class="bb-top"><b>Player 1</b><span><em data-f="servers"></em> serveurs · <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></li>
-            <li data-bot="player2" hidden><div class="bb-top"><b>Player 2</b><span><em data-f="servers"></em> serveurs · <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></li>
-            <li data-bot="devcenter" hidden><div class="bb-top"><b>Devcenter</b><span><em data-f="servers"></em> serveurs · <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></li>
-            <li data-bot="protect" hidden><div class="bb-top"><b>Protect</b><span><em data-f="servers"></em> serveurs · <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></li>
-          </ul>
-          <p class="stat-foot">Les barres comparent le nombre de serveurs de chaque bot.</p>
+          <div data-bots-panel hidden>
+            <div class="ls-title"><h3>Bot par bot</h3></div>
+            <ul class="ls-bots"><li data-bot="player1" hidden><img src="/assets/bots/player-1.webp" alt="" width="32" height="32" loading="lazy"><div><div class="bb-top"><b>Player 1</b><span><em data-f="servers"></em> serveurs, <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></div></li><li data-bot="player2" hidden><img src="/assets/bots/player-2.webp" alt="" width="32" height="32" loading="lazy"><div><div class="bb-top"><b>Player 2</b><span><em data-f="servers"></em> serveurs, <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></div></li><li data-bot="devcenter" hidden><img src="/assets/bots/devcenter.webp" alt="" width="32" height="32" loading="lazy"><div><div class="bb-top"><b>Devcenter</b><span><em data-f="servers"></em> serveurs, <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></div></li><li data-bot="protect" hidden><img src="/assets/bots/protect.webp" alt="" width="32" height="32" loading="lazy"><div><div class="bb-top"><b>Protect</b><span><em data-f="servers"></em> serveurs, <em data-f="members"></em> membres</span></div><div class="bb-track"><i></i></div></div></li></ul>
+          </div>
         </div>
       </div>
     </section>
@@ -231,11 +190,11 @@
 
   <footer class="oz-foot"><div class="container">
 <div class="oz-foot-grid"><div class="oz-foot-intro"><a class="brand" href="/" aria-label="Ozone Groupe, accueil"><img class="wordmark" src="/assets/wordmark.png" alt="Ozone Groupe" width="1085" height="165"></a><p>Quatre bots Discord, un seul tableau de bord.</p><a class="oz-foot-discord" href="https://discord.gg/5bCEhHYwe3" target="_blank" rel="noopener">Rejoindre le Discord</a></div>
-<nav aria-label="Produits"><p class="oz-foot-title">Produits</p><ul><li><a href="/#bots">Nos bots</a></li><li><a href="/ajouter">Ajouter un bot</a></li><li><a href="/app">Mon espace</a></li><li><a href="/pourquoi-ozone">Pourquoi Ozone</a></li></ul></nav><nav aria-label="Communauté"><p class="oz-foot-title">Communauté</p><ul><li><a href="/teams">Équipe</a></li><li><a href="/partenaires">Partenaires</a></li><li><a href="/ozzy">Ozzy, la mascotte</a></li><li><a href="/github">GitHub</a></li></ul></nav><nav aria-label="Aide et légal"><p class="oz-foot-title">Aide et légal</p><ul><li><a href="/contact">Contact</a></li><li><a href="/zenode">Hébergement des bots</a></li><li><a href="/legal">Informations légales</a></li><li><a href="/legal/confidentialite">Confidentialité</a></li></ul></nav></div>
+<nav aria-label="Produits"><p class="oz-foot-title">Produits</p><ul><li><a href="/ajouter">Ajouter un bot</a></li><li><a href="/app">Mon espace</a></li><li><a href="/pourquoi-ozone">Pourquoi Ozone</a></li></ul></nav><nav aria-label="Communauté"><p class="oz-foot-title">Communauté</p><ul><li><a href="/teams">Équipe</a></li><li><a href="/partenaires">Partenaires</a></li><li><a href="/ozzy">Ozzy, la mascotte</a></li><li><a href="/github">GitHub</a></li></ul></nav><nav aria-label="Aide et légal"><p class="oz-foot-title">Aide et légal</p><ul><li><a href="/contact">Contact</a></li><li><a href="/zenode">Hébergement des bots</a></li><li><a href="/legal">Informations légales</a></li><li><a href="/legal/confidentialite">Confidentialité</a></li></ul></nav></div>
 <div class="oz-foot-bottom"><span>© <span id="year">2026</span> Ozone Groupe ™. Tous droits réservés.</span><span>Discord n’est pas affilié à ce projet.</span></div></div></footer>
 
   <script src="/assets/script.js?v=4"></script>
-  <script src="/assets/public-stats.js?v=4" defer></script>
+  <script src="/assets/public-stats.js?v=5" defer></script>
   <script src="/assets/ozzy.js?v=2" defer></script>
   <script src="/assets/home-anim.js?v=6" defer></script>
   <script src="/assets/notifications.js?v=3" defer></script>
