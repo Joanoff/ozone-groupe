@@ -23,7 +23,11 @@
     dcinfo: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
     dchor: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     dcprof: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-    dccontainer: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M11 8h6M11 12h6M11 16h3"/>'
+    dccontainer: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M11 8h6M11 12h6M11 16h3"/>',
+    dcabs: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16h6"/>',
+    dcbak: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    dcbump: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10.3 21a2 2 0 0 0 3.4 0"/>',
+    dccas: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>'
   };
 
   var DEFS = [
@@ -39,6 +43,10 @@
     ["dcpart", "dc-partenariats", "Partenariats", 2, "Demandes de partenariat, validation et annonces.", "ce sont ses partenariats."],
     ["dcrr", "dc-roles-reactions", "Rôles-réactions", 2, "Panneaux où les membres choisissent leurs rôles.", "ce sont ses rôles-réactions."],
     ["dctk", "dc-tickets", "Tickets", 2, "Panneau d'assistance, catégories, messages d'ouverture et avis.", "c'est lui qui gère les tickets."],
+    ["dcbump", "dc-bump", "Alerte bump", 2, "Rappel automatique après chaque bump, sur les plateformes de ton choix.", "c'est lui qui envoie les rappels de bump."],
+    ["dccas", "dc-casino", "Casino", 2, "Jeux, jetons, vols et classement des membres.", "c'est lui qui anime le casino."],
+    ["dcabs", "dc-absences", "Absences", 3, "Déclaration, validation et suivi des absences.", "c'est lui qui gère les absences."],
+    ["dcbak", "dc-sauvegardes", "Sauvegardes", 3, "Sauvegardes automatiques du serveur et liste des points de restauration.", "c'est lui qui sauvegarde ton serveur."],
     ["dcprof", "dc-profil", "Profil Bot", 3, "Nom, photo, bannière et description du bot sur ce serveur.", "c'est son apparence qui change."],
     ["dcj2c", "dc-vocaux", "Vocaux temporaires", 3, "Rejoindre le salon source crée un vocal personnel.", "ce sont ses salons vocaux temporaires."],
     ["dcaero", "dc-aeroport", "Aéroport", 3, "Messages d'arrivée et de départ, message privé et rôles automatiques.", "c'est lui qui accueille les membres."],
@@ -448,7 +456,7 @@
     var richSave = function (P, key, row) { return function (vals) { return P.post({ action: "rich_save", module: key, id: row && row.id, values: vals }); }; };
     function rich(P, key) { return (P.d.rich[key] || [])[0] || null; }
 
-    var ICONS = { dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dcprof: "crown", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
+    var ICONS = { dcabs: "departure", dcbak: "package", dcbump: "loop", dccas: "crown", dcmod: "ban", dcbl: "list", dcar: "alert", dccap: "lock", dcprof: "crown", dclog: "paper", dclv: "star", dcgw: "gift", dcinv: "people", dcpart: "handshake", dcrr: "radio",
       dctk: "file", dcj2c: "mic", dcaero: "package", dcrules: "paper", dcstaff: "crown", dcinfo: "message", dchor: "timer", dccontainer: "package" };
     function ico(name) { return h("img", { class: "dc-ico", src: "/assets/dc/" + name + ".png", alt: "" }); }
     function head(tab, chip, extra) {
@@ -491,6 +499,10 @@
 
     function pairEnabled(row) { return enabledChip(row); }
     var OV = {
+      dcabs: { chip: function (d) { return pairEnabled(d.forms.absences); }, flat: "absences", can: function () { return true; } },
+      dcbak: { chip: function (d) { return pairEnabled(d.forms.backup); }, flat: "backup", can: function (d) { return d.extra.admin; } },
+      dcbump: { chip: function (d) { return pairEnabled(d.forms.bump); }, flat: "bump", can: function () { return true; } },
+      dccas: { chip: function (d) { return pairEnabled(d.forms.casino); }, flat: "casino", can: function (d) { return d.extra.admin; } },
       dcprof: { chip: function () { return ["cfg", "Validé par le support"]; } },
       dcmod: { chip: function (d) { return d.moderation ? ["cfg", "Configuré"] : ["none", "Par défaut"]; } },
       dcbl: { chip: function (d) { return pairEnabled(d.forms.blacklist); }, flat: "blacklist", can: function () { return true; } },
@@ -673,6 +685,7 @@
         title: "Exceptions", hint: "Ce qui échappe aux détections.", row: r, save: save,
         fields: [
           { path: "whitelisted_users", type: "lines", label: "Membres autorisés", hint: "Un identifiant par ligne.", placeholder: "123456789012345678" },
+          { path: "whitelisted_bots", type: "lines", label: "Bots autorisés", hint: "Un identifiant par ligne.", placeholder: "123456789012345678" },
           { path: "whitelisted_roles", type: "roles", label: "Rôles autorisés", hint: "Les membres qui ont l'un de ces rôles sont ignorés." },
           { path: "whitelisted_channels", type: "channels", label: "Salons ignorés", hint: "Rien n'est détecté dans ces salons." }]
       }));
@@ -692,6 +705,7 @@
       out.push(form(P, {
         title: "Verrouillage", hint: "Appliqué pendant le mode raid.", row: r, save: save,
         fields: [
+          { path: "raid_duration", type: "number", label: "Durée du mode raid", hint: "De 1 minute à 24 heures.", min: 1, max: 1440, unit: "min", factor: 60000, def: 3600000 },
           { path: "lockdown.slowmode", type: "number", label: "Mode lent", hint: "Délai entre deux messages (0 = aucun).", min: 0, max: 21600, unit: "s", def: 0 },
           { path: "lockdown.blockJoins", type: "bool", label: "Bloquer les arrivées", hint: "" },
           { path: "lockdown.blockMessages", type: "bool", label: "Bloquer les messages", hint: "" }]
@@ -982,6 +996,31 @@
       return out;
     }
 
+    function partnershipNotify(P) {
+      if (!P.d.extra.admin) return [dcNote("Les mentions et droits d'envoi sont réservés aux administrateurs du serveur.")];
+      var r = P.d.forms.partnershipNotify, save = function (v) { return P.post({ module: "partnershipNotify", values: v }); };
+      var MODES = [["none", "Aucune"], ["role", "Ping du rôle"], ["here", "@here"], ["everyone", "@everyone"]];
+      return [form(P, {
+        title: "Notifications", hint: "Qui est mentionné quand un partenariat est publié.", row: r, save: save,
+        fields: [
+          { path: "manager_id", type: "text", label: "Responsable", hint: "Identifiant du membre (vide = aucun).", max: 25 },
+          { path: "manager_role", type: "role", label: "Rôle Partenariat" },
+          { path: "manager_mention", type: "select", label: "Mention Partenariat", options: MODES },
+          { path: "staff_role", type: "role", label: "Rôle Staff" },
+          { path: "staff_mention", type: "select", label: "Mention Staff", options: MODES }]
+      }), form(P, {
+        title: "Envoi", hint: "Les membres avec « Gérer le serveur » et le responsable peuvent toujours envoyer.", row: r, save: save,
+        fields: [
+          { path: "sender_roles", type: "roles", label: "Rôles autorisés à envoyer", maxItems: 5 },
+          { type: "heading", label: "Mentions proposées à l'expéditeur" },
+          { path: "send_none", type: "bool", label: "Aucune" },
+          { path: "send_role", type: "bool", label: "Ping du rôle Partenariat" },
+          { path: "send_here", type: "bool", label: "@here" },
+          { path: "send_everyone", type: "bool", label: "@everyone" },
+          { path: "global_cooldown", type: "number", label: "Délai entre deux @here / @everyone", min: 0, max: 43200, unit: "min", factor: 60000 }]
+      })];
+    }
+
     function bPartnership(P) {
       var c = P.d.forms.partnership;
       return [head("dcpart", enabledChip(c)), form(P, {
@@ -993,7 +1032,7 @@
           { path: "partner_role", type: "role", label: "Rôle partenaire", hint: "Donné aux représentants des partenaires." },
           { path: "cooldown", type: "number", label: "Délai entre deux demandes", hint: "De 0 à 720 heures.", min: 0, max: 720, unit: "h", factor: 3600000, def: 86400000 },
           { path: "min_members", type: "number", label: "Membres minimum", hint: "Taille minimale du serveur demandeur.", min: 0, max: 1000000, def: 0 }]
-      })];
+      })].concat(partnershipNotify(P));
     }
 
     function bReactionRoles(P) {
@@ -1526,7 +1565,11 @@
       return [head("dccontainer", chip), h("div", { "data-part": "Éditeur" }, window.OzoneContainer.create({ h: h, toast: toast, fail: fail, busy: busy, api: api, md: md, P: P }))];
     }
 
+    var EXTRA = window.OzoneDevcenterModules({ h: h, ptRow: ptRow, toast: toast, fail: fail, busy: busy, api: api, form: form, head: head,
+      dcCard: dcCard, dcNote: dcNote, dcChip: dcChip, chip: enabledChip, confirmAction: confirmAction, fr: fr, when: when });
+
     var BUILD = {
+      dcabs: EXTRA.absences, dcbak: EXTRA.backup, dcbump: EXTRA.bump, dccas: EXTRA.casino,
       dc: bOverview, dcmod: bModeration, dcbl: bBlacklist, dcar: bAntiraid, dccap: bCaptcha, dclog: bLogs, dclv: bLevels, dcgw: bGiveaways, dcinv: bInvitations,
       dcpart: bPartnership, dcrr: bReactionRoles, dctk: bTickets, dcj2c: bJ2C, dcprof: bProfile, dcaero: bAeroport, dcrules: bRules, dcstaff: bStaff, dcinfo: bInfo, dchor: bHoraire, dccontainer: bContainer
     };

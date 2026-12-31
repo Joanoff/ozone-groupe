@@ -7,6 +7,7 @@ const config = require("./config");
 const discord = require("./discord");
 const { HttpError, send } = require("./http");
 const botProfile = require("./botprofile");
+const extras = require("./devcenter-modules");
 
 const TOKEN_ENV = "DEVCENTER_BOT_TOKEN";
 const botId = () => config.DEVCENTER_BOT_ID;
@@ -65,7 +66,8 @@ async function memberNames(gid, ids) {
 
 async function get(req, res) {
   const id = new URL(req.url, "http://x").searchParams.get("id");
-  const { gid, db, bot } = await authorize(req, id);
+  const ctx = await authorize(req, id);
+  const { gid, db, bot } = ctx;
   const w = [bot, gid];
   const cfg = async (table, cols) => (await rows(db, table, cols.split(", "), "bot_id = ? AND guild_id = ?", w))[0] || null;
   const has = async (table) => !!(await one(db, `SELECT 1 AS ok FROM ${table} WHERE bot_id = ? AND guild_id = ?`, w));
@@ -106,6 +108,9 @@ async function get(req, res) {
     forms[key] = await cfg(spec.table, Object.keys(spec.cols).concat(spec.toggle ? ["enabled"] : []).join(", "));
   }));
 
+  const extra = await extras.read(ctx, { safe, memberNames });
+  Object.assign(forms, extra.forms);
+
   const names = await memberNames(gid, (top || []).map((r) => String(r.user_id)));
   send(res, 200, {
     bot: { id: bot },
@@ -135,6 +140,7 @@ async function get(req, res) {
     giveaways: { cfg: giveawayCfg && { ...giveawayCfg, default_channel_id: str(giveawayCfg.default_channel_id), required_role_id: str(giveawayCfg.required_role_id) }, active: gwActive, total: gwTotal },
     other: { invitations: xInvites, partnership: xPartner, j2c: xJ2c, aeroport: xAero, rules: xRules, stafflist: xStaff, informationpanel: xInfo, messagehoraire: xHoraire, reactionroles: xRoles },
     forms,
+    extra: extra.data,
     botProfile: await botProfile.read(db, bot, gid),
     rich: await readRich(db, w),
     running: (await safe(db, "SELECT id, prize, ends_at FROM giveaways WHERE bot_id = ? AND guild_id = ? AND ended = 0 AND cancelled = 0 ORDER BY ends_at LIMIT 25", w)) || [],
@@ -243,11 +249,11 @@ RICH.levels = { table: "levels_configs", paths: { ignored_channels: IDS, ignored
 RICH.invitations = { table: "invitations_configs", paths: { rewards: REWARDS("invites") } };
 RICH.captcha = { table: "captcha_configs", def: { timeout: 300000, max_attempts: 3 }, paths: { enabled: BOOL, channel_id: SNOW, role_id: SNOW } };
 RICH.antiraid = { table: "antiraid_configs", def: { modules: "{}", honeypot: "{}", quarantine: "{}", lockdown: "{}" }, paths: Object.fromEntries([
-  ["whitelisted_users", LIST], ["whitelisted_roles", IDS], ["whitelisted_channels", IDS], ["quarantine.enabled", BOOL], ["quarantine.role", SNOW],
+  ["whitelisted_users", LIST], ["whitelisted_bots", LIST], ["raid_duration", INT(60000, 86400000)], ["whitelisted_roles", IDS], ["whitelisted_channels", IDS], ["quarantine.enabled", BOOL], ["quarantine.role", SNOW],
   ["honeypot.enabled", BOOL], ["honeypot.channels", IDS], ["honeypot.punishment", PUNISH], ["modules.badword.bannedWords", LIST], ["modules.links.allowedDomains", LIST], ["modules.links.blockedDomains", LIST],
   ...["spam", "mentions", "links", "emojis", "joins", "bots", "nuke", "selfbots", "badword"].flatMap((m) => [[`modules.${m}.enabled`, BOOL], [`modules.${m}.limit`, INT(1, 1000)], [`modules.${m}.interval`, INT(1000, 3600000)], [`modules.${m}.punishment`, PUNISH]])]) };
 for (const p of ["arrival", "departure", "dm"]) for (const [k, check] of [["thumbnail", (v) => ["none", "avatar", "server", "url"].includes(v)], ["thumbnailUrl", URL_], ["image", (v) => ["none", "avatar", "server", "url"].includes(v)], ["imageUrl", URL_], ["footer", STR(2000)]]) RICH.aeroport.paths[`${p}.template.embed.${k}`] = check;
-const JSON_COLS = ["modules", "honeypot", "quarantine", "lockdown", "whitelisted_users", "whitelisted_roles", "whitelisted_channels", "ignored_channels", "ignored_roles", "rewards", "arrival", "departure", "dm", "autoroles", "role_ids", "fields", "embed", "entries", "events", "channels"];
+const JSON_COLS = ["modules", "honeypot", "quarantine", "lockdown", "whitelisted_users", "whitelisted_bots", "whitelisted_roles", "whitelisted_channels", "ignored_channels", "ignored_roles", "rewards", "arrival", "departure", "dm", "autoroles", "role_ids", "fields", "embed", "entries", "events", "channels"];
 const decode = (row) => { const o = { ...row }; JSON_COLS.forEach((c) => { if (c in o) o[c] = parseJson(o[c], null); }); return o; };
 
 async function readRich(db, w) {
@@ -443,7 +449,7 @@ async function logAssist(ctx, b) {
   const { db, bot, gid } = ctx, w = [bot, gid];
   const rich = b.action === "rich_save" && Object.prototype.hasOwnProperty.call(RICH, b.module) && RICH[b.module];
   const spec = rich || (Object.prototype.hasOwnProperty.call(MODULES, b.module) && MODULES[b.module]);
-  let table = spec ? spec.table : b.module === "tickets" ? "tickets_configs" : "prefix" in b ? "guilds" : null;
+  let table = spec ? spec.table : extras.tableOf(b.module) ? extras.tableOf(b.module) : b.module === "tickets" ? "tickets_configs" : "prefix" in b ? "guilds" : null;
   let extra = "", args = w;
   if (rich && rich.id) { extra = " AND id = ?"; args = w.concat(String(b.id || "")); }
   if (b.action === "bl_add" || b.action === "bl_remove") { table = "blacklist_entries"; extra = " AND user_id = ?"; args = w.concat(String(b.user || "")); }
@@ -455,6 +461,7 @@ async function logAssist(ctx, b) {
 async function post(req, res, b) {
   const ctx = await authorize(req, b.guild);
   if (ctx.assist) await logAssist(ctx, b);
+  if (extras.handles(b)) { await extras.post(ctx, b); return send(res, 200, { ok: true }); }
   if (b.action === "profile") { await botProfile.post(ctx, b); return send(res, 200, { ok: true }); }
   if (b.action === "tickets_publish") return send(res, 200, { ok: true, ...(await publishPanel(ctx, b.channel)) });
   if (["gw_start", "gw_end", "gw_cancel", "gw_reroll", "xp_set", "bonus_set"].includes(b.action)) await extraAction(ctx, b);
